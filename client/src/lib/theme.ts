@@ -2,7 +2,7 @@ export type AppearanceMode = "dark" | "light";
 
 const THEME_KEY = "crystal_heimdall_terminal_theme";
 const THEME_COLORS: Record<AppearanceMode, string> = {
-  dark: "#050810",
+  dark: "#000000",
   light: "#eef2f8",
 };
 

@@ -1067,7 +1067,7 @@ export default function SettingsPage() {
                           : "text-[var(--text-secondary)]"
                       }`}
                     >
-                      Deep midnight slate translucency with soft cyan and emerald plasma reflections.
+                      True OLED black translucency with pulsating charcoal and silver plasma waves.
                     </p>
                   </div>
                 </button>

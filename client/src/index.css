@@ -8,49 +8,52 @@
 
 :root {
   color-scheme: dark;
-  --canvas-bg: #050810;
-  --glass-surface: rgba(17, 24, 39, 0.56);
-  --glass-surface-elevated: rgba(24, 33, 52, 0.72);
-  --glass-surface-hover: rgba(32, 43, 66, 0.72);
+  --canvas-bg: #000000;
+  --glass-surface: rgba(20, 20, 22, 0.58);
+  --glass-surface-elevated: rgba(28, 28, 31, 0.76);
+  --glass-surface-hover: rgba(38, 38, 42, 0.78);
   --glass-border: rgba(255, 255, 255, 0.11);
-  --glass-border-strong: rgba(255, 255, 255, 0.18);
+  --glass-border-strong: rgba(255, 255, 255, 0.2);
   --glass-highlight: rgba(255, 255, 255, 0.18);
-  --glass-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.65), 0 8px 20px -8px rgba(0, 0, 0, 0.45);
-  --glass-shadow-sm: 0 12px 32px -12px rgba(0, 0, 0, 0.5), 0 2px 8px -2px rgba(0, 0, 0, 0.35);
-  --glass-input-bg: rgba(5, 9, 18, 0.56);
-  --glass-modal-bg: rgba(13, 19, 32, 0.78);
+  --glass-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.85), 0 8px 20px -8px rgba(0, 0, 0, 0.65);
+  --glass-shadow-sm: 0 12px 32px -12px rgba(0, 0, 0, 0.72), 0 2px 8px -2px rgba(0, 0, 0, 0.5);
+  --glass-input-bg: rgba(10, 10, 12, 0.72);
+  --glass-modal-bg: rgba(14, 14, 16, 0.84);
   --glass-pill-bg: rgba(255, 255, 255, 0.08);
 
-  --text-primary: #f5f7fc;
-  --text-secondary: rgba(226, 232, 240, 0.84);
-  --text-muted: rgba(148, 163, 184, 0.82);
+  --text-primary: #fafafa;
+  --text-secondary: rgba(228, 228, 231, 0.84);
+  --text-muted: rgba(161, 161, 170, 0.84);
 
   --accent-emerald: #34d399;
   --accent-cyan: #38bdf8;
   --accent-amber: #fbbf24;
   --accent-rose: #fb7185;
 
-  --plasma-1: rgba(56, 189, 248, 0.34);
-  --plasma-2: rgba(16, 185, 129, 0.26);
-  --plasma-3: rgba(99, 102, 241, 0.30);
-  --plasma-4: rgba(45, 212, 191, 0.22);
+  /* Monochrome Black / Charcoal / Silver Pulsating Plasma */
+  --plasma-1: rgba(255, 255, 255, 0.14);
+  --plasma-2: rgba(113, 113, 122, 0.26);
+  --plasma-3: rgba(161, 161, 170, 0.18);
+  --plasma-4: rgba(228, 228, 231, 0.12);
   --plasma-conic-a: conic-gradient(
     from 0deg at 50% 50%,
     transparent 0deg,
-    rgba(56, 189, 248, 0.24) 55deg,
-    transparent 115deg,
-    rgba(16, 185, 129, 0.20) 175deg,
-    transparent 235deg,
-    rgba(99, 102, 241, 0.24) 295deg,
+    rgba(255, 255, 255, 0.18) 48deg,
+    rgba(82, 82, 91, 0.22) 92deg,
+    transparent 138deg,
+    rgba(161, 161, 170, 0.2) 195deg,
+    transparent 245deg,
+    rgba(212, 212, 216, 0.16) 300deg,
     transparent 360deg
   );
   --plasma-conic-b: conic-gradient(
     from 180deg at 50% 50%,
     transparent 0deg,
-    rgba(99, 102, 241, 0.20) 70deg,
-    rgba(45, 212, 191, 0.16) 130deg,
-    transparent 200deg,
-    rgba(56, 189, 248, 0.18) 280deg,
+    rgba(161, 161, 170, 0.22) 60deg,
+    rgba(63, 63, 70, 0.28) 120deg,
+    transparent 185deg,
+    rgba(255, 255, 255, 0.15) 265deg,
+    rgba(82, 82, 91, 0.2) 315deg,
     transparent 360deg
   );
   --plasma-blend: screen;
@@ -130,24 +133,41 @@ body {
 @keyframes plasmaSpinCW {
   0% {
     transform: translate3d(-4%, -2%, 0) rotate(0deg) scale(1);
+    opacity: 0.72;
   }
   50% {
-    transform: translate3d(4%, 3%, 0) rotate(180deg) scale(1.08);
+    transform: translate3d(4%, 3%, 0) rotate(180deg) scale(1.12);
+    opacity: 1;
   }
   100% {
     transform: translate3d(-4%, -2%, 0) rotate(360deg) scale(1);
+    opacity: 0.72;
   }
 }
 
 @keyframes plasmaSpinCCW {
   0% {
-    transform: translate3d(3%, 2%, 0) rotate(360deg) scale(1.04);
+    transform: translate3d(3%, 2%, 0) rotate(360deg) scale(1.06);
+    opacity: 0.85;
   }
   50% {
-    transform: translate3d(-5%, -3%, 0) rotate(180deg) scale(0.98);
+    transform: translate3d(-5%, -3%, 0) rotate(180deg) scale(0.95);
+    opacity: 0.62;
   }
   100% {
-    transform: translate3d(3%, 2%, 0) rotate(0deg) scale(1.04);
+    transform: translate3d(3%, 2%, 0) rotate(0deg) scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+@keyframes plasmaPulse {
+  0%, 100% {
+    opacity: 0.68;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
   }
 }
 
@@ -184,9 +204,9 @@ body {
   isolation: isolate;
   background-color: var(--canvas-bg);
   background-image:
-    radial-gradient(ellipse 68% 58% at 14% 12%, var(--plasma-1) 0%, transparent 64%),
-    radial-gradient(ellipse 60% 52% at 88% 18%, var(--plasma-3) 0%, transparent 66%),
-    radial-gradient(ellipse 64% 56% at 54% 92%, var(--plasma-2) 0%, transparent 68%);
+    radial-gradient(ellipse 72% 58% at 18% 12%, var(--plasma-1) 0%, transparent 62%),
+    radial-gradient(ellipse 64% 54% at 84% 20%, var(--plasma-3) 0%, transparent 64%),
+    radial-gradient(ellipse 68% 58% at 50% 90%, var(--plasma-2) 0%, transparent 66%);
 }
 
 /* Counter-rotating layered conic plasma sheets */
@@ -194,30 +214,30 @@ body {
 .liquid-plasma::after {
   content: "";
   position: absolute;
-  inset: -38%;
+  inset: -42%;
   pointer-events: none;
-  will-change: transform;
+  will-change: transform, opacity;
   mix-blend-mode: var(--plasma-blend);
-  filter: blur(76px);
-  opacity: 0.92;
+  filter: blur(84px);
 }
 
 .liquid-plasma::before {
   background: var(--plasma-conic-a);
-  animation: plasmaSpinCW 38s linear infinite;
+  animation: plasmaSpinCW 28s ease-in-out infinite;
 }
 
 .liquid-plasma::after {
   background: var(--plasma-conic-b);
-  animation: plasmaSpinCCW 46s linear infinite;
+  animation: plasmaSpinCCW 34s ease-in-out infinite;
 }
 
-/* Flowing multi-stop radial plasma lobes */
+/* Flowing multi-stop pulsating radial plasma lobes */
 .liquid-plasma-orb {
   position: absolute;
   inset: 0;
   pointer-events: none;
   mix-blend-mode: var(--plasma-blend);
+  animation: plasmaPulse 9s ease-in-out infinite;
 }
 
 .liquid-plasma-orb::before,
