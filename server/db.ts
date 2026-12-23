@@ -8,6 +8,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 let clientInstance: Client | null = null;
 let isInitialized = false;
 let initPromise: Promise<void> | null = null;
+let bidirectionalSchemaReady = false;
+let bidirectionalSchemaPromise: Promise<void> | null = null;
 
 export function getDb(): Client {
   if (!clientInstance) {
@@ -66,6 +68,7 @@ async function _runInitDb(): Promise<void> {
     const tableCheck = await db.execute("SELECT 1 FROM services LIMIT 1");
     if (tableCheck) {
       isInitialized = true;
+      await ensureBidirectionalSchema();
       return;
     }
   } catch {
@@ -215,6 +218,15 @@ async function _runInitDb(): Promise<void> {
     );
   `);
 
+  // Distributed serverless rate-limit buckets (used by sensitive routes)
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS rate_limit_buckets (
+      bucket_key TEXT PRIMARY KEY,
+      count INTEGER NOT NULL,
+      reset_at INTEGER NOT NULL
+    );
+  `);
+
   // Migrations: Ensure additional columns exist on services for Uptime Kuma/Robot features
   const alterColumns = [
     "ALTER TABLE services ADD COLUMN is_public INTEGER DEFAULT 1",
@@ -227,6 +239,9 @@ async function _runInitDb(): Promise<void> {
     "ALTER TABLE services ADD COLUMN group_name TEXT DEFAULT 'Production'",
     "ALTER TABLE services ADD COLUMN last_event TEXT DEFAULT 'online'",
     "ALTER TABLE services ADD COLUMN runtime_meta TEXT",
+    "ALTER TABLE services ADD COLUMN health_check_mode TEXT DEFAULT 'standard'",
+    "ALTER TABLE services ADD COLUMN last_verified_at INTEGER",
+    "ALTER TABLE services ADD COLUMN last_health_payload TEXT",
   ];
 
   for (const alterSql of alterColumns) {
@@ -479,5 +494,48 @@ async function _runInitDb(): Promise<void> {
   }
 
   isInitialized = true;
+}
+
+/**
+ * Ensures the bidirectional signed health check columns and distributed
+ * rate_limit_buckets table exist. Idempotent and memoized across invocations.
+ */
+export async function ensureBidirectionalSchema(): Promise<void> {
+  if (bidirectionalSchemaReady) return;
+  if (!bidirectionalSchemaPromise) {
+    bidirectionalSchemaPromise = (async () => {
+      const db = getDb();
+      await db.execute(`
+        CREATE TABLE IF NOT EXISTS rate_limit_buckets (
+          bucket_key TEXT PRIMARY KEY,
+          count INTEGER NOT NULL,
+          reset_at INTEGER NOT NULL
+        );
+      `);
+
+      const alterStatements = [
+        "ALTER TABLE services ADD COLUMN health_check_mode TEXT DEFAULT 'standard'",
+        "ALTER TABLE services ADD COLUMN last_verified_at INTEGER",
+        "ALTER TABLE services ADD COLUMN last_health_payload TEXT",
+      ];
+
+      for (const sql of alterStatements) {
+        try {
+          await db.execute(sql);
+        } catch (err: unknown) {
+          const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
+          if (!msg.includes("duplicate column") && !msg.includes("already exists")) {
+            throw err;
+          }
+        }
+      }
+
+      bidirectionalSchemaReady = true;
+    })().catch((err) => {
+      bidirectionalSchemaPromise = null;
+      throw err;
+    });
+  }
+  return bidirectionalSchemaPromise;
 }
 

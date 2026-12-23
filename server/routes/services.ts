@@ -4,6 +4,19 @@ import { checkTcpPort, checkSslExpiry, parseTargetAddress } from "../probers.js"
 
 const router = Router();
 
+const VALID_HEALTH_CHECK_MODES = new Set(["standard", "signed"]);
+
+function parseHealthCheckMode(value: unknown): "standard" | "signed" | null {
+  if (typeof value === "undefined" || value === null || value === "") {
+    return "standard";
+  }
+  const normalized = String(value).trim().toLowerCase();
+  if (VALID_HEALTH_CHECK_MODES.has(normalized)) {
+    return normalized as "standard" | "signed";
+  }
+  return null;
+}
+
 // GET all services (with 24-hour hourlyBlocks for dashboard sparkline)
 router.get("/", async (_req: Request, res: Response) => {
   try {
@@ -337,10 +350,16 @@ router.post("/", async (req: Request, res: Response) => {
       expected_status_code = "200-299",
       retry_count = 2,
       group_name = "Production",
+      health_check_mode,
     } = req.body;
 
     if (!name || !type) {
       return res.status(400).json({ error: "Name and type are required." });
+    }
+
+    const healthCheckMode = parseHealthCheckMode(health_check_mode);
+    if (!healthCheckMode) {
+      return res.status(400).json({ error: "health_check_mode must be 'standard' or 'signed'." });
     }
 
     const id = `srv-${Date.now().toString(36)}`;
@@ -368,9 +387,9 @@ router.post("/", async (req: Request, res: Response) => {
               id, name, type, endpoint, poll_interval_sec, expected_interval_sec, 
               grace_period_sec, api_key, status, is_public, port, keyword, 
               expected_status_code, retry_count, ssl_expiry_days, is_maintenance,
-              group_name, last_ping_at, latency_ms, uptime_pct, created_at
+              group_name, health_check_mode, last_ping_at, latency_ms, uptime_pct, created_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'healthy', ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, 100.0, ?)`,
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'healthy', ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, 0, 100.0, ?)`,
       args: [
         id,
         String(name).trim(),
@@ -387,6 +406,7 @@ router.post("/", async (req: Request, res: Response) => {
         Number(retry_count) || 2,
         sslExpiryDays,
         groupVal,
+        healthCheckMode,
         now,
         now,
       ],
@@ -405,6 +425,7 @@ router.post("/", async (req: Request, res: Response) => {
         keyword,
         expected_status_code,
         group_name: groupVal,
+        health_check_mode: healthCheckMode,
       },
     });
   } catch (err: any) {
@@ -418,7 +439,18 @@ router.patch("/:id", async (req: Request, res: Response) => {
     await initDb();
     const db = getDb();
     const { id } = req.params;
-    const { is_public, is_maintenance, name, endpoint, port, keyword, expected_status_code, group_name } = req.body;
+    const { is_public, is_maintenance, name, endpoint, port, keyword, expected_status_code, group_name, health_check_mode } = req.body;
+
+    if (typeof health_check_mode !== "undefined") {
+      const mode = parseHealthCheckMode(health_check_mode);
+      if (!mode) {
+        return res.status(400).json({ error: "health_check_mode must be 'standard' or 'signed'." });
+      }
+      await db.execute({
+        sql: "UPDATE services SET health_check_mode = ? WHERE id = ?",
+        args: [mode, id],
+      });
+    }
 
     if (typeof is_public !== "undefined") {
       const isPublicVal = is_public ? 1 : 0;
@@ -504,10 +536,17 @@ router.put("/:id", async (req: Request, res: Response) => {
       keyword,
       expected_status_code = "200-299",
       retry_count = 2,
+      health_check_mode,
     } = req.body;
 
     if (!name || !type) {
       return res.status(400).json({ error: "Name and type are required." });
+    }
+
+    const healthCheckMode =
+      typeof health_check_mode !== "undefined" ? parseHealthCheckMode(health_check_mode) : undefined;
+    if (typeof health_check_mode !== "undefined" && !healthCheckMode) {
+      return res.status(400).json({ error: "health_check_mode must be 'standard' or 'signed'." });
     }
 
     const isPublicVal = is_public ? 1 : 0;
@@ -530,6 +569,7 @@ router.put("/:id", async (req: Request, res: Response) => {
             SET name = ?, type = ?, endpoint = ?, port = ?, group_name = ?,
                 poll_interval_sec = ?, expected_interval_sec = ?, grace_period_sec = ?,
                 is_public = ?, keyword = ?, expected_status_code = ?, retry_count = ?,
+                health_check_mode = COALESCE(?, health_check_mode),
                 ssl_expiry_days = COALESCE(?, ssl_expiry_days)
             WHERE id = ?`,
       args: [
@@ -545,6 +585,7 @@ router.put("/:id", async (req: Request, res: Response) => {
         keyword ? String(keyword).trim() : null,
         String(expected_status_code).trim(),
         Number(retry_count) || 2,
+        healthCheckMode ?? null,
         sslExpiryDays,
         id,
       ],

@@ -1,3 +1,4 @@
+import type { Client } from "@libsql/client";
 import { getDb, initDb } from "./db.js";
 import { checkAndRegisterAlert } from "./deduplicator.js";
 import { sendTelegramAlert, sendDiscordWebhookAlert } from "./dispatcher.js";
@@ -5,6 +6,79 @@ import { checkTcpPort, checkSslExpiry, parseTargetAddress } from "./probers.js";
 import { notifySubscribers } from "./routes/subscribers.js";
 import { isTargetInMaintenance } from "./routes/maintenance.js";
 import { broadcastStatusUpdate } from "./routes/status.js";
+import {
+  HEADER_SIGNATURE,
+  HEADER_TIMESTAMP,
+  HEADER_RESPONSE_SIGNATURE,
+  signPayload,
+  verifySignature,
+} from "./signature.js";
+
+export interface ServiceRow {
+  id: string;
+  name: string;
+  type: string;
+  endpoint: string | null;
+  port: number | null;
+  api_key: string | null;
+  status: string;
+  latency_ms: number | null;
+  last_ping_at: number | null;
+  created_at: number;
+  expected_interval_sec: number | null;
+  grace_period_sec: number | null;
+  expected_status_code: string | null;
+  keyword: string | null;
+  retry_count: number | null;
+  consecutive_failures: number | null;
+  is_maintenance: number | null;
+  health_check_mode?: string | null;
+  last_verified_at?: number | null;
+  last_health_payload?: string | null;
+}
+
+export interface HealthPayloadSummary {
+  status?: string;
+  uptime?: number | string;
+  memoryMB?: number;
+  version?: string;
+  checks?: Record<string, unknown>;
+}
+
+interface EvaluationOptions {
+  updateLastPing?: boolean;
+  healthPayloadJson?: string | null;
+  verifiedAt?: number | null;
+}
+
+function getErrorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  return String(err);
+}
+
+function parseHealthPayload(rawText: string, contentType: string): HealthPayloadSummary | null {
+  if (!contentType.toLowerCase().includes("application/json") || !rawText.trim()) {
+    return null;
+  }
+  try {
+    const parsed: unknown = JSON.parse(rawText);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return null;
+    }
+    const obj = parsed as Record<string, unknown>;
+    const summary: HealthPayloadSummary = {};
+    if (typeof obj.status === "string") summary.status = obj.status;
+    if (typeof obj.uptime === "number" || typeof obj.uptime === "string") summary.uptime = obj.uptime;
+    if (typeof obj.memoryMB === "number") summary.memoryMB = obj.memoryMB;
+    if (typeof obj.version === "string") summary.version = obj.version;
+    if (obj.checks && typeof obj.checks === "object" && !Array.isArray(obj.checks)) {
+      summary.checks = obj.checks as Record<string, unknown>;
+    }
+    return Object.keys(summary).length > 0 ? summary : null;
+  } catch {
+    return null;
+  }
+}
 
 export interface PollResult {
   polledCount: number;
@@ -24,15 +98,18 @@ export interface PollResult {
  * Common handler to record telemetry, update target status, and trigger alert/incidents on failure.
  */
 async function handleTargetEvaluation(
-  db: any,
-  svc: any,
+  db: Client,
+  svc: ServiceRow,
   isHealthy: boolean,
   latencyMs: number,
   statusCode: number,
   errorMessage: string,
   now: number,
-  result: PollResult
+  result: PollResult,
+  options: EvaluationOptions = {}
 ) {
+  const { updateLastPing = true, healthPayloadJson = null, verifiedAt = null } = options;
+
   // Record telemetry point
   await db.execute({
     sql: "INSERT INTO telemetry_points (service_id, latency_ms, status_code, recorded_at) VALUES (?, ?, ?, ?)",
@@ -43,9 +120,14 @@ async function handleTargetEvaluation(
     result.healthyCount++;
     await db.execute({
       sql: `UPDATE services 
-            SET status = 'healthy', latency_ms = ?, last_ping_at = ?, consecutive_failures = 0
+            SET status = 'healthy',
+                latency_ms = ?,
+                last_ping_at = CASE WHEN ? = 1 THEN ? ELSE last_ping_at END,
+                consecutive_failures = 0,
+                last_health_payload = COALESCE(?, last_health_payload),
+                last_verified_at = COALESCE(?, last_verified_at)
             WHERE id = ?`,
-      args: [latencyMs, now, svc.id],
+      args: [latencyMs, updateLastPing ? 1 : 0, now, healthPayloadJson, verifiedAt, svc.id],
     });
 
     // Auto-resolve any active incident for this service if recovered
@@ -71,9 +153,14 @@ async function handleTargetEvaluation(
 
     await db.execute({
       sql: `UPDATE services 
-            SET status = ?, latency_ms = ?, last_ping_at = ?, consecutive_failures = ?
+            SET status = ?,
+                latency_ms = ?,
+                last_ping_at = CASE WHEN ? = 1 THEN ? ELSE last_ping_at END,
+                consecutive_failures = ?,
+                last_health_payload = COALESCE(?, last_health_payload),
+                last_verified_at = COALESCE(?, last_verified_at)
             WHERE id = ?`,
-      args: [newStatus, latencyMs, now, nextFailures, svc.id],
+      args: [newStatus, latencyMs, updateLastPing ? 1 : 0, now, nextFailures, healthPayloadJson, verifiedAt, svc.id],
     });
 
     if (nextFailures >= retryThreshold) {
@@ -151,7 +238,7 @@ export async function runPollCycle(): Promise<PollResult> {
   const now = Date.now();
 
   const servicesRes = await db.execute("SELECT * FROM services");
-  const services = servicesRes.rows as any[];
+  const services = servicesRes.rows as unknown as ServiceRow[];
 
   const result: PollResult = {
     polledCount: 0,
@@ -199,20 +286,39 @@ export async function runPollCycle(): Promise<PollResult> {
       let statusCode = 0;
       let latencyMs = 0;
       let errorMessage = "";
+      let healthPayloadJson: string | null = null;
+      let verifiedAt: number | null = null;
 
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 7000);
 
+        const headers: Record<string, string> = {
+          "User-Agent": "Crystal-Heimdall-Sentinel/2.0",
+        };
+        const timestamp = String(Date.now());
+        if (svc.api_key) {
+          headers[HEADER_TIMESTAMP] = timestamp;
+          headers[HEADER_SIGNATURE] = signPayload(svc.api_key, timestamp, "");
+        }
+
         const res = await fetch(svc.endpoint, {
           method: "GET",
           signal: controller.signal,
-          headers: { "User-Agent": "Crystal-Heimdall-Sentinel/2.0" },
+          headers,
         });
         clearTimeout(timeoutId);
 
         latencyMs = Math.round(performance.now() - startTime);
         statusCode = res.status;
+
+        // Read response body text once for keyword check, JSON health parsing, and HMAC verification
+        const rawText = await res.text();
+        const contentType = res.headers.get("content-type") || "";
+        const parsedHealth = parseHealthPayload(rawText, contentType);
+        if (parsedHealth) {
+          healthPayloadJson = JSON.stringify(parsedHealth);
+        }
 
         // Status code check
         const expectedCodes = svc.expected_status_code || "200-299";
@@ -224,16 +330,36 @@ export async function runPollCycle(): Promise<PollResult> {
         }
 
         // Keyword check
-        if (isHealthy && svc.keyword) {
-          const bodyText = await res.text();
-          if (!bodyText.includes(svc.keyword)) {
-            isHealthy = false;
-            errorMessage = `Keyword '${svc.keyword}' not found in body`;
-          }
+        if (isHealthy && svc.keyword && !rawText.includes(svc.keyword)) {
+          isHealthy = false;
+          errorMessage = `Keyword '${svc.keyword}' not found in body`;
         }
 
         if (!isHealthy && !errorMessage) {
           errorMessage = `HTTP Status ${statusCode} ${res.statusText}`;
+        }
+
+        // Verify optional/required bidirectional response HMAC signature
+        const respSig = res.headers.get(HEADER_RESPONSE_SIGNATURE);
+        const respTs = res.headers.get(HEADER_TIMESTAMP) || timestamp;
+        const isStrictSigned = svc.health_check_mode === "signed";
+
+        if (respSig) {
+          if (svc.api_key) {
+            const verification = verifySignature(svc.api_key, respTs, rawText, respSig);
+            if (verification.valid) {
+              verifiedAt = now;
+            } else {
+              isHealthy = false;
+              errorMessage = `Invalid response signature: ${verification.reason || "verification failed"}`;
+            }
+          } else if (isStrictSigned) {
+            isHealthy = false;
+            errorMessage = "Missing service api_key for signed health verification";
+          }
+        } else if (isStrictSigned) {
+          isHealthy = false;
+          errorMessage = `Missing required ${HEADER_RESPONSE_SIGNATURE} header in signed mode`;
         }
 
         // If HTTPS, check SSL certificate validity and expiry days
@@ -247,74 +373,98 @@ export async function runPollCycle(): Promise<PollResult> {
                 args: [sslRes.daysRemaining, svc.id],
               });
             }
-          } catch (_sslErr) {
+          } catch {
             // Non-fatal SSL inspection
           }
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         latencyMs = Math.round(performance.now() - startTime);
         isHealthy = false;
-        errorMessage = err.name === "AbortError" ? "Request Timeout (>7000ms)" : err.message;
+        errorMessage =
+          err instanceof Error && err.name === "AbortError"
+            ? "Request Timeout (>7000ms)"
+            : getErrorMessage(err);
       }
 
-      await handleTargetEvaluation(db, svc, isHealthy, latencyMs, statusCode, errorMessage, now, result);
+      await handleTargetEvaluation(db, svc, isHealthy, latencyMs, statusCode, errorMessage, now, result, {
+        healthPayloadJson,
+        verifiedAt,
+      });
     }
-    // 4. Dead-Man's Switch (Cron job heartbeats)
-    else if (svc.type === "deadman-cron") {
-      const expectedSec = svc.expected_interval_sec || 86400;
-      const graceSec = svc.grace_period_sec || 300;
-      const deadlineMs = (svc.last_ping_at || svc.created_at) + (expectedSec + graceSec) * 1000;
+    // 4. Push Heartbeats & Dead-Man's Switch (Cron job heartbeats)
+    else if (svc.type === "push" || svc.type === "deadman-cron") {
+      const expectedSec = Number(svc.expected_interval_sec || 0);
+      const graceSec = Number(svc.grace_period_sec || 300);
 
-      if (now > deadlineMs) {
-        await db.execute({
-          sql: "UPDATE services SET status = 'critical' WHERE id = ?",
-          args: [svc.id],
-        });
+      if (expectedSec > 0 && svc.last_ping_at) {
+        const elapsedMs = now - Number(svc.last_ping_at);
+        const allowedMs = (expectedSec + graceSec) * 1000;
+        if (elapsedMs > allowedMs) {
+          result.polledCount++;
+          const overdueSec = Math.round((elapsedMs - allowedMs) / 1000);
+          const errorMessage = `Heartbeat overdue by ${overdueSec}s (expected every ${expectedSec}s + ${graceSec}s grace)`;
+          await handleTargetEvaluation(db, svc, false, 0, 0, errorMessage, now, result, {
+            updateLastPing: false,
+          });
+        }
+        continue;
+      }
 
-        const title = `Dead-Man's Switch: Missed Heartbeat`;
-        const dedupe = checkAndRegisterAlert(svc.id, title);
+      if (svc.type === "deadman-cron") {
+        const fallbackExpectedSec = expectedSec || 86400;
+        const deadlineMs = (svc.last_ping_at || svc.created_at) + (fallbackExpectedSec + graceSec) * 1000;
 
-        if (!dedupe.isSuppressed) {
-          const incId = `inc-cron-${Date.now().toString(36)}`;
+        if (now > deadlineMs) {
           await db.execute({
-            sql: `INSERT INTO incidents (id, service_id, severity, title, message, fingerprint, status, occurrences_count, first_seen_at, last_seen_at)
-                  VALUES (?, ?, 'critical', ?, ?, ?, 'active', 1, ?, ?)`,
-            args: [
-              incId,
-              svc.id,
+            sql: "UPDATE services SET status = 'critical' WHERE id = ?",
+            args: [svc.id],
+          });
+
+          const title = `Dead-Man's Switch: Missed Heartbeat`;
+          const dedupe = checkAndRegisterAlert(svc.id, title);
+
+          if (!dedupe.isSuppressed) {
+            const incId = `inc-cron-${Date.now().toString(36)}`;
+            await db.execute({
+              sql: `INSERT INTO incidents (id, service_id, severity, title, message, fingerprint, status, occurrences_count, first_seen_at, last_seen_at)
+                    VALUES (?, ?, 'critical', ?, ?, ?, 'active', 1, ?, ?)`,
+              args: [
+                incId,
+                svc.id,
+                title,
+                `Cron task ${svc.name} missed expected ping interval of ${fallbackExpectedSec}s.`,
+                dedupe.fingerprint,
+                now,
+                now,
+              ],
+            });
+
+            await db.execute({
+              sql: "INSERT INTO incident_updates (id, incident_id, status, message, created_at) VALUES (?, ?, 'investigating', ?, ?)",
+              args: [
+                `upd-${Date.now().toString(36)}-init`,
+                incId,
+                `Dead-man missed heartbeat: expected ping interval of ${fallbackExpectedSec}s expired.`,
+                now,
+              ],
+            });
+
+            await sendTelegramAlert({
+              serviceName: svc.name,
+              severity: "critical",
               title,
-              `Cron task ${svc.name} missed expected ping interval of ${expectedSec}s.`,
-              dedupe.fingerprint,
-              now,
-              now,
-            ],
-          });
+              message: `Scheduled worker failed to check in on time.`,
+              timestamp: now,
+            });
 
-          await db.execute({
-            sql: "INSERT INTO incident_updates (id, incident_id, status, message, created_at) VALUES (?, ?, 'investigating', ?, ?)",
-            args: [
-              `upd-${Date.now().toString(36)}-init`,
-              incId,
-              `Dead-man missed heartbeat: expected ping interval of ${expectedSec}s expired.`,
-              now,
-            ],
-          });
-
-          await sendTelegramAlert({
-            serviceName: svc.name,
-            severity: "critical",
-            title,
-            message: `Scheduled worker failed to check in on time.`,
-            timestamp: now,
-          });
-
-          await sendDiscordWebhookAlert({
-            serviceName: svc.name,
-            severity: "critical",
-            title,
-            message: `Scheduled worker failed to check in on time.`,
-            timestamp: now,
-          });
+            await sendDiscordWebhookAlert({
+              serviceName: svc.name,
+              severity: "critical",
+              title,
+              message: `Scheduled worker failed to check in on time.`,
+              timestamp: now,
+            });
+          }
         }
       }
     }

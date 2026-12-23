@@ -1,30 +1,64 @@
 import React, { useState, useEffect } from "react";
-import { 
-  X, 
-  Copy, 
-  Check, 
-  Terminal, 
-  Database, 
-  Cpu, 
-  Radio, 
+import {
+  X,
+  Copy,
+  Check,
+  Terminal,
+  Database,
+  Cpu,
+  Radio,
   Zap,
-  ShieldCheck, 
+  ShieldCheck,
+  ShieldAlert,
   Layers,
   FileCode,
-  CheckCircle2
+  CheckCircle2,
+  type LucideIcon,
 } from "lucide-react";
 import { useToast } from "../lib/ToastContext";
 
 type PlatformType = "nodejs" | "python" | "go" | "rust" | "php" | "nextjs" | "curl" | "supabase";
+type HealthCheckMode = "standard" | "signed";
+
+interface PlatformConfig {
+  id: PlatformType;
+  label: string;
+  icon: LucideIcon;
+  desc: string;
+}
+
+interface GroupItem {
+  id?: string;
+  name: string;
+}
+
+interface RuntimeMeta {
+  uptime?: number;
+  memoryMB?: number;
+  version?: string;
+  verified?: boolean;
+  checks?: Record<string, unknown>;
+}
+
+interface ServiceSummary {
+  id: string;
+  name: string;
+  api_key: string;
+  endpoint?: string;
+  health_check_mode?: HealthCheckMode;
+  last_ping_at?: number | string | null;
+  last_verified_at?: number | string | null;
+  runtime_meta?: string | null;
+}
 
 interface ConnectProjectModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreated: () => void;
-  initialService?: { id: string; name: string; api_key: string; endpoint?: string } | null;
+  initialService?: ServiceSummary | null;
 }
 
-const PLATFORMS: { id: PlatformType; label: string; icon: any; desc: string }[] = [
+const PLATFORMS: PlatformConfig[] = [
   { id: "nodejs", label: "Node.js", icon: Terminal, desc: "Express / TypeScript" },
   { id: "python", label: "Python", icon: Cpu, desc: "FastAPI / Flask" },
   { id: "go", label: "Go", icon: Zap, desc: "net/http / Gin" },
@@ -44,6 +78,7 @@ export default function ConnectProjectModal({ isOpen, onClose, onCreated, initia
   const [name, setName] = useState("");
   const [endpoint, setEndpoint] = useState("");
   const [groupName, setGroupName] = useState("Production");
+  const [healthCheckMode, setHealthCheckMode] = useState<HealthCheckMode>("signed");
   const [supabaseMode, setSupabaseMode] = useState<"rest" | "tcp">("rest");
   const [supabaseProjectRef, setSupabaseProjectRef] = useState("");
   const [supabaseAnonKey, setSupabaseAnonKey] = useState("");
@@ -51,20 +86,20 @@ export default function ConnectProjectModal({ isOpen, onClose, onCreated, initia
   const [supabasePort, setSupabasePort] = useState("6543");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [generatedService, setGeneratedService] = useState<{ id: string; name: string; api_key: string; endpoint: string } | null>(null);
+  const [generatedService, setGeneratedService] = useState<ServiceSummary | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedKey, setCopiedKey] = useState(false);
   const [handshakeStatus, setHandshakeStatus] = useState<"waiting" | "connected">("waiting");
-  const [liveMeta, setLiveMeta] = useState<any>(null);
+  const [liveMeta, setLiveMeta] = useState<RuntimeMeta | null>(null);
   const [availableGroups, setAvailableGroups] = useState<string[]>(["Production"]);
 
   useEffect(() => {
     if (isOpen) {
       fetch("/api/v1/groups")
         .then((r) => r.json())
-        .then((data) => {
+        .then((data: { groups?: GroupItem[] }) => {
           if (data && data.groups && Array.isArray(data.groups)) {
-            const names = data.groups.map((g: any) => g.name);
+            const names = data.groups.map((g: GroupItem) => g.name);
             if (!names.includes("Production")) names.unshift("Production");
             setAvailableGroups(names);
           }
@@ -91,11 +126,14 @@ export default function ConnectProjectModal({ isOpen, onClose, onCreated, initia
           name: initialService.name,
           api_key: initialService.api_key,
           endpoint: initialService.endpoint || "",
+          health_check_mode: initialService.health_check_mode || "standard",
         });
+        setHealthCheckMode(initialService.health_check_mode || "standard");
         setStep("snippet");
       } else {
         setStep("configure");
         setGeneratedService(null);
+        setHealthCheckMode("signed");
       }
       setHandshakeStatus("waiting");
       setLiveMeta(null);
@@ -110,13 +148,13 @@ export default function ConnectProjectModal({ isOpen, onClose, onCreated, initia
       try {
         const res = await fetch("/api/v1/services");
         if (res.ok) {
-          const data = await res.json();
-          const target = data.services?.find((s: any) => s.id === generatedService.id);
+          const data: { services?: ServiceSummary[] } = await res.json();
+          const target = data.services?.find((s: ServiceSummary) => s.id === generatedService.id);
           if (target && (target.last_ping_at || target.runtime_meta)) {
             setHandshakeStatus("connected");
             if (target.runtime_meta) {
               try {
-                setLiveMeta(JSON.parse(target.runtime_meta));
+                setLiveMeta(JSON.parse(target.runtime_meta) as RuntimeMeta);
               } catch {}
             }
             toast.success(`Handshake established with ${target.name}! Two-way sync live.`);
@@ -126,7 +164,7 @@ export default function ConnectProjectModal({ isOpen, onClose, onCreated, initia
     }, 2500);
 
     return () => clearInterval(interval);
-  }, [step, generatedService, handshakeStatus]);
+  }, [step, generatedService, handshakeStatus, toast]);
 
   if (!isOpen) return null;
 
@@ -166,6 +204,7 @@ export default function ConnectProjectModal({ isOpen, onClose, onCreated, initia
           endpoint: finalEndpoint || null,
           port: targetPort,
           group_name: groupName.trim() || "Production",
+          health_check_mode: healthCheckMode,
           poll_interval_sec: 60,
           retry_count: 2,
           is_public: 1,
@@ -177,119 +216,225 @@ export default function ConnectProjectModal({ isOpen, onClose, onCreated, initia
         throw new Error(data.error || "Failed to register target");
       }
 
-      const data = await res.json();
+      const data: { service: ServiceSummary } = await res.json();
       setGeneratedService(data.service);
       setStep("snippet");
       onCreated();
-    } catch (err: any) {
-      toast.error(err.message || "Failed to create target");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to create target");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const apiKey = generatedService?.api_key || "kh_live_key_sample_8f92a";
+  const activeMode: HealthCheckMode = generatedService?.health_check_mode || healthCheckMode;
+  const isStrictMode = activeMode === "signed";
 
-  const nodeSnippet = `// Drop-in sentinel file: heimdall-sentinel.mjs
-// Native fetch requires zero extra npm dependencies (Node 18+)
+  const nodeSnippet = `// Drop-in Bidirectional Health Kit: heimdall-sentinel.mjs
+// Zero npm dependencies (Node 18+ built-in fetch + node:crypto)
+import crypto from "node:crypto";
 
 const HEIMDALL_URL = "${originUrl}";
 const HEIMDALL_KEY = "${apiKey}";
+const STRICT_HMAC = ${isStrictMode ? "true" : "false"}; // ${isStrictMode ? "Strict HMAC-SHA256 Signed" : "Standard (Unsigned OK)"}
+const APP_VERSION = process.env.APP_VERSION || "1.0.0";
+const MAX_SKEW_MS = 5 * 60 * 1000;
 
+function signPayload(timestamp, body) {
+  const digest = crypto
+    .createHmac("sha256", HEIMDALL_KEY)
+    .update(\`\${timestamp}.\${body}\`, "utf8")
+    .digest("hex");
+  return \`sha256=\${digest}\`;
+}
+
+function verifyHeimdallRequest(headers, rawBody = "") {
+  const ts = headers["x-heimdall-timestamp"];
+  const sig = headers["x-heimdall-signature"];
+  if (!ts || !sig) return !STRICT_HMAC;
+  const parsed = Number(ts);
+  if (!Number.isFinite(parsed) || parsed <= 0) return false;
+  const tsMs = parsed < 1e12 ? parsed * 1000 : parsed;
+  if (Math.abs(Date.now() - tsMs) > MAX_SKEW_MS) return false;
+  const expected = Buffer.from(signPayload(String(ts), rawBody), "utf8");
+  const provided = Buffer.from(String(sig).trim(), "utf8");
+  return expected.length === provided.length && crypto.timingSafeEqual(expected, provided);
+}
+
+// (a) Push Heartbeat Sender -> POST /api/v1/ping/:key
 async function notifyHeimdall(event, details = {}) {
+  const body = JSON.stringify({
+    event, // "online" | "heartbeat" | "offline"
+    uptime: Math.round(process.uptime()),
+    memoryMB: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
+    version: APP_VERSION,
+    ...details,
+  });
+  const timestamp = String(Date.now());
   try {
     await fetch(\`\${HEIMDALL_URL}/api/v1/ping/\${HEIMDALL_KEY}\`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        event, // "online" | "heartbeat" | "offline"
-        uptime: Math.round(process.uptime()),
-        memoryMB: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
-        ...details,
-      }),
+      headers: {
+        "Content-Type": "application/json",
+        "X-Heimdall-Timestamp": timestamp,
+        "X-Heimdall-Signature": signPayload(timestamp, body),
+      },
+      body,
     });
-  } catch (err) {
-    // Fail-safe: telemetry errors will never interrupt your application
+  } catch {
+    // Fail-safe: telemetry errors never interrupt your app
   }
 }
 
-export function initHeimdall() {
-  // 1. Initial ONLINE handshake upon application boot
-  notifyHeimdall("online");
+// (b) Reverse-Ping /health Receiver (Express / Connect handler)
+export function heimdallHealthHandler(req, res) {
+  if (!verifyHeimdallRequest(req.headers, "")) {
+    return res.status(401).json({ status: "unauthorized", error: "Invalid Heimdall HMAC signature" });
+  }
+  const payload = JSON.stringify({
+    status: "healthy",
+    uptime: Math.round(process.uptime()),
+    memoryMB: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
+    version: APP_VERSION,
+    checks: { process: "ok" },
+  });
+  const timestamp = String(Date.now());
+  res.setHeader("Content-Type", "application/json");
+  res.setHeader("X-Heimdall-Timestamp", timestamp);
+  res.setHeader("X-Heimdall-Response-Signature", signPayload(timestamp, payload));
+  return res.status(200).send(payload);
+}
 
-  // 2. Continuous 60s background heartbeat pulse
+export function initHeimdall() {
+  notifyHeimdall("online");
   const timer = setInterval(() => notifyHeimdall("heartbeat"), 60000);
   if (timer.unref) timer.unref();
-
-  // 3. Graceful OFFLINE shutdown notification (prevents false outage alerts)
   const shutdown = async (signal) => {
     await notifyHeimdall("offline", { reason: \`Graceful shutdown (\${signal})\` });
     process.exit(0);
   };
-
   process.on("SIGTERM", () => shutdown("SIGTERM"));
   process.on("SIGINT", () => shutdown("SIGINT"));
 }
 
-// In server.js / index.ts:
-// import { initHeimdall } from "./heimdall-sentinel.mjs";
+// Usage in server.js:
+// app.get("/health", heimdallHealthHandler);
 // app.listen(3000, () => initHeimdall());`;
 
-  const pythonSnippet = `# Drop-in sentinel file: heimdall_sentinel.py
-# Uses Python standard library (urllib.request) - ZERO pip packages required
+  const pythonSnippet = `# Drop-in Bidirectional Health Kit: heimdall_sentinel.py
+# Python standard library only - ZERO pip packages required
 
-import urllib.request
+import hashlib
+import hmac
 import json
-import time
 import os
+import time
+import urllib.request
 
 HEIMDALL_URL = "${originUrl}"
 HEIMDALL_KEY = "${apiKey}"
+STRICT_HMAC = ${isStrictMode ? "True" : "False"}  # ${isStrictMode ? "Strict HMAC-SHA256 Signed" : "Standard (Unsigned OK)"}
+APP_VERSION = os.getenv("APP_VERSION", "1.0.0")
+MAX_SKEW_MS = 5 * 60 * 1000
 START_TIME = time.time()
 
-def notify_heimdall(event: str, reason: str = None):
+
+def sign_payload(timestamp: str, body: str) -> str:
+    digest = hmac.new(
+        HEIMDALL_KEY.encode("utf-8"),
+        f"{timestamp}.{body}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    return f"sha256={digest}"
+
+
+def verify_heimdall_request(headers: dict, raw_body: str = "") -> bool:
+    norm = {k.lower(): v for k, v in headers.items()}
+    ts = norm.get("x-heimdall-timestamp")
+    sig = norm.get("x-heimdall-signature")
+    if not ts or not sig:
+        return not STRICT_HMAC
+    try:
+        parsed = float(ts)
+        ts_ms = parsed * 1000 if parsed < 1e12 else parsed
+    except ValueError:
+        return False
+    if abs(time.time() * 1000 - ts_ms) > MAX_SKEW_MS:
+        return False
+    return hmac.compare_digest(sign_payload(str(ts), raw_body), sig.strip())
+
+
+# (a) Push Heartbeat Sender -> POST /api/v1/ping/:key
+def notify_heimdall(event: str, reason: str | None = None, memory_mb: int = 0):
     payload = {
         "event": event,  # "online" | "heartbeat" | "offline"
         "uptime": int(time.time() - START_TIME),
+        "memoryMB": memory_mb,
+        "version": APP_VERSION,
     }
     if reason:
         payload["reason"] = reason
-
+    body = json.dumps(payload, separators=(",", ":"))
+    timestamp = str(int(time.time() * 1000))
     try:
-        data = json.dumps(payload).encode("utf-8")
         req = urllib.request.Request(
             f"{HEIMDALL_URL}/api/v1/ping/{HEIMDALL_KEY}",
-            data=data,
-            headers={"Content-Type": "application/json"},
+            data=body.encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "X-Heimdall-Timestamp": timestamp,
+                "X-Heimdall-Signature": sign_payload(timestamp, body),
+            },
             method="POST",
         )
         urllib.request.urlopen(req, timeout=3.0)
     except Exception:
         pass  # Fail-safe: never crash the parent application
 
-# --- Integration Example for FastAPI ---
-# from contextlib import asynccontextmanager
-# from fastapi import FastAPI
-#
-# @asynccontextmanager
-# async def lifespan(app: FastAPI):
-#     notify_heimdall("online")
-#     yield
-#     notify_heimdall("offline", reason="FastAPI application shutdown")
-#
-# app = FastAPI(lifespan=lifespan)`;
 
-  const goSnippet = `// Drop-in package: heimdall/sentinel.go
+# (b) Reverse-Ping /health Receiver (FastAPI example)
+# from fastapi import FastAPI, Request, Response
+# app = FastAPI()
+#
+# @app.get("/health")
+# async def health(request: Request):
+#     if not verify_heimdall_request(dict(request.headers), ""):
+#         return Response(content='{"status":"unauthorized"}', status_code=401, media_type="application/json")
+#     body = json.dumps({
+#         "status": "healthy",
+#         "uptime": int(time.time() - START_TIME),
+#         "memoryMB": 0,
+#         "version": APP_VERSION,
+#         "checks": {"process": "ok"},
+#     }, separators=(",", ":"))
+#     ts = str(int(time.time() * 1000))
+#     return Response(
+#         content=body,
+#         media_type="application/json",
+#         headers={
+#             "X-Heimdall-Timestamp": ts,
+#             "X-Heimdall-Response-Signature": sign_payload(ts, body),
+#         },
+#     )`;
+
+  const goSnippet = `// Drop-in Bidirectional Health Kit: heimdall/sentinel.go
 // Standard Library Only - ZERO external dependencies
 
 package heimdall
 
 import (
 	"bytes"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
+	"math"
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime"
+	"strconv"
 	"syscall"
 	"time"
 )
@@ -297,36 +442,101 @@ import (
 const (
 	HeimdallURL = "${originUrl}"
 	HeimdallKey = "${apiKey}"
+	StrictHMAC  = ${isStrictMode ? "true" : "false"} // ${isStrictMode ? "Strict HMAC-SHA256 Signed" : "Standard (Unsigned OK)"}
+	AppVersion  = "1.0.0"
+	maxSkewMs   = 5 * 60 * 1000
 )
 
 var startTime = time.Now()
 
+func SignPayload(timestamp, body string) string {
+	mac := hmac.New(sha256.New, []byte(HeimdallKey))
+	mac.Write([]byte(timestamp + "." + body))
+	return "sha256=" + hex.EncodeToString(mac.Sum(nil))
+}
+
+func VerifyHeimdallRequest(r *http.Request, rawBody string) bool {
+	ts := r.Header.Get("X-Heimdall-Timestamp")
+	sig := r.Header.Get("X-Heimdall-Signature")
+	if ts == "" || sig == "" {
+		return !StrictHMAC
+	}
+	parsed, err := strconv.ParseFloat(ts, 64)
+	if err != nil || parsed <= 0 {
+		return false
+	}
+	tsMs := parsed
+	if parsed < 1e12 {
+		tsMs = parsed * 1000
+	}
+	if math.Abs(float64(time.Now().UnixMilli())-tsMs) > maxSkewMs {
+		return false
+	}
+	return hmac.Equal([]byte(SignPayload(ts, rawBody)), []byte(sig))
+}
+
+func memoryMB() uint64 {
+	var m runtime.MemStats
+	runtime.ReadMemStats(&m)
+	return m.Alloc / 1024 / 1024
+}
+
+// (a) Push Heartbeat Sender -> POST /api/v1/ping/:key
 func Notify(event string, reason string) {
-	payload := map[string]interface{}{
-		"event":  event, // "online" | "heartbeat" | "offline"
-		"uptime": int(time.Since(startTime).Seconds()),
+	payload := map[string]any{
+		"event":    event, // "online" | "heartbeat" | "offline"
+		"uptime":   int(time.Since(startTime).Seconds()),
+		"memoryMB": memoryMB(),
+		"version":  AppVersion,
 	}
 	if reason != "" {
 		payload["reason"] = reason
 	}
-	body, _ := json.Marshal(payload)
+	bodyBytes, _ := json.Marshal(payload)
+	body := string(bodyBytes)
+	ts := strconv.FormatInt(time.Now().UnixMilli(), 10)
+	req, err := http.NewRequest("POST", HeimdallURL+"/api/v1/ping/"+HeimdallKey, bytes.NewBuffer(bodyBytes))
+	if err != nil {
+		return
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Heimdall-Timestamp", ts)
+	req.Header.Set("X-Heimdall-Signature", SignPayload(ts, body))
 	client := &http.Client{Timeout: 3 * time.Second}
-	_, _ = client.Post(HeimdallURL+"/api/v1/ping/"+HeimdallKey, "application/json", bytes.NewBuffer(body))
+	_, _ = client.Do(req)
+}
+
+// (b) Reverse-Ping /health Receiver
+func HealthHandler(w http.ResponseWriter, r *http.Request) {
+	if !VerifyHeimdallRequest(r, "") {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusUnauthorized)
+		_, _ = w.Write([]byte(\`{"status":"unauthorized"}\`))
+		return
+	}
+	bodyBytes, _ := json.Marshal(map[string]any{
+		"status":   "healthy",
+		"uptime":   int(time.Since(startTime).Seconds()),
+		"memoryMB": memoryMB(),
+		"version":  AppVersion,
+		"checks":   map[string]string{"process": "ok"},
+	})
+	ts := strconv.FormatInt(time.Now().UnixMilli(), 10)
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("X-Heimdall-Timestamp", ts)
+	w.Header().Set("X-Heimdall-Response-Signature", SignPayload(ts, string(bodyBytes)))
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(bodyBytes)
 }
 
 func Start() {
-	// 1. Initial ONLINE handshake
 	Notify("online", "")
-
-	// 2. Periodic 60s heartbeat ticker
 	ticker := time.NewTicker(60 * time.Second)
 	go func() {
 		for range ticker.C {
 			Notify("heartbeat", "")
 		}
 	}()
-
-	// 3. Graceful shutdown handler
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
 	go func() {
@@ -337,6 +547,7 @@ func Start() {
 }
 
 // In main.go:
+// http.HandleFunc("/health", heimdall.HealthHandler)
 // heimdall.Start()`;
 
   const rustSnippet = `// Drop-in file: src/heimdall.rs
@@ -413,42 +624,110 @@ function notify_heimdall(string $event, ?string $reason = null): void {
 // In Console Kernel / Scheduled Task:
 // notify_heimdall('heartbeat');`;
 
-  const nextjsSnippet = `// app/api/health/route.ts (Next.js 13+ App Router)
-import { NextResponse } from "next/server";
+  const nextjsSnippet = `// app/api/health/route.ts (Next.js 13+ App Router — Bidirectional Health Kit)
+import crypto from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
 
 const HEIMDALL_URL = "${originUrl}";
 const HEIMDALL_KEY = "${apiKey}";
+const STRICT_HMAC = ${isStrictMode ? "true" : "false"}; // ${isStrictMode ? "Strict HMAC-SHA256 Signed" : "Standard (Unsigned OK)"}
+const APP_VERSION = process.env.APP_VERSION || "1.0.0";
+const MAX_SKEW_MS = 5 * 60 * 1000;
 
-export async function GET() {
-  // Fire background non-blocking heartbeat ping to Heimdall
+function signPayload(timestamp: string, body: string): string {
+  const digest = crypto
+    .createHmac("sha256", HEIMDALL_KEY)
+    .update(\`\${timestamp}.\${body}\`, "utf8")
+    .digest("hex");
+  return \`sha256=\${digest}\`;
+}
+
+function verifyHeimdallRequest(req: NextRequest): boolean {
+  const ts = req.headers.get("x-heimdall-timestamp");
+  const sig = req.headers.get("x-heimdall-signature");
+  if (!ts || !sig) return !STRICT_HMAC;
+  const parsed = Number(ts);
+  if (!Number.isFinite(parsed) || parsed <= 0) return false;
+  const tsMs = parsed < 1e12 ? parsed * 1000 : parsed;
+  if (Math.abs(Date.now() - tsMs) > MAX_SKEW_MS) return false;
+  const expected = Buffer.from(signPayload(ts, ""), "utf8");
+  const provided = Buffer.from(sig.trim(), "utf8");
+  return expected.length === provided.length && crypto.timingSafeEqual(expected, provided);
+}
+
+// (a) Signed non-blocking heartbeat push -> POST /api/v1/ping/:key
+function pushSignedHeartbeat(event: "online" | "heartbeat" | "offline") {
+  const body = JSON.stringify({
+    event,
+    uptime: Math.round(process.uptime?.() ?? 0),
+    memoryMB: Math.round((process.memoryUsage?.().heapUsed ?? 0) / 1024 / 1024),
+    version: APP_VERSION,
+  });
+  const ts = String(Date.now());
   fetch(\`\${HEIMDALL_URL}/api/v1/ping/\${HEIMDALL_KEY}\`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      event: "heartbeat",
-      uptime: Math.round(process.uptime ? process.uptime() : 0),
-    }),
+    headers: {
+      "Content-Type": "application/json",
+      "X-Heimdall-Timestamp": ts,
+      "X-Heimdall-Signature": signPayload(ts, body),
+    },
+    body,
   }).catch(() => {});
+}
 
-  return NextResponse.json({
+// (b) Reverse-Ping /api/health Receiver
+export async function GET(req: NextRequest) {
+  if (!verifyHeimdallRequest(req)) {
+    return NextResponse.json({ status: "unauthorized" }, { status: 401 });
+  }
+  pushSignedHeartbeat("heartbeat");
+
+  const payload = JSON.stringify({
     status: "healthy",
-    timestamp: new Date().toISOString(),
+    uptime: Math.round(process.uptime?.() ?? 0),
+    memoryMB: Math.round((process.memoryUsage?.().heapUsed ?? 0) / 1024 / 1024),
+    version: APP_VERSION,
+    checks: { runtime: "ok" },
+  });
+  const ts = String(Date.now());
+  return new NextResponse(payload, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/json",
+      "X-Heimdall-Timestamp": ts,
+      "X-Heimdall-Response-Signature": signPayload(ts, payload),
+    },
   });
 }`;
 
-  const curlSnippet = `# Option A: Instant Terminal Test Ping
-curl -s -X POST "${originUrl}/api/v1/ping/${apiKey}" \\
+  const curlSnippet = `# Bidirectional Health Kit (cURL + OpenSSL HMAC-SHA256)
+# Mode: ${isStrictMode ? "Strict HMAC-SHA256 Signed" : "Standard (Unsigned OK)"}
+HEIMDALL_URL="${originUrl}"
+HEIMDALL_KEY="${apiKey}"
+
+# (a) Signed Push Heartbeat -> POST /api/v1/ping/:key ("online" | "heartbeat" | "offline")
+TS=$(date +%s%3N)
+BODY='{"event":"online","uptime":120,"memoryMB":64,"version":"1.0.0"}'
+SIG="sha256=$(printf '%s.%s' "$TS" "$BODY" | openssl dgst -sha256 -hmac "$HEIMDALL_KEY" -hex | awk '{print $NF}')"
+
+curl -s -X POST "$HEIMDALL_URL/api/v1/ping/$HEIMDALL_KEY" \\
   -H "Content-Type: application/json" \\
-  -d '{"event":"online","uptime":120,"memoryMB":64}'
+  -H "X-Heimdall-Timestamp: $TS" \\
+  -H "X-Heimdall-Signature: $SIG" \\
+  -d "$BODY"
 
-# Option B: Dockerfile Native Container Healthcheck
-# HEALTHCHECK --interval=60s --timeout=5s --retries=3 \\
-#   CMD curl -f -s -X POST "${originUrl}/api/v1/ping/${apiKey}" \\
-#       -H "Content-Type: application/json" \\
-#       -d '{"event":"heartbeat"}' || exit 1
+# (b) Reverse-Ping /health Receiver Contract (simulate Heimdall probing your app)
+PROBE_TS=$(date +%s%3N)
+PROBE_SIG="sha256=$(printf '%s.' "$PROBE_TS" | openssl dgst -sha256 -hmac "$HEIMDALL_KEY" -hex | awk '{print $NF}')"
 
-# Option C: Linux Crontab (Execute Every 5 Minutes)
-# */5 * * * * curl -s -X POST "${originUrl}/api/v1/ping/${apiKey}" -H "Content-Type: application/json" -d '{"event":"heartbeat"}' > /dev/null 2>&1`;
+# Your /health endpoint should verify X-Heimdall-Signature + X-Heimdall-Timestamp
+# and return JSON {"status":"healthy","uptime":120,"memoryMB":64,"version":"1.0.0","checks":{...}}
+# with headers: X-Heimdall-Timestamp and X-Heimdall-Response-Signature (HMAC over "$RESP_TS.$RESP_BODY")
+curl -i -s "https://your-app.example.com/health" \\
+  -H "X-Heimdall-Timestamp: $PROBE_TS" \\
+  -H "X-Heimdall-Signature: $PROBE_SIG"
+
+# Tip: In Dockerfile HEALTHCHECK or crontab, run (a) with event="heartbeat".`;
 
   const supabaseSnippet = `// Supabase Database Connection & Monitoring Configuration
 // Target Type: ${supabaseMode === "rest" ? "HTTP-Poll (REST API)" : "TCP Port Check (Connection Pooler)"}
@@ -711,6 +990,49 @@ app.get("/health/db", async (req, res) => {
                     )}
                   </div>
                 )}
+
+                {/* Health Check Security Mode Toggle */}
+                <div className="space-y-1.5 pt-2 border-t border-zinc-800/80">
+                  <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest block">
+                    [03] HEALTH CHECK VERIFICATION MODE
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setHealthCheckMode("signed")}
+                      className={`p-2.5 border-2 text-left transition ${
+                        healthCheckMode === "signed"
+                          ? "bg-emerald-950/60 border-emerald-400 text-emerald-200 shadow-[2px_2px_0px_#10b981]"
+                          : "bg-black border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-white"
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 text-[10px] font-black uppercase">
+                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                        <span>Strict HMAC-SHA256 Signed</span>
+                      </div>
+                      <span className="text-[9px] text-zinc-400 block mt-0.5 leading-snug">
+                        Requires X-Heimdall-Signature &amp; X-Heimdall-Timestamp on inbound pings and reverse-ping /health responses.
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHealthCheckMode("standard")}
+                      className={`p-2.5 border-2 text-left transition ${
+                        healthCheckMode === "standard"
+                          ? "bg-amber-950/50 border-amber-400 text-amber-200 shadow-[2px_2px_0px_#f59e0b]"
+                          : "bg-black border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-white"
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 text-[10px] font-black uppercase">
+                        <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        <span>Standard (Unsigned OK)</span>
+                      </div>
+                      <span className="text-[9px] text-zinc-400 block mt-0.5 leading-snug">
+                        Verifies signatures when provided; accepts unsigned legacy pings and /health responses.
+                      </span>
+                    </button>
+                  </div>
+                </div>
               </div>
 
               {/* Action */}
@@ -766,23 +1088,38 @@ app.get("/health/db", async (req, res) => {
                     }`} />
                   </div>
                   <div>
-                    <span className="font-bold uppercase text-xs">
-                      {handshakeStatus === "connected" 
-                        ? "🟢 TWO-WAY HANDSHAKE CONFIRMED // LIVE SYNC ACTIVE" 
-                        : "⏳ WAITING FOR FIRST INBOUND HANDSHAKE..."}
+                    <span className="font-bold uppercase text-xs flex flex-wrap items-center gap-2">
+                      <span>
+                        {handshakeStatus === "connected"
+                          ? "TWO-WAY HANDSHAKE CONFIRMED // LIVE SYNC ACTIVE"
+                          : "WAITING FOR FIRST INBOUND HANDSHAKE..."}
+                      </span>
                     </span>
-                    <span className="text-[10px] text-zinc-500 block font-sans">
+                    <span className="text-[10px] text-zinc-400 block font-sans mt-0.5">
                       {handshakeStatus === "connected"
-                        ? `Target reports live: Uptime ~${liveMeta?.uptime || 0}s | Memory: ${liveMeta?.memoryMB || 0}MB`
-                        : "Drop the snippet into your project and start your app to establish two-way sync."}
+                        ? `Target reports live: Uptime ~${liveMeta?.uptime || 0}s | Memory: ${liveMeta?.memoryMB || 0}MB${liveMeta?.version ? ` | v${liveMeta.version}` : ""}`
+                        : `Drop the ${isStrictMode ? "HMAC-signed " : ""}Bidirectional Health Kit into your project and start your app to establish two-way sync.`}
                     </span>
                   </div>
                 </div>
 
                 {handshakeStatus === "connected" && (
-                  <span className="px-2 py-0.5 bg-emerald-950 border border-emerald-400 text-emerald-300 font-bold text-[10px]">
-                    NOMINAL
-                  </span>
+                  <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
+                    {liveMeta?.verified === true ? (
+                      <span className="px-2 py-0.5 bg-emerald-950 border border-emerald-400 text-emerald-300 font-bold text-[10px] flex items-center gap-1 uppercase">
+                        <ShieldCheck className="w-3 h-3" />
+                        HMAC-Verified
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 bg-amber-950/70 border border-amber-400 text-amber-300 font-bold text-[10px] flex items-center gap-1 uppercase">
+                        <ShieldAlert className="w-3 h-3" />
+                        Unsigned
+                      </span>
+                    )}
+                    <span className="px-2 py-0.5 bg-emerald-950 border border-emerald-400 text-emerald-300 font-bold text-[10px]">
+                      NOMINAL
+                    </span>
+                  </div>
                 )}
               </div>
 
