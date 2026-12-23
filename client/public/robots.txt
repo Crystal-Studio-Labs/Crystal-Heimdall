@@ -8,6 +8,7 @@ Allow: /llms.txt
 Disallow: /dashboard
 Disallow: /dashboard/
 Disallow: /login
+Disallow: /docs
 Disallow: /api/v1/auth/
 Disallow: /api/v1/services
 Disallow: /api/v1/channels

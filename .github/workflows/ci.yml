@@ -41,8 +41,12 @@ jobs:
 
       - name: Run smoke test suite
         run: |
-          JWT_SECRET="$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')" npm test
+          TURSO_DATABASE_URL="file:/tmp/heimdall-ci-smoke.db" \
+          JWT_SECRET="$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')" \
+          npm test
 
       - name: Run security pentest suite
         run: |
-          JWT_SECRET="$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')" npm run test:pentest
+          TURSO_DATABASE_URL="file:/tmp/heimdall-ci-pentest.db" \
+          JWT_SECRET="$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')" \
+          npm run test:pentest
