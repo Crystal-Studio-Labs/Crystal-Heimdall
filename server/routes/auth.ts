@@ -6,8 +6,17 @@ import { getDb, initDb } from "../db.js";
 import { createRateLimiter } from "../rateLimiter.js";
 import { encryptSecret, decryptSecret } from "../crypto.js";
 
+import crypto from "node:crypto";
+
 const router = Router();
-export const JWT_SECRET = process.env.JWT_SECRET || "crystal_heimdall_super_secret_jwt_key_2026";
+const envJwtSecret = process.env.JWT_SECRET?.trim();
+if (!envJwtSecret && (process.env.NODE_ENV === "production" || process.env.VERCEL)) {
+  throw new Error("FATAL: JWT_SECRET environment variable must be set in production.");
+}
+if (!envJwtSecret) {
+  console.warn("[Auth Security Warning] JWT_SECRET is not set; using an ephemeral per-process dev secret.");
+}
+export const JWT_SECRET = envJwtSecret || crypto.randomBytes(32).toString("hex");
 
 export function isOperatorReq(req: Request): boolean {
   const authHeader = req.headers.authorization;

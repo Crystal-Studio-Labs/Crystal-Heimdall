@@ -9,7 +9,7 @@ dist-server/
 
 # Env & Secrets
 .env
-.env.*
+.env*
 !.env.example
 *.pem
 qr-*.png
@@ -34,4 +34,3 @@ Thumbs.db
 .vscode/
 .idea/
 .vercel
-.env*

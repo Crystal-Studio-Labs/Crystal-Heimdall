@@ -121,8 +121,7 @@ External application integration is 100% **optional** (synthetic health probing 
 
 ### 1. Operator 2FA Enrollment (Zero Master Passwords)
 Crystal Heimdall does not use master passwords or third-party OAuth. Operators log in via **RFC 6238 TOTP**:
-* In production, each authorized engineer scans their provisioned TOTP QR code into an authenticator app (Google Authenticator, Ente Auth, 1Password).
-* In local development or isolated staging environments, emergency code `000000` is accepted for rapid testing.
+* In production and local environments, each authorized engineer scans their provisioned TOTP QR code into an authenticator app (Google Authenticator, Ente Auth, 1Password). Emergency/dummy codes like `000000` are strictly rejected.
 * **Zero Third-Party OAuth Downtime:** External identity provider outages will never lock you out of your monitoring apparatus.
 
 ### 2. Perimeter Access Segmentation

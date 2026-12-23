@@ -62,7 +62,7 @@ Crystal Heimdall is currently deployed and running in production on [Vercel](htt
 
 | Variable | Required | Description |
 |---|---|---|
-| `TURSO_DATABASE_URL` | **Yes** | Remote LibSQL database URL (`libsql://heimdall-crystal.turso.io`). Provides state persistence across serverless executions. |
+| `TURSO_DATABASE_URL` | **Yes** | Remote LibSQL database URL (`libsql://your-db-name.turso.io`). Provides state persistence across serverless executions. |
 | `TURSO_AUTH_TOKEN` | **Yes** | Turso authentication token. |
 | `JWT_SECRET` | **Yes** | High-entropy secret for operator session signing. |
 | `TOTP_SECRET` | **Yes** | Base32 seed for operator 2FA verification. |
@@ -170,7 +170,7 @@ pm2 startup
 ## 7. Option E: Render (24/7 Continuous Monitoring)
 
 1. Connect repository `Crystal-Studio-Labs/Crystal-Heimdall` to Render.
-2. Render reads [`render.yaml`](file:///d:/Projects/Crystal-Heimdall/render.yaml) automatically:
+2. Render reads [`render.yaml`](./render.yaml) automatically:
    * **Runtime:** Node.js
    * **Build Command:** `npm run build`
    * **Start Command:** `npm start`

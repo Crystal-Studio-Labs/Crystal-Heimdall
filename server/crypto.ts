@@ -8,7 +8,13 @@ const PREFIX = "enc:v1:";
  * Derives a deterministic 256-bit (32 byte) key from ENCRYPTION_KEY or JWT_SECRET
  */
 function getDerivedKey(): Buffer {
-  const seed = process.env.ENCRYPTION_KEY || process.env.JWT_SECRET || "crystal_heimdall_super_secret_jwt_key_2026";
+  const seed = process.env.ENCRYPTION_KEY?.trim() || process.env.JWT_SECRET?.trim();
+  if (!seed) {
+    if (process.env.NODE_ENV === "production" || process.env.VERCEL) {
+      throw new Error("FATAL: ENCRYPTION_KEY or JWT_SECRET must be set in production.");
+    }
+    throw new Error("ENCRYPTION_KEY or JWT_SECRET must be set before encrypting or decrypting secrets.");
+  }
   return crypto.createHash("sha256").update(seed).digest();
 }
 

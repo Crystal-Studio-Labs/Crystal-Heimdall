@@ -50,7 +50,7 @@ graph TD
 
 The XML sitemap is served directly from:
 * Endpoint: `GET /sitemap.xml`
-* File Source: [`client/public/sitemap.xml`](file:///d:/Projects/Crystal-Heimdall/client/public/sitemap.xml)
+* File Source: [`client/public/sitemap.xml`](./client/public/sitemap.xml)
 
 ### Public Showcase Website (`crystal-studio-labs.github.io/Crystal-Heimdall/`)
 
@@ -63,7 +63,7 @@ The XML sitemap is served directly from:
 | `/#sdk` | `weekly` | `0.8` | Multi-language drop-in sentinel integration matrix (6 runtimes). |
 | `/#benchmarks` | `monthly` | `0.7` | Architectural comparison matrix vs commercial SaaS platforms. |
 
-Showcase sitemap file: [`docs/sitemap.xml`](file:///d:/Projects/Crystal-Heimdall/docs/sitemap.xml)
+Showcase sitemap file: [`docs/sitemap.xml`](./docs/sitemap.xml)
 
 ---
 
