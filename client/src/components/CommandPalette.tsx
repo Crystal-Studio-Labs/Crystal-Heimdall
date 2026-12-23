@@ -118,7 +118,7 @@ export const CommandPalette: React.FC = () => {
       category: "Pages",
       title: "System & Dispatch Settings",
       subtitle: "Conduit configuration, alerts & appearance",
-      icon: <Sliders className="w-4 h-4 text-purple-400" />,
+      icon: <Sliders className="w-4 h-4 text-purple-700 dark:text-purple-400" />,
       onSelect: () => navigate("/dashboard/settings"),
     },
     {
@@ -126,7 +126,7 @@ export const CommandPalette: React.FC = () => {
       category: "Pages",
       title: "Integration Docs",
       subtitle: "API references & heartbeat SDK snippets",
-      icon: <BookOpen className="w-4 h-4 text-sky-400" />,
+      icon: <BookOpen className="w-4 h-4 text-sky-700 dark:text-sky-400" />,
       onSelect: () => navigate("/docs"),
     },
 
@@ -223,7 +223,7 @@ export const CommandPalette: React.FC = () => {
       category: "Appearance",
       title: "Dark Liquid Glass",
       subtitle: "Deep midnight slate with luminous translucent glass",
-      icon: <Moon className="w-4 h-4 text-sky-400" />,
+      icon: <Moon className="w-4 h-4 text-sky-700 dark:text-sky-400" />,
       onSelect: () => {
         setAppearanceMode("dark");
         showToast("Switched to Dark Liquid Glass.", "info");
@@ -234,7 +234,7 @@ export const CommandPalette: React.FC = () => {
       category: "Appearance",
       title: "Light Frost Glass",
       subtitle: "Bright pearl canvas with crisp frosted surfaces",
-      icon: <Sun className="w-4 h-4 text-amber-400" />,
+      icon: <Sun className="w-4 h-4 text-amber-700 dark:text-amber-400" />,
       onSelect: () => {
         setAppearanceMode("light");
         showToast("Switched to Light Frost Glass.", "info");

@@ -217,7 +217,7 @@ export default function ServiceCard({ service, onRefresh, onEdit, onConnect }: S
                 <span>HTTP</span>
               </span>
             ) : service.type === "port-check" ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 shrink-0">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/15 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 shrink-0">
                 <Server className="w-3 h-3 shrink-0" />
                 <span className="font-mono tabular-nums">TCP {service.port || ""}</span>
               </span>
@@ -384,7 +384,7 @@ export default function ServiceCard({ service, onRefresh, onEdit, onConnect }: S
             <button
               type="button"
               onClick={() => onConnect(service)}
-              className="btn-secondary rounded-full px-3 py-1.5 text-[11px] font-medium inline-flex items-center gap-1.5 text-purple-400 border-purple-500/30 hover:border-purple-400/50"
+              className="btn-secondary rounded-full px-3 py-1.5 text-[11px] font-medium inline-flex items-center gap-1.5 text-purple-700 dark:text-purple-400 border-purple-500/35 hover:border-purple-500/60 dark:border-purple-500/30 dark:hover:border-purple-400/50"
               title="View drop-in SDK code and Two-Way Sync beacon"
             >
               <Radio className="w-3 h-3 shrink-0" />

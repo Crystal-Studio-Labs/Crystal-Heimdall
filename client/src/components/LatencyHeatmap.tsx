@@ -23,6 +23,46 @@ interface HourlyBucket {
   tierLabel: string;
 }
 
+interface LatencyTier {
+  tileClass: string;
+  dotClass: string;
+  textClass: string;
+  label: string;
+}
+
+function getLatencyTier(ms: number): LatencyTier {
+  if (ms > 350) {
+    return {
+      tileClass:
+        "bg-rose-500/20 border-rose-600/40 dark:border-rose-400/40 text-rose-800 dark:text-rose-200",
+      dotClass: "bg-rose-500 dark:bg-rose-400",
+      textClass: "text-rose-700 dark:text-rose-300",
+      label: "Slow",
+    };
+  }
+  if (ms >= 150) {
+    return {
+      tileClass:
+        "bg-amber-500/20 border-amber-600/40 dark:border-amber-400/35 text-amber-800 dark:text-amber-200",
+      dotClass: "bg-amber-500 dark:bg-amber-400",
+      textClass: "text-amber-700 dark:text-amber-300",
+      label: "Elevated",
+    };
+  }
+  return {
+    tileClass:
+      "bg-emerald-500/18 border-emerald-600/35 dark:border-emerald-400/35 text-emerald-800 dark:text-emerald-200",
+    dotClass: "bg-emerald-500 dark:bg-emerald-400",
+    textClass: "text-emerald-700 dark:text-emerald-300",
+    label: "Fast",
+  };
+}
+
+function formatCompactMs(ms: number): string {
+  if (ms >= 1000) return `${Math.round(ms / 1000)}s`;
+  return String(ms);
+}
+
 export const LatencyHeatmap: React.FC<LatencyHeatmapProps> = ({
   telemetry = [],
   serviceName = "Target",
@@ -87,25 +127,7 @@ export const LatencyHeatmap: React.FC<LatencyHeatmapProps> = ({
         const avg = Math.round(sorted.reduce((a, b) => a + b, 0) / sorted.length);
         const p95 = sorted[Math.min(sorted.length - 1, Math.floor(0.95 * sorted.length))];
 
-        let colorClass =
-          "bg-emerald-500/20 border-emerald-500/35 text-[var(--accent-emerald)]";
-        let dotClass = "bg-emerald-400";
-        let tierLabel = "Fast";
-
-        if (p95 > 600) {
-          colorClass = "bg-rose-500/25 border-rose-500/45 text-[var(--accent-rose)]";
-          dotClass = "bg-rose-500";
-          tierLabel = "Slow";
-        } else if (p95 > 350) {
-          colorClass = "bg-amber-500/25 border-amber-500/45 text-[var(--accent-amber)]";
-          dotClass = "bg-amber-400";
-          tierLabel = "Elevated";
-        } else if (p95 > 150) {
-          colorClass =
-            "bg-emerald-500/15 border-emerald-500/30 text-[var(--accent-emerald)]";
-          dotClass = "bg-emerald-400/80";
-          tierLabel = "Normal";
-        }
+        const tier = getLatencyTier(p95);
 
         buckets.push({
           hourIndex: 23 - i,
@@ -113,9 +135,9 @@ export const LatencyHeatmap: React.FC<LatencyHeatmapProps> = ({
           avgLatency: avg,
           p95Latency: p95,
           count: points.length,
-          colorClass,
-          dotClass,
-          tierLabel,
+          colorClass: tier.tileClass,
+          dotClass: tier.dotClass,
+          tierLabel: tier.label,
         });
       }
     }
@@ -127,14 +149,14 @@ export const LatencyHeatmap: React.FC<LatencyHeatmapProps> = ({
     <div className="glass-card rounded-2xl p-5 my-4">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-[var(--glass-border)]">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-[var(--accent-cyan)]">
+          <div className="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-700 dark:text-cyan-300">
             <Activity className="w-4 h-4" />
           </div>
           <div>
             <h3 className="text-sm font-semibold text-[var(--text-primary)] tracking-tight">
               Latency Percentiles &amp; 24h Heatmap
             </h3>
-            <p className="text-[11px] text-[var(--text-muted)]">
+            <p className="text-[11px] text-[var(--text-secondary)]">
               Hourly P95 matrix for {serviceName}
             </p>
           </div>
@@ -150,32 +172,48 @@ export const LatencyHeatmap: React.FC<LatencyHeatmapProps> = ({
       {/* 4-Metric Percentile Deck */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5">
         <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-input-bg)] p-3">
-          <div className="text-[11px] text-[var(--text-muted)] font-medium">P50 (Median)</div>
-          <div className="text-lg font-mono tabular-nums font-semibold text-[var(--accent-emerald)] mt-0.5">
+          <div className="text-[11px] text-[var(--text-secondary)] font-medium">P50 (Median)</div>
+          <div
+            className={`text-lg font-mono tabular-nums font-semibold mt-0.5 ${
+              stats.count > 0 ? getLatencyTier(stats.p50).textClass : "text-[var(--text-muted)]"
+            }`}
+          >
             {stats.p50}{" "}
             <span className="text-xs text-[var(--text-muted)] font-normal">ms</span>
           </div>
         </div>
 
         <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-input-bg)] p-3">
-          <div className="text-[11px] text-[var(--text-muted)] font-medium">P90</div>
-          <div className="text-lg font-mono tabular-nums font-semibold text-[var(--accent-cyan)] mt-0.5">
+          <div className="text-[11px] text-[var(--text-secondary)] font-medium">P90</div>
+          <div
+            className={`text-lg font-mono tabular-nums font-semibold mt-0.5 ${
+              stats.count > 0 ? getLatencyTier(stats.p90).textClass : "text-[var(--text-muted)]"
+            }`}
+          >
             {stats.p90}{" "}
             <span className="text-xs text-[var(--text-muted)] font-normal">ms</span>
           </div>
         </div>
 
         <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-input-bg)] p-3">
-          <div className="text-[11px] text-[var(--text-muted)] font-medium">P95</div>
-          <div className="text-lg font-mono tabular-nums font-semibold text-[var(--accent-amber)] mt-0.5">
+          <div className="text-[11px] text-[var(--text-secondary)] font-medium">P95</div>
+          <div
+            className={`text-lg font-mono tabular-nums font-semibold mt-0.5 ${
+              stats.count > 0 ? getLatencyTier(stats.p95).textClass : "text-[var(--text-muted)]"
+            }`}
+          >
             {stats.p95}{" "}
             <span className="text-xs text-[var(--text-muted)] font-normal">ms</span>
           </div>
         </div>
 
         <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-input-bg)] p-3">
-          <div className="text-[11px] text-[var(--text-muted)] font-medium">P99</div>
-          <div className="text-lg font-mono tabular-nums font-semibold text-[var(--accent-rose)] mt-0.5">
+          <div className="text-[11px] text-[var(--text-secondary)] font-medium">P99</div>
+          <div
+            className={`text-lg font-mono tabular-nums font-semibold mt-0.5 ${
+              stats.count > 0 ? getLatencyTier(stats.p99).textClass : "text-[var(--text-muted)]"
+            }`}
+          >
             {stats.p99}{" "}
             <span className="text-xs text-[var(--text-muted)] font-normal">ms</span>
           </div>
@@ -206,14 +244,15 @@ export const LatencyHeatmap: React.FC<LatencyHeatmapProps> = ({
             {hoveredBucket.count > 0 ? (
               <>
                 <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
-                  {hoveredBucket.avgLatency}ms avg
+                  P95 {hoveredBucket.p95Latency}ms
                 </span>
-                <span className="font-mono tabular-nums text-[var(--text-muted)]">
-                  P95 {hoveredBucket.p95Latency}ms · {hoveredBucket.count} checks
+                <span className="font-mono tabular-nums text-[var(--text-secondary)]">
+                  Avg {hoveredBucket.avgLatency}ms · {hoveredBucket.count}{" "}
+                  {hoveredBucket.count === 1 ? "sample" : "samples"}
                 </span>
               </>
             ) : (
-              <span className="text-[var(--text-muted)]">No probes recorded</span>
+              <span className="text-[var(--text-secondary)]">No probes recorded</span>
             )}
           </div>
         )}
@@ -226,7 +265,9 @@ export const LatencyHeatmap: React.FC<LatencyHeatmapProps> = ({
               role="button"
               aria-label={`${bucket.label}: ${
                 bucket.count > 0
-                  ? `${bucket.avgLatency}ms avg, P95 ${bucket.p95Latency}ms, ${bucket.count} checks`
+                  ? `P95 ${bucket.p95Latency}ms, Avg ${bucket.avgLatency}ms, ${bucket.count} ${
+                      bucket.count === 1 ? "sample" : "samples"
+                    }`
                   : "No probes"
               }`}
               onMouseEnter={() => setHoveredBucket(bucket)}
@@ -237,12 +278,10 @@ export const LatencyHeatmap: React.FC<LatencyHeatmapProps> = ({
             >
               {bucket.count > 0 ? (
                 <span className="font-semibold">
-                  {bucket.avgLatency > 999
-                    ? `${Math.round(bucket.avgLatency / 1000)}s`
-                    : bucket.avgLatency}
+                  {formatCompactMs(bucket.p95Latency)}
                 </span>
               ) : (
-                <span className="opacity-35">·</span>
+                <span className="opacity-45">·</span>
               )}
             </div>
           ))}
@@ -250,27 +289,27 @@ export const LatencyHeatmap: React.FC<LatencyHeatmapProps> = ({
       </div>
 
       {/* Heatmap Legend */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-[var(--glass-border)] text-[11px] text-[var(--text-muted)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-[var(--glass-border)] text-[11px] text-[var(--text-secondary)]">
         <div className="flex items-center gap-1.5">
-          <Clock className="w-3.5 h-3.5" />
+          <Clock className="w-3.5 h-3.5 text-[var(--text-muted)]" />
           <span>Hourly P95 latency</span>
         </div>
         <div className="flex flex-wrap items-center gap-3.5">
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-[4px] bg-emerald-500/75 inline-block" />
+            <span className="w-2.5 h-2.5 rounded-[4px] bg-emerald-500/80 border border-emerald-600/40 dark:border-emerald-400/40 inline-block" />
             <span className="font-mono tabular-nums">&lt;150ms</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-[4px] bg-emerald-500/40 inline-block" />
+            <span className="w-2.5 h-2.5 rounded-[4px] bg-amber-500/80 border border-amber-600/40 dark:border-amber-400/40 inline-block" />
             <span className="font-mono tabular-nums">150–350ms</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-[4px] bg-amber-400/80 inline-block" />
-            <span className="font-mono tabular-nums">350–600ms</span>
+            <span className="w-2.5 h-2.5 rounded-[4px] bg-rose-500/80 border border-rose-600/40 dark:border-rose-400/40 inline-block" />
+            <span className="font-mono tabular-nums">&gt;350ms</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-[4px] bg-rose-500/80 inline-block" />
-            <span className="font-mono tabular-nums">&gt;600ms</span>
+            <span className="w-2.5 h-2.5 rounded-[4px] bg-[var(--glass-input-bg)] border border-[var(--glass-border-strong)] inline-block" />
+            <span>No data</span>
           </div>
         </div>
       </div>

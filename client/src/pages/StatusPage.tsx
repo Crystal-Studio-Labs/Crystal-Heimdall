@@ -13,7 +13,6 @@ import {
   VolumeX,
   Lock,
   Activity,
-  Mail,
   LayoutDashboard,
   LogOut,
   Rss,
@@ -252,7 +251,7 @@ export default function StatusPage() {
     return (
       <div className="min-h-screen flex items-center justify-center p-6 text-[var(--text-primary)]">
         <div className="glass-panel rounded-3xl flex flex-col items-center space-y-4 px-10 py-9">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500 dark:text-emerald-400">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-300">
             <RefreshCw className="w-6 h-6 animate-spin" />
           </div>
           <span className="text-sm font-medium text-[var(--text-secondary)]">
@@ -267,7 +266,7 @@ export default function StatusPage() {
     return (
       <div className="min-h-screen flex items-center justify-center p-6 text-[var(--text-primary)]">
         <div className="glass-panel rounded-3xl flex flex-col items-center space-y-4 p-8 sm:p-10 max-w-md text-center border-amber-500/30">
-          <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 dark:text-amber-400">
+          <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-300">
             <AlertTriangle className="w-7 h-7" />
           </div>
           <div className="space-y-1.5">
@@ -342,36 +341,40 @@ export default function StatusPage() {
       id: "all",
       label: "All",
       count: totalCount,
-      activeClasses: "bg-[var(--glass-surface-elevated)] border-[var(--text-muted)] text-[var(--text-primary)] shadow-sm",
+      activeClasses: "glass-pill-active text-[var(--text-primary)] font-semibold",
     },
     {
       id: "healthy",
       label: "Operational",
       count: healthyCount,
-      activeClasses: "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300",
+      activeClasses:
+        "glass-pill-active bg-emerald-500/15 border-emerald-600/45 dark:bg-emerald-500/20 dark:border-emerald-400/45 text-emerald-800 dark:text-emerald-200 font-semibold",
     },
     {
       id: "warning",
       label: "Degraded",
       count: warningCount,
-      activeClasses: "bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300",
+      activeClasses:
+        "glass-pill-active bg-amber-500/15 border-amber-600/45 dark:bg-amber-500/20 dark:border-amber-400/45 text-amber-900 dark:text-amber-200 font-semibold",
     },
     {
       id: "critical",
       label: "Outages",
       count: criticalCount,
-      activeClasses: "bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300",
+      activeClasses:
+        "glass-pill-active bg-rose-500/15 border-rose-600/45 dark:bg-rose-500/20 dark:border-rose-400/45 text-rose-800 dark:text-rose-200 font-semibold",
     },
     {
       id: "maintenance",
       label: "Maintenance",
       count: maintenanceCount,
-      activeClasses: "bg-sky-500/15 border-sky-500/40 text-sky-700 dark:text-sky-300",
+      activeClasses:
+        "glass-pill-active bg-sky-500/15 border-sky-600/45 dark:bg-sky-500/20 dark:border-sky-400/45 text-sky-800 dark:text-sky-200 font-semibold",
     },
   ];
 
   return (
-    <div className="min-h-screen text-[var(--text-primary)] pb-28 relative overflow-x-clip">
+    <div className="min-h-screen text-[var(--text-primary)] pb-24 md:pb-8 relative overflow-x-clip">
       <SEO
         title={settings.page_title || "Crystal Heimdall // System Status"}
         description={settings.page_description || "Continuous multi-point health monitoring across all public platforms, APIs, and microservices for Crystal Studio Labs."}
@@ -383,7 +386,7 @@ export default function StatusPage() {
       <header className="sticky top-0 z-30 px-3 sm:px-6 pt-3">
         <div className="max-w-4xl mx-auto glass-panel rounded-full px-3.5 sm:px-5 h-14 flex items-center justify-between gap-2">
           <div className="flex items-center space-x-3 min-w-0">
-            <div className="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 shadow-[0_0_16px_rgba(16,185,129,0.2)]">
+            <div className="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-600/30 dark:border-emerald-400/30 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0 shadow-[0_0_16px_rgba(16,185,129,0.2)]">
               <Activity className="w-4 h-4" />
             </div>
             <div className="flex flex-col min-w-0">
@@ -405,7 +408,11 @@ export default function StatusPage() {
               title={appearance === "dark" ? "Switch to Light Frost Glass" : "Switch to Dark Liquid Glass"}
               aria-label={appearance === "dark" ? "Switch to Light Frost Glass" : "Switch to Dark Liquid Glass"}
             >
-              {appearance === "dark" ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-500" />}
+              {appearance === "dark" ? (
+                <Sun className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
+              ) : (
+                <Moon className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-300" />
+              )}
             </button>
 
             {/* Audio Siren Toggle */}
@@ -415,11 +422,15 @@ export default function StatusPage() {
               className={`rounded-full px-2.5 py-1.5 border flex items-center gap-1.5 text-xs font-medium transition ${
                 muted
                   ? "glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  : "bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300 shadow-[0_0_16px_rgba(244,63,94,0.2)]"
+                  : "bg-rose-500/15 border-rose-600/40 dark:border-rose-400/40 text-rose-700 dark:text-rose-300 shadow-[0_0_16px_rgba(244,63,94,0.2)]"
               }`}
               title={muted ? "Unmute Siren Alerts" : "Siren Alerts Armed (Audio Alert on downtime)"}
             >
-              {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400 animate-pulse" />}
+              {muted ? (
+                <VolumeX className="w-3.5 h-3.5" />
+              ) : (
+                <Volume2 className="w-3.5 h-3.5 text-rose-700 dark:text-rose-300 animate-pulse" />
+              )}
               <span className="hidden md:inline">{muted ? "Muted" : "Alarm"}</span>
             </button>
 
@@ -428,7 +439,7 @@ export default function StatusPage() {
               className="hidden sm:flex glass-pill items-center gap-1.5 px-3 py-1.5 text-[11px] text-[var(--text-secondary)]"
               title="Continuous background telemetry auto-sync cadence"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 inline-block animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.7)]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 inline-block animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.7)]" />
               <span className="font-medium">Auto-Sync</span>
               <span className="font-mono tabular-nums text-[var(--text-muted)]">{nextSyncSeconds}s</span>
             </div>
@@ -437,7 +448,7 @@ export default function StatusPage() {
             <button
               type="button"
               onClick={() => setIsSubscribeOpen(true)}
-              className="rounded-full px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 font-medium transition flex items-center gap-1.5 text-xs"
+              className="rounded-full px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-600/35 dark:border-emerald-400/35 text-emerald-700 dark:text-emerald-300 font-medium transition flex items-center gap-1.5 text-xs"
               title="Subscribe to instant email and webhook outage alerts"
             >
               <BellRing className="w-3.5 h-3.5" />
@@ -460,7 +471,7 @@ export default function StatusPage() {
                 className="hidden sm:flex glass-pill px-3 py-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)] text-xs font-medium transition items-center gap-1.5"
                 title="Operator Login"
               >
-                <Lock className="w-3 h-3 text-cyan-500 dark:text-cyan-400" />
+                <Lock className="w-3 h-3 text-cyan-700 dark:text-cyan-300" />
                 <span>Login</span>
               </Link>
             )}
@@ -494,10 +505,10 @@ export default function StatusPage() {
             <div
               className={`relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0 border ${
                 isAllGood
-                  ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-600 dark:text-emerald-400 shadow-[0_0_28px_rgba(16,185,129,0.28)]"
+                  ? "bg-emerald-500/15 border-emerald-600/35 dark:border-emerald-400/35 text-emerald-700 dark:text-emerald-300 shadow-[0_0_28px_rgba(16,185,129,0.28)]"
                   : isDegraded
-                  ? "bg-amber-500/15 border-amber-500/35 text-amber-600 dark:text-amber-400 shadow-[0_0_28px_rgba(245,158,11,0.28)]"
-                  : "bg-rose-500/15 border-rose-500/40 text-rose-600 dark:text-rose-400 shadow-[0_0_28px_rgba(244,63,94,0.32)]"
+                  ? "bg-amber-500/15 border-amber-600/35 dark:border-amber-400/35 text-amber-700 dark:text-amber-300 shadow-[0_0_28px_rgba(245,158,11,0.28)]"
+                  : "bg-rose-500/15 border-rose-600/40 dark:border-rose-400/40 text-rose-700 dark:text-rose-300 shadow-[0_0_28px_rgba(244,63,94,0.32)]"
               }`}
             >
               {isAllGood ? (
@@ -519,14 +530,14 @@ export default function StatusPage() {
                     : "Active Service Outage"}
                 </h1>
               </div>
-              <p className="text-sm text-[var(--text-secondary)] leading-relaxed max-w-xl">
+              <p className="text-sm text-[var(--text-secondary)] leading-relaxed max-w-md sm:max-w-lg text-balance">
                 {settings.page_description || "Continuous multi-point health monitoring across all public services."}
               </p>
             </div>
           </div>
 
-          {showSla && (
-            <div className="relative flex flex-col sm:items-end gap-1 self-end sm:self-center shrink-0">
+          {(showSla || data.services.length > 0) && (
+            <div className="relative w-full sm:w-auto flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-1.5 sm:gap-1 pt-3 sm:pt-0 border-t sm:border-t-0 border-[var(--glass-border)] shrink-0">
               <div className="glass-pill px-4 py-2 flex items-center gap-2.5">
                 <span className="relative flex h-2.5 w-2.5">
                   <span
@@ -536,16 +547,16 @@ export default function StatusPage() {
                   />
                   <span
                     className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
-                      isAllGood ? "bg-emerald-500 dark:bg-emerald-400" : isDegraded ? "bg-amber-500 dark:bg-amber-400" : "bg-rose-500"
+                      isAllGood ? "bg-emerald-600 dark:bg-emerald-400" : isDegraded ? "bg-amber-500 dark:bg-amber-400" : "bg-rose-600 dark:bg-rose-400"
                     }`}
                   />
                 </span>
-                <span className="font-mono tabular-nums text-base sm:text-lg font-bold text-[var(--text-primary)]">
-                  {data.avgUptime}%
+                <span className="font-mono tabular-nums text-base sm:text-lg font-bold text-emerald-700 dark:text-emerald-300">
+                  {data.avgUptime ?? 100}%
                 </span>
                 <span className="text-xs text-[var(--text-secondary)] font-medium">Uptime</span>
               </div>
-              <span className="text-[11px] text-[var(--text-muted)] pr-2">
+              <span className="text-[11px] text-[var(--text-muted)] pr-1 sm:pr-2">
                 30-day rolling window
               </span>
             </div>
@@ -555,27 +566,35 @@ export default function StatusPage() {
         {/* Broadcast Announcement Banner */}
         {announcementType !== "none" && announcementBanner && (
           <div
-            className={`glass-card rounded-2xl p-4 flex items-start gap-3 ${
+            className={`rounded-2xl p-4 flex items-start gap-3 ${
               announcementType === "critical"
-                ? "border-rose-500/35 bg-rose-500/10 text-rose-800 dark:text-rose-200"
+                ? "glass-notice-critical text-rose-900 dark:text-rose-100"
                 : announcementType === "warning"
-                ? "border-amber-500/35 bg-amber-500/10 text-amber-900 dark:text-amber-200"
-                : "border-cyan-500/35 bg-cyan-500/10 text-cyan-900 dark:text-cyan-200"
+                ? "glass-notice-warning text-amber-900 dark:text-amber-100"
+                : "glass-notice-info text-cyan-900 dark:text-cyan-100"
             }`}
           >
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-current" />
+            <AlertTriangle
+              className={`w-4 h-4 shrink-0 mt-0.5 ${
+                announcementType === "critical"
+                  ? "text-rose-700 dark:text-rose-300"
+                  : announcementType === "warning"
+                  ? "text-amber-700 dark:text-amber-300"
+                  : "text-cyan-700 dark:text-cyan-300"
+              }`}
+            />
             <div className="space-y-0.5 text-sm">
               <span className="font-semibold block text-xs">Notice</span>
-              <p className="leading-relaxed opacity-90">{announcementBanner}</p>
+              <p className="leading-relaxed">{announcementBanner}</p>
             </div>
           </div>
         )}
 
         {/* Filter Bar & Frosted Search Pill */}
-        <div className="space-y-3 pt-1">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
+        <div className="space-y-2.5 pt-1">
+          <div className="flex items-center gap-2.5">
+            <div className="relative flex-1 min-w-0">
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none z-10" />
               <input
                 type="text"
                 placeholder="Search services, groups, protocols…"
@@ -585,38 +604,49 @@ export default function StatusPage() {
               />
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] self-end sm:self-auto px-1">
-              <span>Showing</span>
-              <span className="font-mono tabular-nums font-medium text-[var(--text-primary)]">
+            <div
+              className="glass-pill px-3 py-2 text-xs text-[var(--text-secondary)] shrink-0 inline-flex items-center gap-1.5 whitespace-nowrap"
+              title={`Showing ${filteredServices.length} of ${totalCount} monitored targets`}
+            >
+              <span className="hidden sm:inline text-[var(--text-muted)]">Showing</span>
+              <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
                 {filteredServices.length}
               </span>
-              <span>of</span>
-              <span className="font-mono tabular-nums font-medium text-[var(--text-primary)]">
+              <span className="text-[var(--text-muted)]">/</span>
+              <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
                 {totalCount}
               </span>
-              <span>targets</span>
             </div>
           </div>
 
-          {/* Frosted Status Filter Pills */}
-          <div className="flex flex-wrap items-center gap-2">
-            {filterTabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setStatusFilter(tab.id)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-medium border transition flex items-center gap-2 ${
-                  statusFilter === tab.id
-                    ? tab.activeClasses
-                    : "glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)]"
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span className="font-mono tabular-nums text-[11px] px-1.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10">
-                  {tab.count}
-                </span>
-              </button>
-            ))}
+          {/* Segmented Frosted Status Filter Track */}
+          <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl sm:rounded-full bg-[var(--glass-pill-bg)] border border-[var(--glass-border)] w-full sm:w-auto">
+            {filterTabs.map((tab) => {
+              const isActive = statusFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setStatusFilter(tab.id)}
+                  className={`rounded-full px-3 py-1.5 text-xs border transition inline-flex items-center gap-1.5 ${
+                    isActive
+                      ? tab.activeClasses
+                      : "border-transparent font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)]"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`font-mono tabular-nums text-[11px] px-1.5 py-0.5 rounded-full ${
+                      isActive
+                        ? "bg-black/10 dark:bg-white/15"
+                        : "bg-black/5 dark:bg-white/10"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -654,22 +684,22 @@ export default function StatusPage() {
                       </span>
                       <div className="flex items-center gap-2 text-xs">
                         {gOk > 0 && (
-                          <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                          <span className="text-emerald-700 dark:text-emerald-300 font-medium">
                             <span className="font-mono tabular-nums">{gOk}</span> ok
                           </span>
                         )}
                         {gWarn > 0 && (
-                          <span className="text-amber-600 dark:text-amber-400 font-medium">
+                          <span className="text-amber-800 dark:text-amber-300 font-medium">
                             <span className="font-mono tabular-nums">{gWarn}</span> warn
                           </span>
                         )}
                         {gCrit > 0 && (
-                          <span className="text-rose-600 dark:text-rose-400 font-medium">
+                          <span className="text-rose-700 dark:text-rose-300 font-medium">
                             <span className="font-mono tabular-nums">{gCrit}</span> down
                           </span>
                         )}
                         {gMaint > 0 && (
-                          <span className="text-sky-600 dark:text-sky-400 font-medium">
+                          <span className="text-sky-700 dark:text-sky-300 font-medium">
                             <span className="font-mono tabular-nums">{gMaint}</span> maint
                           </span>
                         )}
@@ -694,7 +724,7 @@ export default function StatusPage() {
                           title={`Click to view ${svc.name} diagnostics, response time graph & incidents`}
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                            <div className="flex items-center gap-3 min-w-0">
+                            <div className="flex items-center gap-2.5 min-w-0">
                               <span
                                 className={`w-2.5 h-2.5 rounded-full inline-block shrink-0 ${
                                   isMaint
@@ -706,33 +736,35 @@ export default function StatusPage() {
                                     : "bg-rose-500 animate-pulse shadow-[0_0_10px_rgba(244,63,94,0.8)]"
                                 }`}
                               />
-                              <h3 className="font-semibold text-[var(--text-primary)] text-sm sm:text-[15px] tracking-tight truncate group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition flex items-center gap-2">
-                                <span className="truncate">{svc.name}</span>
-                                <span className="text-xs font-medium text-cyan-600 dark:text-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                              <div className="flex items-center gap-2 min-w-0 flex-wrap sm:flex-nowrap">
+                                <h3 className="font-semibold text-[var(--text-primary)] text-sm sm:text-[15px] tracking-tight truncate group-hover:text-cyan-700 dark:group-hover:text-cyan-300 transition">
+                                  {svc.name}
+                                </h3>
+                                <span className="glass-pill px-2 py-0.5 text-[10px] sm:text-[11px] font-medium text-[var(--text-secondary)] shrink-0 leading-none">
+                                  {svc.type}
+                                </span>
+                                <span className="hidden sm:inline-flex text-xs font-medium text-cyan-700 dark:text-cyan-300 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                                   Details &rarr;
                                 </span>
-                              </h3>
-                              <span className="glass-pill px-2 py-0.5 text-[11px] text-[var(--text-muted)] shrink-0">
-                                {svc.type}
-                              </span>
+                              </div>
                             </div>
 
                             <div className="flex items-center justify-between sm:justify-end gap-3 text-xs shrink-0">
                               <span className="text-[var(--text-secondary)] font-mono tabular-nums">
                                 {svc.latency_ms > 0 ? `${svc.latency_ms}ms` : "Cron"}
                               </span>
-                              <span className="text-emerald-600 dark:text-emerald-400 font-semibold font-mono tabular-nums">
+                              <span className="text-emerald-700 dark:text-emerald-300 font-semibold font-mono tabular-nums">
                                 {svc.uptime_pct || 100}%
                               </span>
                               <span
-                                className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium border ${
+                                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold border ${
                                   isMaint
-                                    ? "bg-sky-500/15 border-sky-500/35 text-sky-700 dark:text-sky-300"
+                                    ? "bg-sky-500/15 border-sky-600/35 dark:border-sky-400/35 text-sky-700 dark:text-sky-300"
                                     : isUp
-                                    ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-700 dark:text-emerald-300"
+                                    ? "bg-emerald-500/15 border-emerald-600/35 dark:border-emerald-400/35 text-emerald-700 dark:text-emerald-300"
                                     : isWarn
-                                    ? "bg-amber-500/15 border-amber-500/35 text-amber-700 dark:text-amber-300"
-                                    : "bg-rose-500/15 border-rose-500/35 text-rose-700 dark:text-rose-300"
+                                    ? "bg-amber-500/15 border-amber-600/35 dark:border-amber-400/35 text-amber-800 dark:text-amber-300"
+                                    : "bg-rose-500/15 border-rose-600/35 dark:border-rose-400/35 text-rose-700 dark:text-rose-300"
                                 }`}
                               >
                                 {isMaint ? "Maintenance" : isUp ? "Operational" : isWarn ? "Degraded" : "Outage"}
@@ -784,7 +816,7 @@ export default function StatusPage() {
                   <div className="pt-1">
                     <Link
                       to={`/incidents/${inc.id}`}
-                      className="text-xs text-cyan-600 dark:text-cyan-400 hover:underline font-medium inline-flex items-center gap-1"
+                      className="text-xs text-cyan-700 dark:text-cyan-300 hover:underline font-medium inline-flex items-center gap-1"
                     >
                       <span>View timeline &amp; diagnostics &rarr;</span>
                     </Link>
@@ -806,7 +838,7 @@ export default function StatusPage() {
               </h2>
               <Link
                 to="/incidents"
-                className="glass-pill px-3 py-1 text-xs font-medium text-cyan-600 dark:text-cyan-400 hover:bg-[var(--glass-surface-hover)] transition"
+                className="glass-pill px-3 py-1 text-xs font-medium text-cyan-700 dark:text-cyan-300 hover:bg-[var(--glass-surface-hover)] transition"
               >
                 Archive &rarr;
               </Link>
@@ -814,7 +846,7 @@ export default function StatusPage() {
 
             {resolvedIncidents.length === 0 && activeIncidents.length === 0 ? (
               <div className="glass-card rounded-2xl p-6 text-center space-y-1.5">
-                <p className="text-sm text-emerald-600 dark:text-emerald-400 font-medium flex items-center justify-center gap-2">
+                <p className="text-sm text-emerald-700 dark:text-emerald-300 font-medium flex items-center justify-center gap-2">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>No incidents reported in the past 30 days</span>
                 </p>
@@ -858,7 +890,7 @@ export default function StatusPage() {
                             onClick={() =>
                               setExpandedIncidents((prev) => ({ ...prev, [inc.id]: !prev[inc.id] }))
                             }
-                            className="glass-pill px-2.5 py-1 text-xs font-medium text-cyan-600 dark:text-cyan-400 hover:bg-[var(--glass-surface-hover)] flex items-center gap-1 transition"
+                            className="glass-pill px-2.5 py-1 text-xs font-medium text-cyan-700 dark:text-cyan-300 hover:bg-[var(--glass-surface-hover)] flex items-center gap-1 transition"
                             title={isExpanded ? "Collapse timeline updates" : "Expand timeline updates inline"}
                           >
                             <span>
@@ -891,7 +923,7 @@ export default function StatusPage() {
                               {inc.updates.map((u) => (
                                 <div key={u.id} className="space-y-0.5">
                                   <div className="flex items-center gap-2">
-                                    <span className="text-xs text-cyan-600 dark:text-cyan-400 font-medium capitalize">
+                                    <span className="text-xs text-cyan-700 dark:text-cyan-300 font-medium capitalize">
                                       {u.status}
                                     </span>
                                     <span className="text-[11px] text-[var(--text-muted)] font-mono tabular-nums">
@@ -919,41 +951,31 @@ export default function StatusPage() {
           </section>
         )}
 
-        {/* Desktop Footer */}
-        <footer className="hidden md:block mt-12 border-t border-[var(--glass-border)] pt-6 pb-4 text-xs text-[var(--text-muted)]">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+        {/* Responsive Footer (Mobile + Desktop) */}
+        <footer className="mt-8 md:mt-12 border-t border-[var(--glass-border)] pt-5 pb-2 md:pt-6 md:pb-4 text-xs text-[var(--text-muted)]">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-3 md:gap-4">
+            <div className="flex items-center gap-2 text-center md:text-left">
               <span className="text-[var(--text-primary)] font-medium">
                 {settings.footer_text || "Crystal Studio Labs • Autonomous Sentinel"}
               </span>
-              <span className="opacity-40">•</span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center md:justify-end gap-2">
               <a
                 href="/api/v1/rss"
                 target="_blank"
                 rel="noreferrer"
-                className="text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1 font-medium"
+                className="glass-pill px-3 py-1.5 text-amber-700 dark:text-amber-300 hover:bg-[var(--glass-surface-hover)] inline-flex items-center gap-1.5 font-medium transition"
                 title="Subscribe to RSS Outage Feed"
               >
                 <Rss className="w-3.5 h-3.5" />
                 <span>RSS Feed</span>
               </a>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setIsSubscribeOpen(true)}
-                className="glass-pill px-3 py-1.5 text-emerald-600 dark:text-emerald-400 hover:bg-[var(--glass-surface-hover)] flex items-center gap-1.5 font-medium transition"
-                title="Subscribe to instant outage and recovery alerts"
-              >
-                <Mail className="w-3.5 h-3.5" />
-                <span>Subscribe</span>
-              </button>
 
               <button
                 type="button"
                 onClick={handleShareStatus}
-                className="glass-pill px-3 py-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)] flex items-center gap-1.5 font-medium transition"
+                className="glass-pill px-3 py-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)] inline-flex items-center gap-1.5 font-medium transition"
               >
                 <Share2 className="w-3.5 h-3.5" />
                 <span>Share</span>
@@ -963,7 +985,7 @@ export default function StatusPage() {
                 href={settings.support_url || "https://github.com/Crystal-Studio-Labs"}
                 target="_blank"
                 rel="noreferrer"
-                className="glass-pill px-3 py-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)] flex items-center gap-1.5 font-medium transition"
+                className="glass-pill px-3 py-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)] inline-flex items-center gap-1.5 font-medium transition"
               >
                 <span>GitHub</span>
                 <ExternalLink className="w-3 h-3" />
@@ -977,7 +999,7 @@ export default function StatusPage() {
                     setIsAuthenticated(false);
                     toast.info("Signed out of Operator Console");
                   }}
-                  className="glass-pill px-3 py-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 font-medium transition flex items-center gap-1.5"
+                  className="glass-pill px-3 py-1.5 text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 font-medium transition inline-flex items-center gap-1.5"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Logout</span>

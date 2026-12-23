@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import {
   ShieldCheck,
@@ -28,9 +28,12 @@ export default function LoginPage() {
 
   const [session, setSession] = useState(() => getSessionInfo());
   const [appearance, setAppearance] = useState<AppearanceMode>(() => getAppearanceMode());
-  const [totpCode, setTotpCode] = useState("");
+  const [otpDigits, setOtpDigits] = useState<string[]>(["", "", "", "", "", ""]);
+  const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const totpCode = otpDigits.join("");
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmitDisabled = isSubmitting || totpCode.length < 6;
   const [isLocked, setIsLocked] = useState(true);
   const [qrData, setQrData] = useState<{ qrDataUrl: string; secret: string; otpauth: string } | null>(null);
   const [copiedSecret, setCopiedSecret] = useState(false);
@@ -112,10 +115,95 @@ export default function LoginPage() {
     }
   };
 
+  const handleOtpChange = (index: number, rawValue: string) => {
+    const cleaned = rawValue.replace(/\D/g, "");
+    if (!cleaned) {
+      setOtpDigits((prev) => {
+        const next = [...prev];
+        next[index] = "";
+        return next;
+      });
+      return;
+    }
+
+    if (cleaned.length > 1) {
+      const next = [...otpDigits];
+      const chars = cleaned.slice(0, 6).split("");
+      chars.forEach((ch, offset) => {
+        if (index + offset < 6) next[index + offset] = ch;
+      });
+      setOtpDigits(next);
+      const nextFocus = Math.min(5, index + chars.length);
+      inputRefs.current[nextFocus]?.focus();
+      return;
+    }
+
+    setOtpDigits((prev) => {
+      const next = [...prev];
+      next[index] = cleaned;
+      return next;
+    });
+    if (index < 5) {
+      inputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Backspace") {
+      if (otpDigits[index]) {
+        e.preventDefault();
+        setOtpDigits((prev) => {
+          const next = [...prev];
+          next[index] = "";
+          return next;
+        });
+      } else if (index > 0) {
+        e.preventDefault();
+        setOtpDigits((prev) => {
+          const next = [...prev];
+          next[index - 1] = "";
+          return next;
+        });
+        inputRefs.current[index - 1]?.focus();
+      }
+    } else if (e.key === "ArrowLeft" && index > 0) {
+      e.preventDefault();
+      inputRefs.current[index - 1]?.focus();
+    } else if (e.key === "ArrowRight" && index < 5) {
+      e.preventDefault();
+      inputRefs.current[index + 1]?.focus();
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      inputRefs.current[0]?.focus();
+    } else if (e.key === "End") {
+      e.preventDefault();
+      inputRefs.current[5]?.focus();
+    }
+  };
+
+  const handleOtpPaste = (index: number, e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    if (!pasted) return;
+    e.preventDefault();
+
+    const startIdx = pasted.length === 6 ? 0 : index;
+    setOtpDigits((prev) => {
+      const next = [...prev];
+      for (let i = 0; i < pasted.length && startIdx + i < 6; i++) {
+        next[startIdx + i] = pasted[i];
+      }
+      return next;
+    });
+
+    const targetIdx = Math.min(5, startIdx + pasted.length - (startIdx + pasted.length >= 6 ? 1 : 0));
+    inputRefs.current[targetIdx]?.focus();
+  };
+
   const handleSwitchOperator = () => {
     clearAuthToken();
     setSession(getSessionInfo());
-    setTotpCode("");
+    setOtpDigits(["", "", "", "", "", ""]);
+    inputRefs.current[0]?.focus();
     toast.info("Previous session cleared. Enter 2FA code to authenticate.");
   };
 
@@ -130,12 +218,12 @@ export default function LoginPage() {
 
       {/* Top Frosted Bar */}
       <header className="px-3 sm:px-6 pt-3">
-        <div className="max-w-5xl mx-auto glass-panel rounded-full px-3.5 sm:px-5 h-14 flex items-center justify-between gap-3">
+        <div className="max-w-5xl mx-auto glass-panel rounded-full px-3.5 sm:px-5 h-12 sm:h-14 flex items-center justify-between gap-3">
           <Link
             to="/"
             className="glass-pill px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)] flex items-center gap-1.5 transition"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+            <ArrowLeft className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>Status Page</span>
           </Link>
 
@@ -147,7 +235,7 @@ export default function LoginPage() {
               title={appearance === "dark" ? "Switch to Light Frost Glass" : "Switch to Dark Liquid Glass"}
               aria-label={appearance === "dark" ? "Switch to Light Frost Glass" : "Switch to Dark Liquid Glass"}
             >
-              {appearance === "dark" ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-500" />}
+              {appearance === "dark" ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />}
             </button>
 
             <div className="badge-emerald rounded-full px-3 py-1 flex items-center gap-1.5 text-xs font-medium">
@@ -160,29 +248,29 @@ export default function LoginPage() {
       </header>
 
       {/* Centered Frosted Glass Auth Card */}
-      <main className="flex-1 flex items-center justify-center p-4 py-10 sm:py-16">
-        <div className="glass-panel rounded-3xl w-full max-w-md p-6 sm:p-8 space-y-6 relative overflow-hidden">
+      <main className="flex-1 flex items-center justify-center p-4 py-4 sm:py-6">
+        <div className="glass-panel rounded-3xl w-full max-w-md p-5 sm:p-7 space-y-5 relative overflow-hidden">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-emerald-400/20 blur-3xl"
           />
 
           {/* Header */}
-          <div className="relative space-y-3 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center mx-auto text-emerald-600 dark:text-emerald-400 shadow-[0_0_28px_rgba(16,185,129,0.22)]">
-              <ShieldCheck className="w-7 h-7" />
+          <div className="relative space-y-2.5 text-center">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center mx-auto text-emerald-700 dark:text-emerald-300 shadow-[0_0_24px_rgba(16,185,129,0.22)]">
+              <ShieldCheck className="w-6 h-6" />
             </div>
 
             <div className="flex items-center justify-center gap-2">
               <span className="badge-emerald rounded-full px-3 py-0.5 text-[11px] font-medium">
                 {!isLocked ? "First-time setup" : "Direct access"}
               </span>
-              <span className="glass-pill px-2.5 py-0.5 text-[11px] text-[var(--text-muted)]">
+              <span className="glass-pill px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)]">
                 Crystal Studio Labs
               </span>
             </div>
 
-            <h1 className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
               {!isLocked ? "Setup 2FA Authenticator" : "Two-Factor Authentication"}
             </h1>
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
@@ -194,21 +282,21 @@ export default function LoginPage() {
 
           {/* First-Time QR Code Display */}
           {!isLocked && qrData && (
-            <div className="relative glass-card rounded-2xl p-4 space-y-3.5 flex flex-col items-center text-center border-emerald-500/30">
-              <div className="p-2.5 bg-white rounded-2xl shadow-sm border border-black/5">
+            <div className="relative glass-card rounded-2xl p-4 space-y-3 flex flex-col items-center text-center border-emerald-500/30">
+              <div className="p-2 bg-white rounded-2xl shadow-sm border border-black/5">
                 <img
                   src={qrData.qrDataUrl}
                   alt="2FA Pairing QR Code"
-                  className="w-44 h-44 block rounded-lg"
+                  className="w-36 h-36 block rounded-lg"
                 />
               </div>
 
               <div className="space-y-1.5 w-full text-left">
-                <span className="text-xs text-[var(--text-muted)] font-medium block">
+                <span className="text-xs text-[var(--text-secondary)] font-medium block">
                   Manual Base32 secret key
                 </span>
                 <div className="glass-input rounded-xl flex items-center gap-2 px-3 py-2 text-xs font-mono">
-                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold tracking-wider truncate flex-1 select-all">
+                  <span className="text-emerald-700 dark:text-emerald-300 font-semibold tracking-wider truncate flex-1 select-all">
                     {qrData.secret}
                   </span>
                   <button
@@ -216,7 +304,7 @@ export default function LoginPage() {
                     onClick={() => handleCopySecret(qrData.secret)}
                     className="glass-pill px-2.5 py-1 text-[11px] font-sans font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 shrink-0 transition"
                   >
-                    {copiedSecret ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                    {copiedSecret ? <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3 h-3" />}
                     <span>{copiedSecret ? "Copied" : "Copy"}</span>
                   </button>
                 </div>
@@ -226,8 +314,8 @@ export default function LoginPage() {
 
           {/* Error Banner */}
           {errorMessage && (
-            <div className="relative rounded-2xl p-3.5 bg-rose-500/12 border border-rose-500/35 text-rose-700 dark:text-rose-300 text-sm flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5" />
+            <div className="relative rounded-2xl p-3 bg-rose-500/12 border border-rose-500/35 text-rose-700 dark:text-rose-300 text-sm flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
               <span className="leading-snug">{errorMessage}</span>
             </div>
           )}
@@ -268,37 +356,68 @@ export default function LoginPage() {
             </div>
           )}
 
-          {/* Direct 2FA Code Input Form */}
-          <form onSubmit={handleSubmit2Fa} className="relative space-y-5">
-            <div className="space-y-2">
+          {/* Direct 2FA 6-Cell Segmented OTP Form */}
+          <form onSubmit={handleSubmit2Fa} className="relative space-y-4">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="totp-code-input" className="text-[var(--text-secondary)] font-medium">
+                <label id="totp-code-label" htmlFor="totp-cell-0" className="text-[var(--text-secondary)] font-medium">
                   6-digit verification code
                 </label>
-                <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1 text-[11px] font-medium">
+                <span className="text-emerald-700 dark:text-emerald-300 flex items-center gap-1 text-[11px] font-medium">
                   <Lock className="w-3 h-3" />
                   <span>{!isLocked ? "Pairing pending" : "Sealed & active"}</span>
                 </span>
               </div>
-              <input
-                id="totp-code-input"
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                autoComplete="one-time-code"
-                maxLength={6}
-                placeholder="••••••"
-                value={totpCode}
-                onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ""))}
-                className="glass-input rounded-2xl w-full py-4 px-4 text-center font-mono tabular-nums tracking-[0.5em] text-3xl sm:text-4xl font-semibold text-emerald-600 dark:text-emerald-400 placeholder:text-[var(--text-muted)] placeholder:tracking-[0.35em] focus:border-emerald-500/60"
-                autoFocus
-              />
+
+              <div
+                role="group"
+                aria-labelledby="totp-code-label"
+                className="flex items-center justify-between gap-1.5 sm:gap-2"
+              >
+                {otpDigits.map((digit, idx) => (
+                  <React.Fragment key={idx}>
+                    {idx === 3 && (
+                      <span
+                        aria-hidden="true"
+                        className="w-1.5 h-0.5 rounded-full bg-[var(--text-muted)]/60 shrink-0"
+                      />
+                    )}
+                    <input
+                      id={`totp-cell-${idx}`}
+                      ref={(el) => {
+                        inputRefs.current[idx] = el;
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      autoComplete={idx === 0 ? "one-time-code" : "off"}
+                      maxLength={1}
+                      value={digit}
+                      autoFocus={idx === 0}
+                      aria-label={`Digit ${idx + 1} of 6`}
+                      onChange={(e) => handleOtpChange(idx, e.target.value)}
+                      onKeyDown={(e) => handleOtpKeyDown(idx, e)}
+                      onPaste={(e) => handleOtpPaste(idx, e)}
+                      onFocus={(e) => e.currentTarget.select()}
+                      className={`glass-input rounded-xl sm:rounded-2xl flex-1 min-w-0 h-12 sm:h-14 text-center font-mono tabular-nums text-xl sm:text-2xl font-semibold text-emerald-700 dark:text-emerald-300 placeholder:text-[var(--text-muted)]/60 transition-all duration-150 focus:outline-none focus:border-cyan-600/80 dark:focus:border-cyan-400/80 focus:ring-4 focus:ring-cyan-500/20 dark:focus:ring-cyan-400/20 ${
+                        digit
+                          ? "border-emerald-600/45 dark:border-emerald-400/45"
+                          : ""
+                      }`}
+                    />
+                  </React.Fragment>
+                ))}
+              </div>
             </div>
 
             <button
               type="submit"
-              disabled={isSubmitting || totpCode.length < 6}
-              className="btn-primary rounded-full w-full py-3.5 text-sm font-semibold flex items-center justify-center gap-2 shadow-[0_10px_28px_rgba(16,185,129,0.28)] disabled:opacity-50 disabled:cursor-not-allowed transition"
+              disabled={isSubmitDisabled}
+              className={
+                isSubmitDisabled
+                  ? "rounded-full w-full py-3 text-sm font-semibold flex items-center justify-center gap-2 cursor-not-allowed transition bg-slate-200/90 text-slate-700 border border-slate-300/90 dark:bg-slate-800/85 dark:text-slate-200 dark:border-white/15"
+                  : "btn-primary rounded-full w-full py-3 text-sm font-semibold flex items-center justify-center gap-2 shadow-[0_10px_28px_rgba(16,185,129,0.28)] transition"
+              }
             >
               <span>
                 {isSubmitting
@@ -310,13 +429,13 @@ export default function LoginPage() {
               <ShieldCheck className="w-4 h-4" />
             </button>
 
-            <div className="pt-4 border-t border-[var(--glass-border)] flex items-center justify-between text-xs text-[var(--text-muted)]">
+            <div className="pt-3.5 border-t border-[var(--glass-border)] flex items-center justify-between text-xs text-[var(--text-secondary)]">
               <span className="flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+                <Lock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>{!isLocked ? "Unsealed setup mode" : "Pairing sealed"}</span>
               </span>
 
-              <span className="font-mono tabular-nums text-[11px]">
+              <span className="font-mono tabular-nums text-[11px] text-[var(--text-muted)]">
                 RFC 6238 • 30s
               </span>
             </div>
@@ -325,7 +444,7 @@ export default function LoginPage() {
       </main>
 
       {/* Footer (Desktop Only) */}
-      <footer className="hidden md:block border-t border-[var(--glass-border)] py-5 text-center text-xs text-[var(--text-muted)]">
+      <footer className="hidden md:block border-t border-[var(--glass-border)] py-3.5 text-center text-xs text-[var(--text-secondary)]">
         Uptime Tracker for Crystal Studio Labs • Two-Factor Authentication Only
       </footer>
     </div>

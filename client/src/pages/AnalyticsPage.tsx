@@ -24,6 +24,7 @@ import {
   Filter,
 } from "lucide-react";
 import { useToast } from "../lib/ToastContext";
+import { AppearanceMode, getAppearanceMode } from "../lib/theme";
 
 interface MonitorBreakdown {
   id: string;
@@ -55,6 +56,30 @@ export default function AnalyticsPage() {
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [theme, setTheme] = useState<AppearanceMode>(() => getAppearanceMode());
+
+  useEffect(() => {
+    const syncTheme = () => {
+      const next = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+      setTheme(next);
+    };
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme", "class"],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  const isDark = theme === "dark";
+  const axisTickColor = isDark ? "rgba(203, 213, 225, 0.85)" : "#334155";
+  const gridStroke = isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(15, 23, 42, 0.12)";
+  const slaLineColor = isDark ? "#fbbf24" : "#b45309";
+  const latencyStroke = isDark ? "#34d399" : "#047857";
+  const latencyFillStart = isDark ? "#34d399" : "#059669";
+  const errorBarFill = isDark ? "#fb7185" : "#be123c";
+  const cursorFill = isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(15, 23, 42, 0.05)";
 
   const fetchAnalytics = async (serviceId?: string | null) => {
     try {
@@ -98,17 +123,19 @@ export default function AnalyticsPage() {
     : "Aggregated Fleet Monitors";
 
   const tooltipStyle: React.CSSProperties = {
-    backgroundColor: "var(--glass-surface-elevated)",
-    borderColor: "var(--glass-border)",
+    backgroundColor: isDark ? "rgba(15, 23, 42, 0.88)" : "rgba(255, 255, 255, 0.94)",
+    borderColor: isDark ? "rgba(255, 255, 255, 0.16)" : "rgba(15, 23, 42, 0.14)",
     borderWidth: "1px",
     borderStyle: "solid",
     borderRadius: "16px",
     backdropFilter: "blur(20px)",
     WebkitBackdropFilter: "blur(20px)",
-    color: "var(--text-primary)",
+    color: isDark ? "#f8fafc" : "#0f172a",
     fontSize: "12px",
     padding: "10px 14px",
-    boxShadow: "0 12px 32px rgba(0, 0, 0, 0.28)",
+    boxShadow: isDark
+      ? "0 12px 32px rgba(0, 0, 0, 0.45)"
+      : "0 12px 28px rgba(15, 23, 42, 0.14)",
   };
 
   return (
@@ -125,7 +152,7 @@ export default function AnalyticsPage() {
         {/* Header */}
         <header className="glass-panel p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-sky-600 dark:text-sky-400">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-sky-700 dark:text-sky-300">
               <BarChart3 className="w-3.5 h-3.5" />
               <span>Performance Telemetry</span>
             </div>
@@ -144,7 +171,7 @@ export default function AnalyticsPage() {
             className="btn-secondary px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-2 self-start sm:self-auto"
           >
             <RefreshCw
-              className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-sky-500" : ""}`}
+              className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-sky-700 dark:text-sky-400" : ""}`}
             />
             <span>Recalculate Metrics</span>
           </button>
@@ -154,10 +181,10 @@ export default function AnalyticsPage() {
         <section className="glass-card p-5 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
-              <Filter className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+              <Filter className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400" />
               <span>Select monitor target for focused telemetry</span>
             </div>
-            <span className="glass-pill px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 bg-emerald-500/10 self-start sm:self-auto">
+            <span className="glass-pill px-3 py-1 text-xs font-medium text-emerald-800 dark:text-emerald-200 border border-emerald-600/30 dark:border-emerald-400/30 bg-emerald-500/12 self-start sm:self-auto">
               Scope: {activeMonitorName}
             </span>
           </div>
@@ -168,7 +195,7 @@ export default function AnalyticsPage() {
               onClick={() => handleSelectMonitor(null)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
                 selectedServiceId === null
-                  ? "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/40 shadow-sm"
+                  ? "bg-cyan-500/15 text-cyan-800 dark:text-cyan-200 border-cyan-600/45 dark:border-cyan-400/45 shadow-sm"
                   : "bg-[var(--glass-input-bg)] text-[var(--text-secondary)] border-[var(--glass-border)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)]"
               }`}
             >
@@ -182,7 +209,7 @@ export default function AnalyticsPage() {
                 onClick={() => handleSelectMonitor(srv.id)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition inline-flex items-center gap-1.5 ${
                   selectedServiceId === srv.id
-                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 shadow-sm"
+                    ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border-emerald-600/45 dark:border-emerald-400/45 shadow-sm"
                     : "bg-[var(--glass-input-bg)] text-[var(--text-secondary)] border-[var(--glass-border)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)]"
                 }`}
               >
@@ -210,10 +237,10 @@ export default function AnalyticsPage() {
           </div>
 
           <div className="glass-card p-5 space-y-2">
-            <span className="text-xs font-medium text-amber-600 dark:text-amber-400 block">
+            <span className="text-xs font-medium text-amber-800 dark:text-amber-300 block">
               P95 Tail SLA
             </span>
-            <div className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-300">
+            <div className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-amber-700 dark:text-amber-300">
               {data?.percentiles.p95 || 0}
               <span className="text-xs font-sans font-medium text-[var(--text-muted)] ml-1">ms</span>
             </div>
@@ -223,10 +250,10 @@ export default function AnalyticsPage() {
           </div>
 
           <div className="glass-card p-5 space-y-2">
-            <span className="text-xs font-medium text-rose-600 dark:text-rose-400 block">
+            <span className="text-xs font-medium text-rose-800 dark:text-rose-300 block">
               P99 Peak Spike
             </span>
-            <div className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400">
+            <div className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-rose-700 dark:text-rose-300">
               {data?.percentiles.p99 || 0}
               <span className="text-xs font-sans font-medium text-[var(--text-muted)] ml-1">ms</span>
             </div>
@@ -236,10 +263,10 @@ export default function AnalyticsPage() {
           </div>
 
           <div className="glass-card p-5 space-y-2">
-            <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 block">
+            <span className="text-xs font-medium text-emerald-800 dark:text-emerald-300 block">
               MTTR Average
             </span>
-            <div className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-300">
+            <div className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-300">
               {data?.mttrMinutes || 12}
               <span className="text-xs font-sans font-medium text-[var(--text-muted)] ml-1">min</span>
             </div>
@@ -249,10 +276,10 @@ export default function AnalyticsPage() {
           </div>
 
           <div className="glass-card p-5 space-y-2 col-span-2 sm:col-span-1">
-            <span className="text-xs font-medium text-sky-600 dark:text-sky-400 block">
+            <span className="text-xs font-medium text-sky-800 dark:text-sky-300 block">
               24h Probes
             </span>
-            <div className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-sky-600 dark:text-sky-300">
+            <div className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-sky-700 dark:text-sky-300">
               {data?.totalChecks24h || 0}
             </div>
             <span className="text-[11px] text-[var(--text-muted)] block">
@@ -265,7 +292,7 @@ export default function AnalyticsPage() {
         <section className="glass-panel p-6 sm:p-8 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--glass-border)]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-600/25 dark:border-emerald-400/25 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                 <Layers className="w-5 h-5" />
               </div>
               <div>
@@ -338,8 +365,8 @@ export default function AnalyticsPage() {
                           <span
                             className={
                               m.uptime24h >= 99
-                                ? "text-emerald-600 dark:text-emerald-400"
-                                : "text-amber-600 dark:text-amber-400"
+                                ? "text-emerald-700 dark:text-emerald-300"
+                                : "text-amber-700 dark:text-amber-300"
                             }
                           >
                             {m.uptime24h.toFixed(2)}%
@@ -355,10 +382,10 @@ export default function AnalyticsPage() {
                           <span
                             className={
                               m.currentLatency < 100
-                                ? "text-emerald-600 dark:text-emerald-400"
+                                ? "text-emerald-700 dark:text-emerald-300"
                                 : m.currentLatency < 300
-                                ? "text-amber-600 dark:text-amber-400"
-                                : "text-rose-600 dark:text-rose-400"
+                                ? "text-amber-700 dark:text-amber-300"
+                                : "text-rose-700 dark:text-rose-300"
                             }
                           >
                             {m.currentLatency}ms
@@ -389,7 +416,7 @@ export default function AnalyticsPage() {
         <section className="glass-panel p-6 sm:p-8 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--glass-border)]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-600/25 dark:border-emerald-400/25 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                 <Zap className="w-5 h-5" />
               </div>
               <div>
@@ -414,48 +441,49 @@ export default function AnalyticsPage() {
               >
                 <defs>
                   <linearGradient id="latencyGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor={latencyFillStart} stopOpacity={isDark ? 0.38 : 0.28} />
+                    <stop offset="95%" stopColor={latencyFillStart} stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="var(--glass-border)"
+                  stroke={gridStroke}
                   vertical={false}
                 />
                 <XAxis
                   dataKey="hour"
-                  stroke="var(--text-muted)"
-                  fontSize={11}
+                  stroke={axisTickColor}
+                  tick={{ fill: axisTickColor, fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
                 />
                 <YAxis
-                  stroke="var(--text-muted)"
-                  fontSize={11}
+                  stroke={axisTickColor}
+                  tick={{ fill: axisTickColor, fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
                 />
                 <ReferenceLine
                   y={200}
-                  stroke="#f59e0b"
+                  stroke={slaLineColor}
                   strokeDasharray="4 4"
                   label={{
                     value: "200ms SLA",
-                    fill: "#f59e0b",
+                    fill: slaLineColor,
                     fontSize: 10,
+                    fontWeight: 600,
                     position: "top",
                   }}
                 />
                 <Tooltip
                   contentStyle={tooltipStyle}
                   itemStyle={{
-                    color: "#10b981",
+                    color: latencyStroke,
                     fontWeight: 600,
                     fontFamily: "JetBrains Mono, monospace",
                   }}
                   labelStyle={{
-                    color: "var(--text-secondary)",
+                    color: isDark ? "#e2e8f0" : "#0f172a",
                     marginBottom: "4px",
                     fontWeight: 600,
                   }}
@@ -464,7 +492,7 @@ export default function AnalyticsPage() {
                 <Area
                   type="monotone"
                   dataKey="latency"
-                  stroke="#10b981"
+                  stroke={latencyStroke}
                   strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#latencyGradient)"
@@ -478,7 +506,7 @@ export default function AnalyticsPage() {
         <section className="glass-panel p-6 sm:p-8 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--glass-border)]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/25 flex items-center justify-center text-rose-600 dark:text-rose-400">
+              <div className="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-600/25 dark:border-rose-400/25 flex items-center justify-center text-rose-700 dark:text-rose-400">
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
@@ -503,19 +531,19 @@ export default function AnalyticsPage() {
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="var(--glass-border)"
+                  stroke={gridStroke}
                   vertical={false}
                 />
                 <XAxis
                   dataKey="hour"
-                  stroke="var(--text-muted)"
-                  fontSize={11}
+                  stroke={axisTickColor}
+                  tick={{ fill: axisTickColor, fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
                 />
                 <YAxis
-                  stroke="var(--text-muted)"
-                  fontSize={11}
+                  stroke={axisTickColor}
+                  tick={{ fill: axisTickColor, fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
                   allowDecimals={false}
@@ -523,27 +551,27 @@ export default function AnalyticsPage() {
                 <Tooltip
                   contentStyle={tooltipStyle}
                   itemStyle={{
-                    color: "#f43f5e",
+                    color: errorBarFill,
                     fontWeight: 600,
                     fontFamily: "JetBrains Mono, monospace",
                   }}
                   labelStyle={{
-                    color: "var(--text-secondary)",
+                    color: isDark ? "#e2e8f0" : "#0f172a",
                     marginBottom: "4px",
                     fontWeight: 600,
                   }}
-                  cursor={{ fill: "var(--glass-surface-hover)" }}
+                  cursor={{ fill: cursorFill }}
                   formatter={(value: number | string) => [`${value} errors`, "Anomalies"]}
                 />
-                <Bar dataKey="errors" fill="#f43f5e" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="errors" fill={errorBarFill} radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </section>
 
         {/* Telemetry Methodology */}
-        <section className="glass-card p-6 flex items-start gap-3 border-sky-500/25">
-          <div className="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/25 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0 mt-0.5">
+        <section className="glass-card p-6 flex items-start gap-3 border-sky-600/25 dark:border-sky-400/25">
+          <div className="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-600/25 dark:border-sky-400/25 flex items-center justify-center text-sky-700 dark:text-sky-400 shrink-0 mt-0.5">
             <Info className="w-4 h-4" />
           </div>
           <div className="space-y-1">

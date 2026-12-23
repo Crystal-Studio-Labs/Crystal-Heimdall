@@ -177,6 +177,12 @@ export function stopContinuousAlarm(): void {
   }
 }
 
+interface ExtendedNotificationOptions extends NotificationOptions {
+  vibrate?: number[];
+  renotify?: boolean;
+  actions?: Array<{ action: string; title: string }>;
+}
+
 /**
  * Trigger native mobile system push notification in the status bar/notification area.
  * Uses ServiceWorkerRegistration.showNotification() for mobile lock screen & tray persistence.
@@ -214,7 +220,7 @@ export async function triggerMobilePushNotification(
     try {
       const reg = await navigator.serviceWorker.ready;
       if (reg && "showNotification" in reg) {
-        await reg.showNotification(title, {
+        const notificationOptions: ExtendedNotificationOptions = {
           body,
           icon: "/icon-192.png",
           badge: "/icon-192.png",
@@ -227,7 +233,8 @@ export async function triggerMobilePushNotification(
             { action: "explore", title: "[VIEW SENTINEL]" },
             { action: "silence", title: "[SILENCE ALARM]" },
           ],
-        });
+        };
+        await reg.showNotification(title, notificationOptions);
         return true;
       }
     } catch (err) {

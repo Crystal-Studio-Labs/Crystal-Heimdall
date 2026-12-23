@@ -99,6 +99,100 @@ function formatHealthPayload(raw?: string | null): string | null {
   }
 }
 
+function getLatencyTextClass(ms: number): string {
+  if (ms > 350) return "text-rose-700 dark:text-rose-300";
+  if (ms >= 150) return "text-amber-700 dark:text-amber-300";
+  return "text-emerald-700 dark:text-emerald-300";
+}
+
+function getAvailabilityTextClass(pct: number): string {
+  if (pct >= 99) return "text-emerald-700 dark:text-emerald-300";
+  if (pct >= 95) return "text-amber-700 dark:text-amber-300";
+  return "text-rose-700 dark:text-rose-300";
+}
+
+function downsampleTelemetry(points: TelemetryPoint[], maxBuckets = 100): TelemetryPoint[] {
+  if (points.length <= 120) return points;
+  const bucketSize = points.length / maxBuckets;
+  const buckets: TelemetryPoint[] = [];
+
+  for (let i = 0; i < maxBuckets; i++) {
+    const start = Math.floor(i * bucketSize);
+    const end = Math.min(points.length, Math.floor((i + 1) * bucketSize));
+    if (start >= end) continue;
+
+    const slice = points.slice(start, end);
+    let sum = 0;
+    let peak = slice[0];
+    let failed: TelemetryPoint | null = null;
+
+    for (const pt of slice) {
+      sum += pt.latency_ms;
+      if (pt.latency_ms > peak.latency_ms) peak = pt;
+      if (!failed && (pt.status_code >= 400 || pt.status_code === 0)) {
+        failed = pt;
+      }
+    }
+
+    const avg = Math.round(sum / slice.length);
+    const mid = slice[Math.floor(slice.length / 2)];
+    // Preserve notable latency spikes and error statuses while smoothing normal variance
+    const isNotableSpike = peak.latency_ms > avg * 1.45 && peak.latency_ms - avg > 40;
+
+    if (failed) {
+      buckets.push({
+        timestamp: failed.timestamp,
+        latency_ms: Math.max(avg, peak.latency_ms),
+        status_code: failed.status_code,
+      });
+    } else if (isNotableSpike) {
+      buckets.push({
+        timestamp: peak.timestamp,
+        latency_ms: peak.latency_ms,
+        status_code: peak.status_code,
+      });
+    } else {
+      buckets.push({
+        timestamp: mid.timestamp,
+        latency_ms: avg,
+        status_code: mid.status_code,
+      });
+    }
+  }
+
+  return buckets;
+}
+
+function buildSmoothPath(
+  pts: Array<{ x: number; y: number }>,
+  minY: number,
+  maxY: number
+): string {
+  if (pts.length === 0) return "";
+  if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+  if (pts.length === 2) return `M ${pts[0].x} ${pts[0].y} L ${pts[1].x} ${pts[1].y}`;
+
+  const clampY = (y: number) => Math.max(minY, Math.min(maxY, y));
+  let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+  const tension = 0.2;
+
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2] || p2;
+
+    const cp1x = p1.x + (p2.x - p0.x) * tension;
+    const cp1y = clampY(p1.y + (p2.y - p0.y) * tension);
+    const cp2x = p2.x - (p3.x - p1.x) * tension;
+    const cp2y = clampY(p2.y - (p3.y - p1.y) * tension);
+
+    d += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+  }
+
+  return d;
+}
+
 export default function ServiceDetailPage() {
   const { id } = useParams<{ id: string }>();
   const toast = useToast();
@@ -182,7 +276,7 @@ export default function ServiceDetailPage() {
     return (
       <div className="min-h-screen flex items-center justify-center p-6 text-[var(--text-primary)]">
         <div className="glass-panel rounded-3xl flex flex-col items-center space-y-3 px-10 py-8">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500 dark:text-emerald-400">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
             <Activity className="w-6 h-6 animate-spin" />
           </div>
           <span className="text-sm font-medium text-[var(--text-secondary)]">
@@ -198,7 +292,7 @@ export default function ServiceDetailPage() {
       <div className="min-h-screen p-6 sm:p-12 flex items-center justify-center text-[var(--text-primary)]">
         <div className="glass-panel rounded-3xl max-w-lg w-full p-8 border-rose-500/35 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-rose-500/15 border border-rose-500/35 flex items-center justify-center text-rose-500 dark:text-rose-400 shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-rose-500/15 border border-rose-500/35 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
               <AlertCircle className="w-5 h-5" />
             </div>
             <h1 className="text-lg font-semibold text-[var(--text-primary)]">
@@ -280,8 +374,11 @@ export default function ServiceDetailPage() {
   );
   const yCeil = Math.ceil(maxLatencyVal / 50) * 50;
 
-  const pointsCount = activeLatencyHistory.length;
-  const coordinates = activeLatencyHistory.map((p, i) => {
+  const chartPoints = downsampleTelemetry(activeLatencyHistory, 100);
+  const isDownsampled = chartPoints.length < activeLatencyHistory.length;
+  const hidePointStrokes = chartPoints.length > 60;
+  const pointsCount = chartPoints.length;
+  const coordinates = chartPoints.map((p, i) => {
     const x =
       pointsCount <= 1
         ? padLeft + graphW / 2
@@ -291,13 +388,11 @@ export default function ServiceDetailPage() {
     return { ...p, x, y };
   });
 
-  const linePathD = coordinates.reduce((acc, pt, i) => {
-    return i === 0 ? `M ${pt.x} ${pt.y}` : `${acc} L ${pt.x} ${pt.y}`;
-  }, "");
+  const linePathD = buildSmoothPath(coordinates, padTop, padTop + graphH);
 
   const areaPathD =
     coordinates.length > 0
-      ? `${linePathD} L ${coordinates[coordinates.length - 1].x} ${padTop + graphH} L ${coordinates[0].x} ${padTop + graphH} Z`
+      ? `${linePathD} L ${coordinates[coordinates.length - 1].x.toFixed(2)} ${padTop + graphH} L ${coordinates[0].x.toFixed(2)} ${padTop + graphH} Z`
       : "";
 
   const activeIncidents = incidents.filter((inc) => inc.status !== "resolved");
@@ -313,8 +408,11 @@ export default function ServiceDetailPage() {
   const markdownEmbed = `[![${service.name} Status](${badgeUrl})](${canonicalOrigin}/service/${service.id})`;
 
   const gridLineColor = appearance === "dark" ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.1)";
-  const axisTextColor = appearance === "dark" ? "#94a3b8" : "#64748b";
+  const axisTextColor = appearance === "dark" ? "#94a3b8" : "#475569";
   const pointStroke = appearance === "dark" ? "#0b1220" : "#ffffff";
+  const hoveredCoord = hoveredPoint
+    ? coordinates.find((c) => c.timestamp === hoveredPoint.timestamp) || null
+    : null;
 
   return (
     <div className="min-h-screen text-[var(--text-primary)] pb-28 relative overflow-x-clip">
@@ -328,28 +426,24 @@ export default function ServiceDetailPage() {
       {/* Sticky Frosted Glass Header */}
       <header className="sticky top-0 z-30 px-3 sm:px-6 pt-3">
         <div className="max-w-5xl mx-auto glass-panel rounded-full px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs min-w-0">
             <Link
               to="/"
-              className="glass-pill px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)] transition inline-flex items-center gap-1.5 shrink-0"
-              title="Return to Master Status Page"
+              className="inline-flex items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium transition shrink-0 group"
+              title="Return to System Status"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Status</span>
+              <ArrowLeft className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 group-hover:-translate-x-0.5 transition-transform" />
+              <span className="hidden sm:inline">System Status</span>
             </Link>
-
-            <div className="flex items-center gap-1.5 text-xs min-w-0">
-              <span className="text-[var(--text-muted)] hidden md:inline">System Status</span>
-              <span className="text-[var(--text-muted)] hidden md:inline">/</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-medium truncate">
-                {service.group_name}
-              </span>
-              <span className="text-[var(--text-muted)]">/</span>
-              <span className="text-[var(--text-primary)] font-semibold truncate max-w-[120px] sm:max-w-xs">
-                {service.name}
-              </span>
-            </div>
-          </div>
+            <span className="text-[var(--text-muted)] shrink-0">/</span>
+            <span className="text-emerald-700 dark:text-emerald-300 font-medium truncate hidden sm:inline">
+              {service.group_name}
+            </span>
+            <span className="text-[var(--text-muted)] shrink-0 hidden sm:inline">/</span>
+            <span className="text-[var(--text-primary)] font-semibold truncate max-w-[150px] sm:max-w-xs">
+              {service.name}
+            </span>
+          </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
@@ -359,7 +453,7 @@ export default function ServiceDetailPage() {
               title={appearance === "dark" ? "Switch to Light Frost Glass" : "Switch to Dark Liquid Glass"}
               aria-label={appearance === "dark" ? "Switch to Light Frost Glass" : "Switch to Dark Liquid Glass"}
             >
-              {appearance === "dark" ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-500" />}
+              {appearance === "dark" ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />}
             </button>
 
             <button
@@ -372,7 +466,7 @@ export default function ServiceDetailPage() {
               }`}
               title={muted ? "Unmute Siren Alerts" : "Siren Armed"}
             >
-              {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 text-rose-500 animate-pulse" />}
+              {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 animate-pulse" />}
               <span className="hidden sm:inline">{muted ? "Muted" : "Alarm"}</span>
             </button>
 
@@ -432,12 +526,12 @@ export default function ServiceDetailPage() {
             <div
               className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0 border ${
                 isMaint
-                  ? "bg-sky-500/15 border-sky-500/35 text-sky-600 dark:text-sky-400"
+                  ? "bg-sky-500/15 border-sky-500/35 text-sky-700 dark:text-sky-300"
                   : isUp
-                  ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-600 dark:text-emerald-400 shadow-[0_0_24px_rgba(16,185,129,0.22)]"
+                  ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-700 dark:text-emerald-300 shadow-[0_0_24px_rgba(16,185,129,0.22)]"
                   : isWarn
-                  ? "bg-amber-500/15 border-amber-500/35 text-amber-600 dark:text-amber-400"
-                  : "bg-rose-500/15 border-rose-500/40 text-rose-600 dark:text-rose-400"
+                  ? "bg-amber-500/15 border-amber-500/35 text-amber-700 dark:text-amber-300"
+                  : "bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300"
               }`}
             >
               {isMaint ? (
@@ -463,23 +557,29 @@ export default function ServiceDetailPage() {
                   {service.type}
                 </span>
 
-                {/* HMAC Verification Pill */}
+                {/* Explicit Probe Verification Pill */}
                 {isHmacVerified ? (
                   <span
-                    className="badge-emerald rounded-full px-2.5 py-0.5 text-xs font-medium inline-flex items-center gap-1"
-                    title={`Last verified ${new Date(Number(service.last_verified_at)).toLocaleString()}`}
+                    className="badge-emerald rounded-full px-2.5 py-0.5 text-xs font-medium inline-flex items-center gap-1 cursor-help"
+                    title={`Cryptographically verified via HMAC-SHA256 signature. Last verified ${new Date(Number(service.last_verified_at)).toLocaleString()}.`}
                   >
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>HMAC-Verified</span>
                   </span>
                 ) : isSignedMode ? (
-                  <span className="badge-amber rounded-full px-2.5 py-0.5 text-xs font-medium inline-flex items-center gap-1">
+                  <span
+                    className="badge-amber rounded-full px-2.5 py-0.5 text-xs font-medium inline-flex items-center gap-1 cursor-help"
+                    title="Signed health checks are enabled for this target, awaiting first valid HMAC-SHA256 verified payload."
+                  >
                     <ShieldAlert className="w-3.5 h-3.5" />
                     <span>HMAC Pending</span>
                   </span>
                 ) : (
-                  <span className="glass-pill px-2.5 py-0.5 text-xs text-[var(--text-muted)] inline-flex items-center gap-1">
-                    <Shield className="w-3 h-3" />
+                  <span
+                    className="glass-pill px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)] inline-flex items-center gap-1 cursor-help"
+                    title="Standard HTTP/TCP reachability probe (no HMAC signature required)."
+                  >
+                    <Shield className="w-3 h-3 text-cyan-700 dark:text-cyan-300" />
                     <span>Standard Probe</span>
                   </span>
                 )}
@@ -528,36 +628,39 @@ export default function ServiceDetailPage() {
         {/* 4-Column Multi-Window SLA & Metrics Grid */}
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <div className="glass-card rounded-2xl p-4 sm:p-5 space-y-1.5">
-            <span className="text-xs text-[var(--text-muted)] font-medium block">24-hour SLA</span>
-            <div className="text-2xl sm:text-3xl font-semibold text-[var(--text-primary)] font-mono tabular-nums tracking-tight">
+            <span className="text-xs text-[var(--text-secondary)] font-medium block">24-hour SLA</span>
+            <div className={`text-2xl sm:text-3xl font-semibold font-mono tabular-nums tracking-tight ${getAvailabilityTextClass(service.stats.uptime_24h)}`}>
               {service.stats.uptime_24h}%
             </div>
-            <span className="text-xs text-emerald-600 dark:text-emerald-400 block">Past 24h checks</span>
+            <span className="text-xs text-[var(--text-muted)] block">Past 24h checks</span>
           </div>
 
           <div className="glass-card rounded-2xl p-4 sm:p-5 space-y-1.5">
-            <span className="text-xs text-[var(--text-muted)] font-medium block">7-day SLA</span>
-            <div className="text-2xl sm:text-3xl font-semibold text-[var(--text-primary)] font-mono tabular-nums tracking-tight">
+            <span className="text-xs text-[var(--text-secondary)] font-medium block">7-day SLA</span>
+            <div className={`text-2xl sm:text-3xl font-semibold font-mono tabular-nums tracking-tight ${getAvailabilityTextClass(service.stats.uptime_7d)}`}>
               {service.stats.uptime_7d}%
             </div>
-            <span className="text-xs text-emerald-600 dark:text-emerald-400 block">Rolling weekly window</span>
+            <span className="text-xs text-[var(--text-muted)] block">Rolling weekly window</span>
           </div>
 
           <div className="glass-card rounded-2xl p-4 sm:p-5 space-y-1.5">
-            <span className="text-xs text-[var(--text-muted)] font-medium block">30-day availability</span>
-            <div className="text-2xl sm:text-3xl font-semibold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums tracking-tight">
+            <span className="text-xs text-[var(--text-secondary)] font-medium block">30-day availability</span>
+            <div className={`text-2xl sm:text-3xl font-semibold font-mono tabular-nums tracking-tight ${getAvailabilityTextClass(service.stats.uptime_30d)}`}>
               {service.stats.uptime_30d}%
             </div>
             <span className="text-xs text-[var(--text-muted)] block">30-day telemetry ledger</span>
           </div>
 
           <div className="glass-card rounded-2xl p-4 sm:p-5 space-y-1.5">
-            <span className="text-xs text-[var(--text-muted)] font-medium block">Response time (avg)</span>
-            <div className="text-2xl sm:text-3xl font-semibold text-cyan-600 dark:text-cyan-400 font-mono tabular-nums tracking-tight">
+            <span className="text-xs text-[var(--text-secondary)] font-medium block">Response time (avg)</span>
+            <div className={`text-2xl sm:text-3xl font-semibold font-mono tabular-nums tracking-tight ${getLatencyTextClass(service.latency_ms)}`}>
               {service.latency_ms > 0 ? `${service.latency_ms}ms` : "0ms"}
             </div>
             <span className="text-xs text-[var(--text-muted)] block">
-              P95 <span className="font-mono tabular-nums text-[var(--text-secondary)]">{service.stats.p95_latency}ms</span>
+              P95{" "}
+              <span className={`font-mono tabular-nums font-semibold ${getLatencyTextClass(service.stats.p95_latency)}`}>
+                {service.stats.p95_latency}ms
+              </span>
             </span>
           </div>
         </section>
@@ -566,10 +669,10 @@ export default function ServiceDetailPage() {
         <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
-              <Clock className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
+              <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <span>30-day heartbeat availability</span>
             </h2>
-            <span className="glass-pill px-2.5 py-0.5 text-xs text-[var(--text-muted)]">
+            <span className="glass-pill px-2.5 py-0.5 text-xs text-[var(--text-secondary)]">
               <span className="font-mono tabular-nums text-[var(--text-primary)] font-medium">
                 {service.stats.total_checks_30d}
               </span>{" "}
@@ -578,19 +681,13 @@ export default function ServiceDetailPage() {
           </div>
 
           <HeartbeatBars blocks={service.historyBlocks} compact={false} />
-
-          <div className="flex items-center justify-between pt-1 text-xs text-[var(--text-muted)]">
-            <span>30 days ago</span>
-            <span className="text-[var(--text-secondary)] font-medium">100% operational objective</span>
-            <span>Today</span>
-          </div>
         </section>
 
         {/* API Response Time Graph Card */}
         <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--glass-border)] pb-4">
             <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 text-cyan-500 dark:text-cyan-400" />
+              <Activity className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
               <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                 API response time telemetry
               </h2>
@@ -605,7 +702,7 @@ export default function ServiceDetailPage() {
                     onClick={() => setLatencyRange(range)}
                     className={`rounded-full px-3 py-1 font-mono tabular-nums text-xs font-medium transition ${
                       latencyRange === range
-                        ? "bg-cyan-500 text-white dark:text-slate-950 font-semibold shadow-sm"
+                        ? "bg-cyan-700 dark:bg-cyan-400 text-white dark:text-slate-950 font-semibold shadow-sm"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
@@ -616,17 +713,17 @@ export default function ServiceDetailPage() {
 
               {/* Rounded Latency Pills */}
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="glass-pill px-2.5 py-1 text-[var(--text-muted)]">
+                <span className="glass-pill px-2.5 py-1 text-[var(--text-secondary)]">
                   Min <strong className="font-mono tabular-nums text-[var(--text-primary)] ml-1">{currentMinLatency}ms</strong>
                 </span>
-                <span className="glass-pill px-2.5 py-1 text-[var(--text-muted)]">
-                  Avg <strong className="font-mono tabular-nums text-cyan-600 dark:text-cyan-300 ml-1">{currentAvgLatency}ms</strong>
+                <span className="glass-pill px-2.5 py-1 text-[var(--text-secondary)]">
+                  Avg <strong className={`font-mono tabular-nums ml-1 ${getLatencyTextClass(currentAvgLatency)}`}>{currentAvgLatency}ms</strong>
                 </span>
-                <span className="glass-pill px-2.5 py-1 text-[var(--text-muted)]">
-                  P95 <strong className="font-mono tabular-nums text-amber-600 dark:text-amber-300 ml-1">{currentP95Latency}ms</strong>
+                <span className="glass-pill px-2.5 py-1 text-[var(--text-secondary)]">
+                  P95 <strong className={`font-mono tabular-nums ml-1 ${getLatencyTextClass(currentP95Latency)}`}>{currentP95Latency}ms</strong>
                 </span>
-                <span className="glass-pill px-2.5 py-1 text-[var(--text-muted)]">
-                  Peak <strong className="font-mono tabular-nums text-rose-600 dark:text-rose-400 ml-1">{currentPeakLatency}ms</strong>
+                <span className="glass-pill px-2.5 py-1 text-[var(--text-secondary)]">
+                  Peak <strong className={`font-mono tabular-nums ml-1 ${getLatencyTextClass(currentPeakLatency)}`}>{currentPeakLatency}ms</strong>
                 </span>
               </div>
             </div>
@@ -635,17 +732,17 @@ export default function ServiceDetailPage() {
           <div className="relative rounded-2xl bg-[var(--glass-input-bg)] border border-[var(--glass-border)] p-3 sm:p-4 overflow-hidden">
             {hoveredPoint && (
               <div className="glass-panel rounded-full absolute top-3 right-3 px-3.5 py-1.5 text-xs flex items-center gap-3 pointer-events-none z-10">
-                <span className="text-[var(--text-muted)] font-mono tabular-nums">
+                <span className="text-[var(--text-secondary)] font-mono tabular-nums">
                   {new Date(hoveredPoint.timestamp).toLocaleTimeString()}
                 </span>
-                <span className="text-cyan-600 dark:text-cyan-300 font-semibold font-mono tabular-nums">
+                <span className={`font-semibold font-mono tabular-nums ${getLatencyTextClass(hoveredPoint.latency_ms)}`}>
                   {hoveredPoint.latency_ms}ms
                 </span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium ${
-                    hoveredPoint.status_code >= 400
-                      ? "bg-rose-500/20 text-rose-600 dark:text-rose-300"
-                      : "bg-emerald-500/20 text-emerald-600 dark:text-emerald-300"
+                    hoveredPoint.status_code >= 400 || hoveredPoint.status_code === 0
+                      ? "bg-rose-500/20 text-rose-700 dark:text-rose-300"
+                      : "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
                   }`}
                 >
                   HTTP {hoveredPoint.status_code}
@@ -697,36 +794,63 @@ export default function ServiceDetailPage() {
                 <path
                   d={linePathD}
                   fill="none"
-                  stroke="#06b6d4"
+                  stroke={appearance === "dark" ? "#22d3ee" : "#0891b2"}
                   strokeWidth="2.25"
                   strokeLinejoin="round"
                   strokeLinecap="round"
                 />
               )}
 
+              {hoveredCoord && (
+                <line
+                  x1={hoveredCoord.x}
+                  y1={padTop}
+                  x2={hoveredCoord.x}
+                  y2={padTop + graphH}
+                  stroke={appearance === "dark" ? "rgba(56,189,248,0.45)" : "rgba(8,145,178,0.4)"}
+                  strokeDasharray="3 3"
+                  strokeWidth="1.25"
+                  pointerEvents="none"
+                />
+              )}
+
               {coordinates.map((pt, idx) => {
                 const isFail = pt.status_code >= 400 || pt.status_code === 0;
+                const isHovered = hoveredPoint?.timestamp === pt.timestamp;
+                const hitRadius = hidePointStrokes ? 7 : 6;
                 return (
-                  <circle
-                    key={idx}
-                    cx={pt.x}
-                    cy={pt.y}
-                    r={hoveredPoint?.timestamp === pt.timestamp ? 5.5 : 3.25}
-                    fill={isFail ? "#f43f5e" : "#06b6d4"}
-                    stroke={pointStroke}
-                    strokeWidth="1.75"
-                    className="cursor-pointer transition-all duration-150"
-                    onMouseEnter={() => setHoveredPoint(pt)}
-                    onMouseLeave={() => setHoveredPoint(null)}
-                  />
+                  <g key={idx}>
+                    {(!hidePointStrokes || isFail || isHovered) && (
+                      <circle
+                        cx={pt.x}
+                        cy={pt.y}
+                        r={isHovered ? 5 : isFail ? 3.5 : 3}
+                        fill={isFail ? "#f43f5e" : appearance === "dark" ? "#22d3ee" : "#0891b2"}
+                        stroke={pointStroke}
+                        strokeWidth={isHovered || !hidePointStrokes ? "1.6" : "1"}
+                        pointerEvents="none"
+                        className="transition-all duration-150"
+                      />
+                    )}
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={hitRadius}
+                      fill="transparent"
+                      className="cursor-pointer"
+                      onMouseEnter={() => setHoveredPoint(pt)}
+                      onMouseLeave={() => setHoveredPoint(null)}
+                    />
+                  </g>
                 );
               })}
             </svg>
 
-            <div className="flex items-center justify-between px-1 pt-3 text-xs text-[var(--text-muted)] border-t border-[var(--glass-border)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-3 text-xs text-[var(--text-secondary)] border-t border-[var(--glass-border)]">
               <span>{latencyRange === "6h" ? "6 hours ago" : latencyRange === "12h" ? "12 hours ago" : "24 hours ago"}</span>
               <span>
-                Live latency probes (<span className="font-mono tabular-nums">{activeLatencyHistory.length}</span>)
+                Live latency probes (<span className="font-mono tabular-nums font-medium text-[var(--text-primary)]">{activeLatencyHistory.length}</span>
+                {isDownsampled ? ` · ${chartPoints.length} smoothed buckets` : ""})
               </span>
               <span>Now</span>
             </div>
@@ -741,7 +865,7 @@ export default function ServiceDetailPage() {
           <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--glass-border)] pb-3">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <FileJson className="w-4 h-4 text-cyan-500 dark:text-cyan-400" />
+                <FileJson className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                 <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                   Last verified health payload
                 </h2>
@@ -770,7 +894,7 @@ export default function ServiceDetailPage() {
                 >
                   {copiedKey === "payload" ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-emerald-500" />
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       <span>Copied</span>
                     </>
                   ) : (
@@ -793,7 +917,7 @@ export default function ServiceDetailPage() {
         <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-[var(--glass-border)] pb-3">
             <h2 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+              <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
               <span>Incident history &amp; postmortems</span>
             </h2>
             <span className="glass-pill px-2.5 py-0.5 text-xs text-[var(--text-muted)]">
@@ -821,7 +945,7 @@ export default function ServiceDetailPage() {
                   {inc.message && <p className="text-[var(--text-secondary)] text-sm">{inc.message}</p>}
                   <Link
                     to={`/incidents/${inc.id}`}
-                    className="inline-block text-xs text-cyan-600 dark:text-cyan-400 hover:underline font-medium"
+                    className="inline-block text-xs text-cyan-700 dark:text-cyan-300 hover:underline font-medium"
                   >
                     View live incident timeline &rarr;
                   </Link>
@@ -832,11 +956,11 @@ export default function ServiceDetailPage() {
 
           {resolvedIncidents.length === 0 && activeIncidents.length === 0 ? (
             <div className="rounded-2xl p-6 bg-[var(--glass-input-bg)] border border-[var(--glass-border)] text-center space-y-1.5">
-              <p className="text-sm text-emerald-600 dark:text-emerald-400 font-medium flex items-center justify-center gap-2">
-                <CheckCircle2 className="w-4 h-4" />
+              <p className="text-sm text-emerald-700 dark:text-emerald-300 font-medium flex items-center justify-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>No incidents reported for this target in the past 30 days</span>
               </p>
-              <p className="text-xs text-[var(--text-muted)]">
+              <p className="text-xs text-[var(--text-secondary)]">
                 Continuous synthetic health checks operated with 100% nominal availability.
               </p>
             </div>
@@ -873,7 +997,7 @@ export default function ServiceDetailPage() {
                       {inc.updates.map((u) => (
                         <div key={u.id} className="space-y-0.5">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs text-cyan-600 dark:text-cyan-400 font-medium capitalize">
+                            <span className="text-xs text-cyan-700 dark:text-cyan-300 font-medium capitalize">
                               {u.status}
                             </span>
                             <span className="text-[11px] text-[var(--text-muted)] font-mono tabular-nums">
@@ -891,7 +1015,7 @@ export default function ServiceDetailPage() {
                   <div className="pt-1">
                     <Link
                       to={`/incidents/${inc.id}`}
-                      className="text-xs text-cyan-600 dark:text-cyan-400 hover:underline font-medium"
+                      className="text-xs text-cyan-700 dark:text-cyan-300 hover:underline font-medium"
                     >
                       Inspect postmortem report &rarr;
                     </Link>
@@ -906,7 +1030,7 @@ export default function ServiceDetailPage() {
         <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
-              <Shield className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
+              <Shield className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <span>Dynamic status badge</span>
             </h2>
             <span className="glass-pill px-2.5 py-0.5 text-xs text-[var(--text-muted)]">
@@ -936,20 +1060,20 @@ export default function ServiceDetailPage() {
             <span className="text-xs text-[var(--text-secondary)] font-medium block">
               README Markdown embed
             </span>
-            <div className="flex items-center gap-2">
-              <input
-                readOnly
-                value={markdownEmbed}
-                className="glass-input rounded-full w-full px-4 py-2.5 text-xs text-cyan-600 dark:text-cyan-300 font-mono"
-              />
+            <div className="flex flex-col sm:flex-row sm:items-start gap-2.5">
+              <div className="flex-1 rounded-2xl bg-[var(--glass-input-bg)] border border-[var(--glass-border)] px-4 py-3 backdrop-blur-md">
+                <code className="block text-xs text-cyan-700 dark:text-cyan-300 font-mono leading-relaxed break-all select-all">
+                  {markdownEmbed}
+                </code>
+              </div>
               <button
                 type="button"
                 onClick={() => handleCopy("badge", markdownEmbed, "Markdown embed snippet copied!")}
-                className="btn-secondary rounded-full px-4 py-2.5 text-xs font-medium shrink-0 inline-flex items-center gap-1.5"
+                className="btn-secondary rounded-full px-4 py-2.5 text-xs font-medium shrink-0 inline-flex items-center justify-center gap-1.5 self-start"
               >
                 {copiedKey === "badge" ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                     <span>Copied</span>
                   </>
                 ) : (

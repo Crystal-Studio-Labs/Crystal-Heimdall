@@ -453,7 +453,7 @@ export default function DashboardPage() {
         {/* Top Header */}
         <header className="glass-panel p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>Operator Command Deck • Real-Time</span>
             </div>
@@ -474,7 +474,7 @@ export default function DashboardPage() {
               title="Run synthetic polling cycle on all registered targets"
             >
               <Play
-                className={`w-3.5 h-3.5 text-emerald-500 ${isTriggeringPoll ? "animate-spin" : ""}`}
+                className={`w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 ${isTriggeringPoll ? "animate-spin" : ""}`}
               />
               <span>{isTriggeringPoll ? "Probing…" : "Run Poll"}</span>
             </button>
@@ -488,7 +488,7 @@ export default function DashboardPage() {
               aria-label="Refresh telemetry"
             >
               <RefreshCw
-                className={`w-4 h-4 ${isRefreshing ? "animate-spin text-emerald-500" : ""}`}
+                className={`w-4 h-4 ${isRefreshing ? "animate-spin text-emerald-700 dark:text-emerald-400" : ""}`}
               />
             </button>
 
@@ -505,16 +505,16 @@ export default function DashboardPage() {
 
         {/* Active Critical Outage Banner */}
         {isAlarmActive && (
-          <div className="glass-panel p-5 border-rose-500/50 bg-rose-500/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="glass-panel glass-notice-critical p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-rose-500/25 border border-rose-500/40 flex items-center justify-center text-rose-600 dark:text-rose-300 shrink-0 animate-pulse">
+              <div className="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-600/35 dark:border-rose-400/40 flex items-center justify-center text-rose-800 dark:text-rose-200 shrink-0 animate-pulse">
                 <AlertTriangle className="w-6 h-6" />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-rose-700 dark:text-rose-200">
+                <h2 className="text-sm font-bold text-rose-900 dark:text-rose-100">
                   Active Critical Outage — Alarm Sounding
                 </h2>
-                <p className="text-xs text-rose-700/85 dark:text-rose-200/85 mt-0.5">
+                <p className="text-xs text-rose-800 dark:text-rose-200/90 mt-0.5">
                   One or more monitored targets dropped offline. Persistent alarm siren &amp; mobile notification active.
                 </p>
               </div>
@@ -522,7 +522,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={handleSilenceAlarm}
-              className="px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition shrink-0 shadow-lg shadow-rose-500/25"
+              className="px-5 py-2.5 rounded-full bg-rose-700 hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-500 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition shrink-0 shadow-lg shadow-rose-500/25"
             >
               <VolumeX className="w-4 h-4" />
               <span>Silence Alarm</span>
@@ -533,7 +533,7 @@ export default function DashboardPage() {
         {/* Mobile Sentinel & Audio Alarm Control Deck */}
         <section className="glass-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-600 dark:text-cyan-400">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-700 dark:text-cyan-300">
               <Smartphone className="w-4 h-4" />
               <span>Mobile Sentinel &amp; Audio Alarm Control</span>
             </div>
@@ -549,7 +549,7 @@ export default function DashboardPage() {
               className={`min-h-[40px] px-4 py-2 rounded-full border text-xs font-semibold inline-flex items-center gap-2 transition ${
                 muted
                   ? "bg-[var(--glass-input-bg)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  : "bg-emerald-500/15 border-emerald-500/35 text-emerald-700 dark:text-emerald-300"
+                  : "bg-emerald-500/15 border-emerald-600/35 dark:border-emerald-400/40 text-emerald-800 dark:text-emerald-200"
               }`}
               title={muted ? "Turn Alarm ON" : "Turn Alarm OFF"}
             >
@@ -570,7 +570,7 @@ export default function DashboardPage() {
               type="button"
               onClick={handleTestAlarmAndPush}
               disabled={isTestingAlarm}
-              className="min-h-[40px] px-4 py-2 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-700 dark:text-rose-200 text-xs font-semibold inline-flex items-center gap-2 transition"
+              className="min-h-[40px] px-4 py-2 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-600/35 dark:border-rose-400/40 text-rose-800 dark:text-rose-200 text-xs font-semibold inline-flex items-center gap-2 transition"
               title="Test siren audio, phone vibration, and notification alert"
             >
               <BellRing className={`w-4 h-4 ${isTestingAlarm ? "animate-spin" : ""}`} />
@@ -582,7 +582,7 @@ export default function DashboardPage() {
               onClick={handleToggleWakeLock}
               className={`min-h-[40px] px-4 py-2 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 transition ${
                 wakeLockActive
-                  ? "bg-amber-500/15 border-amber-500/35 text-amber-700 dark:text-amber-300"
+                  ? "bg-amber-500/15 border-amber-600/35 dark:border-amber-400/40 text-amber-800 dark:text-amber-200"
                   : "bg-[var(--glass-input-bg)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
               title="Keep mobile phone screen awake while monitoring"
@@ -636,7 +636,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+              <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-600/25 dark:border-emerald-400/25 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
                 <ShieldCheck className="w-6 h-6" />
               </div>
             </div>
@@ -644,7 +644,7 @@ export default function DashboardPage() {
             <div className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-[var(--glass-border)] text-xs">
               <div>
                 <span className="text-[var(--text-muted)] text-[11px] block">Healthy</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-mono tabular-nums font-bold text-base">
+                <span className="text-emerald-700 dark:text-emerald-300 font-mono tabular-nums font-bold text-base">
                   {healthyCount} / {totalServices}
                 </span>
               </div>
@@ -653,7 +653,7 @@ export default function DashboardPage() {
                 <span
                   className={`font-mono tabular-nums font-bold text-base ${
                     criticalCount > 0
-                      ? "text-rose-600 dark:text-rose-400"
+                      ? "text-rose-700 dark:text-rose-300"
                       : "text-[var(--text-secondary)]"
                   }`}
                 >
@@ -662,13 +662,13 @@ export default function DashboardPage() {
               </div>
               <div>
                 <span className="text-[var(--text-muted)] text-[11px] block">Maintenance</span>
-                <span className="text-sky-600 dark:text-sky-400 font-mono tabular-nums font-bold text-base">
+                <span className="text-sky-700 dark:text-sky-300 font-mono tabular-nums font-bold text-base">
                   {maintCount}
                 </span>
               </div>
               <div>
                 <span className="text-[var(--text-muted)] text-[11px] block">Crash Issues</span>
-                <span className="text-purple-600 dark:text-purple-400 font-mono tabular-nums font-bold text-base">
+                <span className="text-purple-700 dark:text-purple-300 font-mono tabular-nums font-bold text-base">
                   {errorStats.unresolved}
                 </span>
               </div>
@@ -692,7 +692,7 @@ export default function DashboardPage() {
                   Median: &lt;50ms
                 </span>
               </div>
-              <div className="w-10 h-10 rounded-2xl bg-sky-500/15 border border-sky-500/25 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-sky-500/15 border border-sky-600/25 dark:border-sky-400/25 flex items-center justify-center text-sky-700 dark:text-sky-400 shrink-0">
                 <Zap className="w-5 h-5" />
               </div>
             </div>
@@ -703,7 +703,7 @@ export default function DashboardPage() {
               </span>
               <Link
                 to="/dashboard/analytics"
-                className="text-cyan-600 dark:text-cyan-400 hover:underline font-semibold"
+                className="text-cyan-700 dark:text-cyan-300 hover:text-cyan-800 dark:hover:text-cyan-200 hover:underline font-semibold"
               >
                 Analytics →
               </Link>
@@ -728,7 +728,7 @@ export default function DashboardPage() {
                   {errorStats.fatal} fatal unhandled
                 </span>
               </div>
-              <div className="w-10 h-10 rounded-2xl bg-purple-500/15 border border-purple-500/25 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-purple-500/15 border border-purple-600/25 dark:border-purple-400/25 flex items-center justify-center text-purple-700 dark:text-purple-400 shrink-0">
                 <Bug className="w-5 h-5" />
               </div>
             </div>
@@ -738,7 +738,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab("sentry")}
-                className="text-purple-600 dark:text-purple-400 hover:underline font-semibold"
+                className="text-purple-700 dark:text-purple-300 hover:text-purple-800 dark:hover:text-purple-200 hover:underline font-semibold"
               >
                 Inspect Sink →
               </button>
@@ -771,13 +771,13 @@ export default function DashboardPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-2 transition whitespace-nowrap ${
                     isActive
-                      ? "bg-[var(--glass-surface-elevated)] text-[var(--text-primary)] shadow-sm border border-[var(--glass-border)]"
+                      ? "glass-pill-active text-[var(--text-primary)]"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent"
                   }`}
                 >
                   <Icon
                     className={`w-3.5 h-3.5 ${
-                      isActive ? "text-emerald-500" : "opacity-70"
+                      isActive ? "text-emerald-700 dark:text-emerald-400" : "opacity-70"
                     }`}
                   />
                   <span>{tab.label}</span>
@@ -805,7 +805,7 @@ export default function DashboardPage() {
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
                 <div className="relative w-full sm:w-56">
-                  <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
+                  <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 z-10 text-[var(--text-muted)] pointer-events-none" />
                   <input
                     type="text"
                     placeholder="Filter targets…"
@@ -829,7 +829,7 @@ export default function DashboardPage() {
                       }}
                       className={`px-3 py-1 rounded-full text-xs font-semibold capitalize transition whitespace-nowrap ${
                         filterType === tab
-                          ? "bg-[var(--glass-surface-elevated)] text-[var(--text-primary)] shadow-sm border border-[var(--glass-border)]"
+                          ? "glass-pill-active text-[var(--text-primary)]"
                           : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent"
                       }`}
                     >
@@ -844,7 +844,7 @@ export default function DashboardPage() {
             {projectTags.length > 0 && (
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
                 <span className="text-[11px] font-medium text-[var(--text-muted)] mr-1 inline-flex items-center gap-1 shrink-0">
-                  <Layers className="w-3.5 h-3.5 text-cyan-500" />
+                  <Layers className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400" />
                   <span>Project:</span>
                 </span>
                 <button
@@ -855,7 +855,7 @@ export default function DashboardPage() {
                   }}
                   className={`px-3 py-1 rounded-full text-xs font-medium border transition shrink-0 ${
                     selectedProject === "all"
-                      ? "bg-cyan-500/15 border-cyan-500/40 text-cyan-700 dark:text-cyan-300"
+                      ? "bg-cyan-500/15 border-cyan-600/45 dark:border-cyan-400/45 text-cyan-800 dark:text-cyan-200"
                       : "glass-pill text-[var(--text-secondary)] border-[var(--glass-border)] hover:text-[var(--text-primary)]"
                   }`}
                 >
@@ -873,7 +873,7 @@ export default function DashboardPage() {
                       }}
                       className={`px-3 py-1 rounded-full text-xs font-medium border transition shrink-0 ${
                         selectedProject === tag
-                          ? "bg-cyan-500/15 border-cyan-500/40 text-cyan-700 dark:text-cyan-300"
+                          ? "bg-cyan-500/15 border-cyan-600/45 dark:border-cyan-400/45 text-cyan-800 dark:text-cyan-200"
                           : "glass-pill text-[var(--text-secondary)] border-[var(--glass-border)] hover:text-[var(--text-primary)]"
                       }`}
                     >
@@ -887,7 +887,7 @@ export default function DashboardPage() {
             {/* Target Cards Grid */}
             {isLoading ? (
               <div className="glass-panel py-20 text-center text-[var(--text-secondary)] text-sm flex flex-col items-center justify-center gap-3">
-                <RefreshCw className="w-6 h-6 animate-spin text-emerald-500" />
+                <RefreshCw className="w-6 h-6 animate-spin text-emerald-700 dark:text-emerald-400" />
                 <span>Fetching telemetry conduits…</span>
               </div>
             ) : filteredServices.length === 0 ? (
@@ -961,7 +961,7 @@ export default function DashboardPage() {
             <div className="glass-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <h2 className="text-base sm:text-lg font-semibold text-[var(--text-primary)] flex items-center gap-2">
-                  <Bug className="w-5 h-5 text-purple-500" />
+                  <Bug className="w-5 h-5 text-purple-700 dark:text-purple-400" />
                   <span>Sentry Crash Sentinel &amp; Exception Ingest</span>
                 </h2>
                 <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
@@ -977,7 +977,7 @@ export default function DashboardPage() {
                   title="Copy Ingest Webhook URL"
                 >
                   {copiedDsn ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                    <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
@@ -988,7 +988,7 @@ export default function DashboardPage() {
                   type="button"
                   onClick={handleSimulateCrash}
                   disabled={isSimulatingCrash}
-                  className="px-3.5 py-2 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-700 dark:text-rose-200 text-xs font-semibold inline-flex items-center gap-1.5 transition"
+                  className="px-3.5 py-2 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-600/35 dark:border-rose-400/40 text-rose-800 dark:text-rose-200 text-xs font-semibold inline-flex items-center gap-1.5 transition"
                   title="Generate a test crash report"
                 >
                   <Flame className="w-3.5 h-3.5" />
@@ -1003,7 +1003,7 @@ export default function DashboardPage() {
                       onClick={() => setErrorFilter(filter)}
                       className={`px-3 py-1 rounded-full capitalize text-xs font-semibold transition ${
                         errorFilter === filter
-                          ? "bg-[var(--glass-surface-elevated)] text-[var(--text-primary)] shadow-sm border border-[var(--glass-border)]"
+                          ? "glass-pill-active text-[var(--text-primary)]"
                           : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent"
                       }`}
                     >
@@ -1016,7 +1016,7 @@ export default function DashboardPage() {
 
             {filteredErrors.length === 0 ? (
               <div className="glass-panel p-14 text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-500 mx-auto">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-600/25 dark:border-emerald-400/25 flex items-center justify-center text-emerald-700 dark:text-emerald-400 mx-auto">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
                 <h3 className="font-semibold text-[var(--text-primary)] text-base">
@@ -1061,7 +1061,7 @@ export default function DashboardPage() {
                             {isResolved ? "Resolved" : issue.level}
                           </span>
 
-                          <span className="glass-pill px-2.5 py-0.5 text-[11px] font-semibold text-cyan-600 dark:text-cyan-300 border border-[var(--glass-border)]">
+                          <span className="glass-pill px-2.5 py-0.5 text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 border border-[var(--glass-border)]">
                             {issue.project}
                           </span>
 
@@ -1071,7 +1071,7 @@ export default function DashboardPage() {
                         </div>
 
                         <div className="flex items-center gap-3 text-xs font-mono tabular-nums">
-                          <span className="text-purple-600 dark:text-purple-400 font-semibold">
+                          <span className="text-purple-700 dark:text-purple-300 font-semibold">
                             ×{issue.events_count} events
                           </span>
                           <span className="text-[var(--text-muted)]">
@@ -1112,7 +1112,7 @@ export default function DashboardPage() {
                             className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
                               isResolved
                                 ? "btn-secondary"
-                                : "bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/35 text-emerald-700 dark:text-emerald-300"
+                                : "bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-600/35 dark:border-emerald-400/40 text-emerald-800 dark:text-emerald-200"
                             }`}
                           >
                             {isResolved ? "Reopen" : "Mark Resolved"}
@@ -1121,7 +1121,7 @@ export default function DashboardPage() {
                           <button
                             type="button"
                             onClick={() => handleDeleteError(issue.id)}
-                            className="p-2 rounded-full text-[var(--text-muted)] hover:text-rose-500 hover:bg-rose-500/10 transition"
+                            className="p-2 rounded-full text-[var(--text-muted)] hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-500/10 transition"
                             title="Delete exception record"
                             aria-label="Delete exception record"
                           >
@@ -1138,7 +1138,7 @@ export default function DashboardPage() {
             {/* Quick Ingestion SDK Card */}
             <div className="glass-panel p-6 space-y-4">
               <div className="flex items-center gap-2.5">
-                <Code2 className="w-5 h-5 text-emerald-500" />
+                <Code2 className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
                 <h3 className="text-base font-semibold text-[var(--text-primary)]">
                   Sentry Telemetry Ingestion Conduit
                 </h3>
@@ -1172,10 +1172,10 @@ window.onerror = (message, source, lineno, colno, error) => {
         {activeTab === "incidents" && (
           <section className="space-y-4">
             {activeIncidents.length > 0 ? (
-              <div className="glass-panel p-6 border-rose-500/40 bg-rose-500/5 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-rose-500/25">
+              <div className="glass-panel glass-notice-critical p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-rose-600/25 dark:border-rose-400/25">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-500/35 flex items-center justify-center text-rose-500">
+                    <div className="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-600/35 dark:border-rose-400/35 flex items-center justify-center text-rose-800 dark:text-rose-300">
                       <AlertTriangle className="w-5 h-5" />
                     </div>
                     <div>
@@ -1218,7 +1218,7 @@ window.onerror = (message, source, lineno, colno, error) => {
                       </div>
 
                       <div className="pt-3 border-t border-[var(--glass-border)] flex items-center justify-between text-xs">
-                        <span className="font-mono tabular-nums text-sky-600 dark:text-sky-400 font-medium">
+                        <span className="font-mono tabular-nums text-sky-700 dark:text-sky-300 font-medium">
                           ×{incident.occurrences_count} alerts
                         </span>
                         <div className="flex items-center gap-2">
@@ -1243,9 +1243,9 @@ window.onerror = (message, source, lineno, colno, error) => {
                 </div>
               </div>
             ) : (
-              <div className="glass-panel p-8 border-emerald-500/35 bg-emerald-500/5 flex flex-wrap items-center justify-between gap-4">
+              <div className="glass-panel p-8 border-emerald-600/30 dark:border-emerald-400/35 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-500/35 flex items-center justify-center text-emerald-500 shrink-0">
+                  <div className="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-600/35 dark:border-emerald-400/35 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
                   <div>
@@ -1277,7 +1277,7 @@ window.onerror = (message, source, lineno, colno, error) => {
           <div className="w-full max-w-2xl h-full max-h-[calc(100vh-2rem)] glass-modal p-6 sm:p-8 overflow-y-auto space-y-6 flex flex-col">
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--glass-border)]">
               <div className="space-y-1">
-                <span className="text-xs font-semibold text-purple-600 dark:text-purple-400">
+                <span className="text-xs font-semibold text-purple-700 dark:text-purple-300">
                   Sentry Crash Forensics
                 </span>
                 <h2 className="text-lg font-bold text-[var(--text-primary)]">
@@ -1304,13 +1304,13 @@ window.onerror = (message, source, lineno, colno, error) => {
                 </div>
                 <div className="glass-card p-3.5">
                   <span className="text-[11px] text-[var(--text-muted)] block">Severity</span>
-                  <span className="text-sm text-rose-600 dark:text-rose-400 font-semibold capitalize">
+                  <span className="text-sm text-rose-700 dark:text-rose-300 font-semibold capitalize">
                     {inspectingError.level}
                   </span>
                 </div>
                 <div className="glass-card p-3.5">
                   <span className="text-[11px] text-[var(--text-muted)] block">Total Events</span>
-                  <span className="text-sm font-mono tabular-nums text-purple-600 dark:text-purple-400 font-semibold">
+                  <span className="text-sm font-mono tabular-nums text-purple-700 dark:text-purple-300 font-semibold">
                     {inspectingError.events_count}
                   </span>
                 </div>
@@ -1352,7 +1352,7 @@ window.onerror = (message, source, lineno, colno, error) => {
               <button
                 type="button"
                 onClick={() => handleDeleteError(inspectingError.id)}
-                className="px-4 py-2 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-700 dark:text-rose-300 font-semibold text-xs transition"
+                className="px-4 py-2 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-600/35 dark:border-rose-400/40 text-rose-800 dark:text-rose-200 font-semibold text-xs transition"
               >
                 Delete Record
               </button>

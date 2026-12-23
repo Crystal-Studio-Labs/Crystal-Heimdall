@@ -40,19 +40,5 @@
   <body class="bg-[var(--canvas-bg)] text-[var(--text-primary)] min-h-screen antialiased font-sans selection:bg-cyan-400/30 selection:text-cyan-950 dark:selection:text-cyan-100">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script>
-      // Register Service Worker for PWA
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').then(
-            (reg) => {
-              console.log('[PWA] ServiceWorker registered with scope:', reg.scope);
-              reg.update();
-            },
-            (err) => console.log('[PWA] ServiceWorker registration failed:', err)
-          );
-        });
-      }
-    </script>
   </body>
 </html>

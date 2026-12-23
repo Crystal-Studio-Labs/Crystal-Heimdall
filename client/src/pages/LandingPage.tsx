@@ -68,28 +68,28 @@ export default function LandingPage() {
       description:
         "Scheduled round-robin HTTP and TLS pinging validates endpoint availability, latency thresholds, and SSL certificate validity windows.",
       icon: Activity,
-      tint: "bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400",
+      tint: "bg-emerald-500/15 border-emerald-600/30 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300",
     },
     {
       title: "Sentry Crash Sink",
       description:
         "Passive telemetry ingestion captures uncaught promise rejections, frontend stack traces, and worker panics in real-time.",
       icon: Zap,
-      tint: "bg-cyan-500/15 border-cyan-500/30 text-cyan-600 dark:text-cyan-400",
+      tint: "bg-cyan-500/15 border-cyan-600/30 dark:border-cyan-400/30 text-cyan-700 dark:text-cyan-300",
     },
     {
       title: "Alert Dispatches",
       description:
         "Instant emergency webhook relays dispatched to Discord and Telegram with 15-minute storm suppression filters.",
       icon: BellRing,
-      tint: "bg-purple-500/15 border-purple-500/30 text-purple-600 dark:text-purple-400",
+      tint: "bg-purple-500/15 border-purple-600/30 dark:border-purple-400/30 text-purple-700 dark:text-purple-300",
     },
     {
       title: "Dead-Man's Switch",
       description:
         "Background scripts and scheduled jobs ping /api/v1/ping/:key. If a silent worker fails, an alarm triggers automatically.",
       icon: Clock,
-      tint: "bg-amber-500/15 border-amber-500/30 text-amber-600 dark:text-amber-400",
+      tint: "bg-amber-500/15 border-amber-600/30 dark:border-amber-400/30 text-amber-700 dark:text-amber-300",
     },
   ];
 
@@ -120,7 +120,7 @@ export default function LandingPage() {
                 }`}
               />
             </span>
-            <span className={`font-medium ${isOperational ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+            <span className={`font-medium ${isOperational ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}`}>
               {isOperational ? "All fleet targets operational" : "Disruption detected"}
             </span>
             <span className="text-[var(--text-muted)] opacity-50">•</span>
@@ -133,12 +133,12 @@ export default function LandingPage() {
           </div>
 
           <div className="space-y-4">
-            <p className="text-xs font-medium tracking-wide text-cyan-600 dark:text-cyan-400">
+            <p className="text-xs font-medium tracking-wide text-cyan-700 dark:text-cyan-300">
               Autonomous Infrastructure Observability
             </p>
             <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight text-[var(--text-primary)] leading-[1.08]">
               Crystal Heimdall
-              <span className="block mt-2 bg-gradient-to-r from-emerald-500 via-cyan-500 to-sky-500 bg-clip-text text-transparent">
+              <span className="block mt-2 bg-gradient-to-r from-emerald-700 via-cyan-700 to-sky-700 dark:from-emerald-400 dark:via-cyan-400 dark:to-sky-400 bg-clip-text text-transparent">
                 Crystal Studio Labs
               </span>
             </h1>
@@ -162,7 +162,7 @@ export default function LandingPage() {
               to="/incidents"
               className="btn-secondary rounded-full px-6 py-3 text-sm font-medium inline-flex items-center justify-center gap-2"
             >
-              <ShieldAlert className="w-4 h-4 text-rose-500 dark:text-rose-400" />
+              <ShieldAlert className="w-4 h-4 text-rose-700 dark:text-rose-400" />
               <span>Incident Ledger</span>
             </Link>
 
@@ -188,19 +188,19 @@ export default function LandingPage() {
           </div>
           <div className="glass-card rounded-2xl p-4 space-y-1">
             <span className="text-xs text-[var(--text-muted)] block">Debounce window</span>
-            <span className="text-lg font-semibold text-cyan-600 dark:text-cyan-400 font-mono tabular-nums">
+            <span className="text-lg font-semibold text-cyan-700 dark:text-cyan-300 font-mono tabular-nums">
               15m
             </span>
           </div>
           <div className="glass-card rounded-2xl p-4 space-y-1">
             <span className="text-xs text-[var(--text-muted)] block">Auth protocol</span>
-            <span className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
+            <span className="text-lg font-semibold text-emerald-700 dark:text-emerald-300 font-mono tabular-nums">
               RFC 6238
             </span>
           </div>
           <div className="glass-card rounded-2xl p-4 space-y-1">
             <span className="text-xs text-[var(--text-muted)] block">Probe cadence</span>
-            <span className="text-lg font-semibold text-amber-600 dark:text-amber-400 font-mono tabular-nums">
+            <span className="text-lg font-semibold text-amber-700 dark:text-amber-300 font-mono tabular-nums">
               60s
             </span>
           </div>
@@ -221,7 +221,7 @@ export default function LandingPage() {
             <div className="flex items-center gap-3 text-xs text-[var(--text-secondary)]">
               <span>
                 Fleet SLA{" "}
-                <strong className="font-mono tabular-nums text-emerald-600 dark:text-emerald-400 font-semibold">
+                <strong className="font-mono tabular-nums text-emerald-700 dark:text-emerald-300 font-semibold">
                   {statusInfo.avgUptime}%
                 </strong>
               </span>
@@ -239,7 +239,7 @@ export default function LandingPage() {
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 inline-block shrink-0" />
                   <div className="min-w-0">
-                    <h4 className="font-semibold text-[var(--text-primary)] text-sm truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">
+                    <h4 className="font-semibold text-[var(--text-primary)] text-sm truncate group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition">
                       {item.name}
                     </h4>
                     <span className="text-xs text-[var(--text-muted)]">{item.type}</span>
@@ -251,14 +251,14 @@ export default function LandingPage() {
                   {Array.from({ length: 24 }).map((_, barIdx) => (
                     <div
                       key={barIdx}
-                      className="w-1.5 h-4 rounded-[3px] bg-emerald-500/80 dark:bg-emerald-400/85 hover:bg-emerald-400 transition"
+                      className="w-1.5 h-4 rounded-[3px] bg-emerald-600/80 dark:bg-emerald-400/85 hover:bg-emerald-700 dark:hover:bg-emerald-300 transition"
                       title="Nominal state"
                     />
                   ))}
                 </div>
 
                 <div className="flex items-center gap-4 text-xs font-mono tabular-nums shrink-0">
-                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                  <span className="text-emerald-700 dark:text-emerald-300 font-semibold">
                     {item.uptime_pct}%
                   </span>
                   <span className="text-[var(--text-secondary)]">
@@ -271,12 +271,12 @@ export default function LandingPage() {
 
           <div className="pt-4 border-t border-[var(--glass-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[var(--text-secondary)]">
             <span className="flex items-center gap-2">
-              <Radio className="w-4 h-4 text-emerald-500 dark:text-emerald-400 animate-pulse" />
+              <Radio className="w-4 h-4 text-emerald-700 dark:text-emerald-400 animate-pulse" />
               <span>Continuously probing endpoints every 60 seconds</span>
             </span>
             <Link
               to="/"
-              className="glass-pill px-3.5 py-1.5 text-emerald-600 dark:text-emerald-400 hover:bg-[var(--glass-surface-hover)] font-medium transition inline-flex items-center gap-1 self-start sm:self-auto"
+              className="glass-pill px-3.5 py-1.5 text-emerald-700 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-emerald-200 hover:bg-[var(--glass-surface-hover)] font-medium transition inline-flex items-center gap-1 self-start sm:self-auto"
             >
               <span>Open Live Status Page</span>
               <ChevronRight className="w-3.5 h-3.5" />

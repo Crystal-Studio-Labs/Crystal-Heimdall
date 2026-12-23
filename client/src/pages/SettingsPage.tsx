@@ -970,7 +970,7 @@ export default function SettingsPage() {
         {/* Top Header */}
         <header className="glass-panel p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-600 dark:text-cyan-400">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-700 dark:text-cyan-300">
               <Sliders className="w-3.5 h-3.5" />
               <span>Configuration &amp; Status Page Settings</span>
             </div>
@@ -985,7 +985,7 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={handleOperatorSignOut}
-            className="px-4 py-2.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-700 dark:text-rose-200 font-semibold text-xs inline-flex items-center gap-2 transition self-start sm:self-auto"
+            className="px-4 py-2.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-600/35 dark:border-rose-400/40 text-rose-800 dark:text-rose-200 font-semibold text-xs inline-flex items-center gap-2 transition self-start sm:self-auto"
             title="Terminate authenticated operator session and return to public status deck"
           >
             <LogOut className="w-4 h-4" />
@@ -1003,7 +1003,7 @@ export default function SettingsPage() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap ${
                   activeTab === tab.id
-                    ? "bg-[var(--glass-surface-elevated)] text-emerald-600 dark:text-emerald-300 border border-emerald-500/35 shadow-sm"
+                    ? "glass-pill-active text-emerald-800 dark:text-emerald-300 border-emerald-600/35 dark:border-emerald-400/40"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent"
                 }`}
               >
@@ -1038,11 +1038,11 @@ export default function SettingsPage() {
                   onClick={() => handleAppearanceChange("dark")}
                   className={`p-5 rounded-2xl border text-left transition flex items-start gap-4 ${
                     appearance === "dark"
-                      ? "bg-slate-900/75 dark:bg-white/10 border-cyan-400/60 ring-2 ring-cyan-400/20 shadow-lg"
-                      : "bg-[var(--glass-input-bg)] border-[var(--glass-border)] hover:bg-[var(--glass-surface-hover)]"
+                      ? "bg-slate-900/85 dark:bg-white/10 border-cyan-500/65 dark:border-cyan-400/65 ring-2 ring-cyan-400/25 shadow-lg"
+                      : "bg-[var(--glass-input-bg)] border-[var(--glass-border)] hover:border-[var(--glass-border-strong)] hover:bg-[var(--glass-surface-hover)]"
                   }`}
                 >
-                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-950 border border-white/15 flex items-center justify-center text-cyan-300 shrink-0">
+                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-950 border border-white/15 flex items-center justify-center text-cyan-300 shrink-0 shadow-inner">
                     <Moon className="w-5 h-5" />
                   </div>
                   <div className="space-y-1 flex-1">
@@ -1077,11 +1077,11 @@ export default function SettingsPage() {
                   onClick={() => handleAppearanceChange("light")}
                   className={`p-5 rounded-2xl border text-left transition flex items-start gap-4 ${
                     appearance === "light"
-                      ? "bg-white/85 border-sky-500/60 ring-2 ring-sky-400/20 shadow-lg"
-                      : "bg-[var(--glass-input-bg)] border-[var(--glass-border)] hover:bg-[var(--glass-surface-hover)]"
+                      ? "bg-white/90 border-sky-600/60 dark:border-sky-400/60 ring-2 ring-sky-500/20 shadow-lg"
+                      : "bg-[var(--glass-input-bg)] border-[var(--glass-border)] hover:border-[var(--glass-border-strong)] hover:bg-[var(--glass-surface-hover)]"
                   }`}
                 >
-                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-white to-sky-100 border border-slate-200 flex items-center justify-center text-amber-500 shrink-0">
+                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-white to-sky-100 border border-slate-300/80 dark:border-slate-200 flex items-center justify-center text-amber-600 shrink-0 shadow-inner">
                     <Sun className="w-5 h-5" />
                   </div>
                   <div className="space-y-1 flex-1">
@@ -1199,31 +1199,31 @@ export default function SettingsPage() {
                       id: "emerald",
                       label: "Emerald",
                       swatch: "bg-emerald-500",
-                      active: "border-emerald-500/60 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+                      active: "border-emerald-600/50 dark:border-emerald-400/50 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200",
                     },
                     {
                       id: "cyan",
                       label: "Electric Cyan",
                       swatch: "bg-cyan-500",
-                      active: "border-cyan-500/60 bg-cyan-500/15 text-cyan-700 dark:text-cyan-300",
+                      active: "border-cyan-600/50 dark:border-cyan-400/50 bg-cyan-500/15 text-cyan-800 dark:text-cyan-200",
                     },
                     {
                       id: "amber",
                       label: "Amber",
                       swatch: "bg-amber-500",
-                      active: "border-amber-500/60 bg-amber-500/15 text-amber-700 dark:text-amber-300",
+                      active: "border-amber-600/50 dark:border-amber-400/50 bg-amber-500/15 text-amber-800 dark:text-amber-200",
                     },
                     {
                       id: "violet",
                       label: "Violet",
                       swatch: "bg-purple-500",
-                      active: "border-purple-500/60 bg-purple-500/15 text-purple-700 dark:text-purple-300",
+                      active: "border-purple-600/50 dark:border-purple-400/50 bg-purple-500/15 text-purple-800 dark:text-purple-200",
                     },
                     {
                       id: "rose",
                       label: "Rose",
                       swatch: "bg-rose-500",
-                      active: "border-rose-500/60 bg-rose-500/15 text-rose-700 dark:text-rose-300",
+                      active: "border-rose-600/50 dark:border-rose-400/50 bg-rose-500/15 text-rose-800 dark:text-rose-200",
                     },
                   ].map((color) => (
                     <button
@@ -1275,12 +1275,12 @@ export default function SettingsPage() {
                         className={`px-3 py-1 rounded-full text-xs font-semibold transition ${
                           statusSettings.announcement_type === mode.id
                             ? mode.id === "critical"
-                              ? "bg-rose-500 text-white"
+                              ? "bg-rose-600 text-white"
                               : mode.id === "warning"
-                              ? "bg-amber-500 text-black"
+                              ? "bg-amber-400 text-slate-950"
                               : mode.id === "info"
-                              ? "bg-cyan-500 text-black"
-                              : "bg-[var(--glass-surface-elevated)] text-[var(--text-primary)]"
+                              ? "bg-cyan-400 text-slate-950"
+                              : "glass-pill-active text-[var(--text-primary)]"
                             : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         }`}
                       >
@@ -1312,10 +1312,10 @@ export default function SettingsPage() {
                       <div
                         className={`p-3.5 rounded-2xl border flex items-start gap-3 ${
                           statusSettings.announcement_type === "critical"
-                            ? "bg-rose-500/12 border-rose-500/35 text-rose-700 dark:text-rose-200"
+                            ? "glass-notice-critical text-rose-900 dark:text-rose-100"
                             : statusSettings.announcement_type === "warning"
-                            ? "bg-amber-500/12 border-amber-500/35 text-amber-700 dark:text-amber-200"
-                            : "bg-cyan-500/12 border-cyan-500/35 text-cyan-700 dark:text-cyan-200"
+                            ? "glass-notice-warning text-amber-900 dark:text-amber-100"
+                            : "glass-notice-info text-cyan-900 dark:text-cyan-100"
                         }`}
                       >
                         {statusSettings.announcement_type === "critical" ? (
@@ -1446,7 +1446,7 @@ export default function SettingsPage() {
           <section className="glass-panel p-6 sm:p-8 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--glass-border)]">
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-600 dark:text-cyan-400">
+                <div className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-700 dark:text-cyan-300">
                   <Layers className="w-4 h-4" />
                   <span>Project &amp; Environment Namespaces</span>
                 </div>
@@ -1468,7 +1468,7 @@ export default function SettingsPage() {
                   aria-label="Refresh groups"
                 >
                   <RefreshCw
-                    className={`w-4 h-4 ${isLoadingGroups ? "animate-spin text-cyan-500" : ""}`}
+                    className={`w-4 h-4 ${isLoadingGroups ? "animate-spin text-cyan-700 dark:text-cyan-400" : ""}`}
                   />
                 </button>
 
@@ -1485,7 +1485,7 @@ export default function SettingsPage() {
 
             {isLoadingGroups ? (
               <div className="p-12 text-center text-sm text-[var(--text-secondary)]">
-                <RefreshCw className="w-6 h-6 animate-spin mx-auto text-cyan-500 mb-2" />
+                <RefreshCw className="w-6 h-6 animate-spin mx-auto text-cyan-700 dark:text-cyan-400 mb-2" />
                 Loading project groups…
               </div>
             ) : groups.length === 0 ? (
@@ -1560,7 +1560,7 @@ export default function SettingsPage() {
                               className={`p-1.5 rounded-full bg-[var(--glass-input-bg)] border border-[var(--glass-border)] transition ${
                                 g.name.toLowerCase() === "production" && groups.length <= 1
                                   ? "text-[var(--text-muted)] opacity-50 cursor-not-allowed"
-                                  : "text-rose-500 hover:bg-rose-500/15 hover:border-rose-500/35"
+                                  : "text-rose-700 dark:text-rose-400 hover:bg-rose-500/15 hover:border-rose-600/35 dark:hover:border-rose-400/35"
                               }`}
                               title="Delete group"
                               aria-label="Delete group"
@@ -1591,10 +1591,10 @@ export default function SettingsPage() {
                             <span
                               className={`font-mono tabular-nums font-semibold text-xs ${
                                 g.avg_uptime >= 99.0
-                                  ? "text-emerald-600 dark:text-emerald-400"
+                                  ? "text-emerald-700 dark:text-emerald-300"
                                   : g.avg_uptime >= 95.0
-                                  ? "text-amber-600 dark:text-amber-400"
-                                  : "text-rose-600 dark:text-rose-400"
+                                  ? "text-amber-700 dark:text-amber-300"
+                                  : "text-rose-700 dark:text-rose-300"
                               }`}
                             >
                               {g.avg_uptime}%
@@ -1603,18 +1603,18 @@ export default function SettingsPage() {
                         </div>
 
                         <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono tabular-nums text-[var(--text-secondary)]">
-                          <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300">
                             <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full" />
                             {g.healthy_count} OK
                           </span>
                           {g.warning_count > 0 && (
-                            <span className="inline-flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
+                            <span className="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-300">
                               <span className="w-1.5 h-1.5 bg-amber-500 rounded-full" />
                               {g.warning_count} Warn
                             </span>
                           )}
                           {g.critical_count > 0 && (
-                            <span className="inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400">
+                            <span className="inline-flex items-center gap-1.5 text-rose-700 dark:text-rose-300">
                               <span className="w-1.5 h-1.5 bg-rose-500 rounded-full animate-pulse" />
                               {g.critical_count} Down
                             </span>
@@ -1632,7 +1632,7 @@ export default function SettingsPage() {
                           }}
                           className="btn-secondary w-full py-2 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                         >
-                          <Shield className="w-3.5 h-3.5 text-cyan-500" />
+                          <Shield className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400" />
                           <span>Get Project Badge</span>
                         </button>
                       </div>
@@ -1648,7 +1648,7 @@ export default function SettingsPage() {
         {activeTab === "badges" && (
           <section className="glass-panel p-6 sm:p-8 space-y-6">
             <div className="pb-4 border-b border-[var(--glass-border)] space-y-1">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                 <Shield className="w-4 h-4" />
                 <span>Embeddable SVG Status Shields &amp; Markdown Generator</span>
               </div>
@@ -1657,7 +1657,7 @@ export default function SettingsPage() {
               </h2>
               <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
                 Generate real-time SVG status &amp; uptime badges for projects, services, or the entire fleet. Badges hyperlink to{" "}
-                <span className="font-mono text-emerald-600 dark:text-emerald-400">
+                <span className="font-mono text-emerald-700 dark:text-emerald-300">
                   https://crystal-heimdall.vercel.app/
                 </span>
                 .
@@ -1685,7 +1685,7 @@ export default function SettingsPage() {
                       onClick={() => handleScopeChange(scope.id)}
                       className={`py-2 px-2 rounded-full text-xs font-semibold border transition text-center ${
                         badgeScope === scope.id
-                          ? "bg-cyan-500/15 border-cyan-500/45 text-cyan-700 dark:text-cyan-300"
+                          ? "bg-cyan-500/15 border-cyan-600/45 dark:border-cyan-400/45 text-cyan-800 dark:text-cyan-200"
                           : "bg-[var(--glass-input-bg)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       }`}
                     >
@@ -1760,7 +1760,7 @@ export default function SettingsPage() {
                       onClick={() => setBadgeMetric(m.id)}
                       className={`py-2 px-2 rounded-full text-xs font-semibold border transition text-center ${
                         badgeMetric === m.id
-                          ? "bg-emerald-500/15 border-emerald-500/45 text-emerald-700 dark:text-emerald-300"
+                          ? "bg-emerald-500/15 border-emerald-600/45 dark:border-emerald-400/45 text-emerald-800 dark:text-emerald-200"
                           : "bg-[var(--glass-input-bg)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       }`}
                     >
@@ -1808,7 +1808,7 @@ export default function SettingsPage() {
                       onClick={() => setBadgeStyle(s.id)}
                       className={`py-2 px-2 rounded-full text-xs font-semibold border transition text-center ${
                         badgeStyle === s.id
-                          ? "bg-purple-500/15 border-purple-500/45 text-purple-700 dark:text-purple-300"
+                          ? "bg-purple-500/15 border-purple-600/45 dark:border-purple-400/45 text-purple-800 dark:text-purple-200"
                           : "bg-[var(--glass-input-bg)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       }`}
                     >
@@ -1879,7 +1879,7 @@ export default function SettingsPage() {
                   value={badgeRedirectUrl}
                   onChange={(e) => setBadgeRedirectUrl(e.target.value)}
                   placeholder="https://crystal-heimdall.vercel.app/"
-                  className="glass-input w-full p-2.5 text-xs font-mono text-emerald-600 dark:text-emerald-300"
+                  className="glass-input w-full p-2.5 text-xs font-mono text-emerald-700 dark:text-emerald-300"
                 />
                 <p className="text-[11px] text-[var(--text-muted)]">
                   Clicking the SVG badge in any browser or Markdown viewer navigates directly to this URL.
@@ -1983,7 +1983,7 @@ export default function SettingsPage() {
                       </a>
                     </div>
 
-                    <div className="inline-flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400">
+                    <div className="inline-flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-300">
                       <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate max-w-full">
                         Click the badge above to test redirect to {cleanRedirect}
@@ -1996,7 +1996,7 @@ export default function SettingsPage() {
                     <div className="glass-card p-5 space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5">
-                          <Code2 className="w-3.5 h-3.5 text-cyan-500" />
+                          <Code2 className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400" />
                           GitHub README Markdown
                         </span>
                         <button
@@ -2015,7 +2015,7 @@ export default function SettingsPage() {
                     <div className="glass-card p-5 space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5">
-                          <Globe className="w-3.5 h-3.5 text-emerald-500" />
+                          <Globe className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                           HTML Link &amp; Image Embed
                         </span>
                         <button
@@ -2038,7 +2038,7 @@ export default function SettingsPage() {
             {/* RSS Feed */}
             <div className="glass-card p-5 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--glass-border)]">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                <div className="inline-flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
                   <Rss className="w-4 h-4" />
                   <span>Public Incident RSS 2.0 Feed Syndication</span>
                 </div>
@@ -2059,7 +2059,7 @@ export default function SettingsPage() {
                 <input
                   readOnly
                   value={`${window.location.origin}/api/v1/rss`}
-                  className="glass-input w-full p-2.5 text-xs font-mono text-amber-600 dark:text-amber-300"
+                  className="glass-input w-full p-2.5 text-xs font-mono text-amber-800 dark:text-amber-300"
                 />
                 <button
                   type="button"
@@ -2078,7 +2078,7 @@ export default function SettingsPage() {
           <section className="glass-panel p-6 sm:p-8 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--glass-border)]">
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-600 dark:text-cyan-400">
+                <div className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-700 dark:text-cyan-300">
                   <Cpu className="w-4 h-4" />
                   <span>Core Engine Specification &amp; Probe Defaults</span>
                 </div>
@@ -2102,7 +2102,7 @@ export default function SettingsPage() {
 
             {/* Section 1 */}
             <div className="space-y-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-cyan-600 dark:text-cyan-400 pb-2 border-b border-[var(--glass-border)]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-cyan-700 dark:text-cyan-300 pb-2 border-b border-[var(--glass-border)]">
                 <Clock className="w-4 h-4" />
                 <span>1. Poller Heartbeat &amp; Backoff Intervals</span>
               </div>
@@ -2199,7 +2199,7 @@ export default function SettingsPage() {
 
             {/* Section 2 */}
             <div className="space-y-3 pt-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-amber-600 dark:text-amber-400 pb-2 border-b border-[var(--glass-border)]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300 pb-2 border-b border-[var(--glass-border)]">
                 <Shield className="w-4 h-4" />
                 <span>2. TLS / SSL Certificate Validation Matrix</span>
               </div>
@@ -2252,7 +2252,7 @@ export default function SettingsPage() {
 
             {/* Section 3 */}
             <div className="space-y-3 pt-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 pb-2 border-b border-[var(--glass-border)]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 pb-2 border-b border-[var(--glass-border)]">
                 <Server className="w-4 h-4" />
                 <span>3. HTTP Protocol Specifications &amp; Assertions</span>
               </div>
@@ -2340,7 +2340,7 @@ export default function SettingsPage() {
 
             {/* Section 4 */}
             <div className="space-y-4 pt-4 border-t border-[var(--glass-border)]">
-              <div className="flex items-center gap-2 text-xs font-semibold text-rose-600 dark:text-rose-400">
+              <div className="flex items-center gap-2 text-xs font-semibold text-rose-700 dark:text-rose-300">
                 <Database className="w-4 h-4" />
                 <span>4. Data Retention Policy &amp; Maintenance Center</span>
               </div>
@@ -2377,7 +2377,7 @@ export default function SettingsPage() {
                     disabled={isPurging}
                     className="glass-card p-4 hover:border-amber-500/45 flex flex-col items-center justify-center gap-2 text-center transition"
                   >
-                    <Trash2 className="w-4 h-4 text-amber-500" />
+                    <Trash2 className="w-4 h-4 text-amber-700 dark:text-amber-400" />
                     <span className="text-xs font-semibold text-[var(--text-primary)]">
                       Purge Resolved Incidents
                     </span>
@@ -2389,7 +2389,7 @@ export default function SettingsPage() {
                     disabled={isPurging}
                     className="glass-card p-4 hover:border-cyan-500/45 flex flex-col items-center justify-center gap-2 text-center transition"
                   >
-                    <Layers className="w-4 h-4 text-cyan-500" />
+                    <Layers className="w-4 h-4 text-cyan-700 dark:text-cyan-400" />
                     <span className="text-xs font-semibold text-[var(--text-primary)]">
                       Prune Old Telemetry
                     </span>
@@ -2401,7 +2401,7 @@ export default function SettingsPage() {
                     disabled={isPurging}
                     className="glass-card p-4 hover:border-emerald-500/45 flex flex-col items-center justify-center gap-2 text-center transition"
                   >
-                    <Database className="w-4 h-4 text-emerald-500" />
+                    <Database className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                     <span className="text-xs font-semibold text-[var(--text-primary)]">
                       Vacuum Database
                     </span>
@@ -2416,7 +2416,7 @@ export default function SettingsPage() {
         {activeTab === "alerts" && (
           <div className="space-y-6">
             <section className="glass-panel p-6 space-y-1">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-rose-600 dark:text-rose-400">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-rose-700 dark:text-rose-300">
                 <Send className="w-4 h-4" />
                 <span>Outbound Notification Conduits &amp; Alerts</span>
               </div>
@@ -2480,7 +2480,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={handleTestDiscord}
                   disabled={discordTesting}
-                  className="btn-secondary w-full py-2.5 text-xs font-semibold inline-flex items-center justify-center gap-2 border-[#5865F2]/40 text-indigo-600 dark:text-indigo-300"
+                  className="btn-secondary w-full py-2.5 text-xs font-semibold inline-flex items-center justify-center gap-2 border-[#5865F2]/40 text-indigo-700 dark:text-indigo-300"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{discordTesting ? "Dispatching…" : "Send Test Discord"}</span>
@@ -2557,7 +2557,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={handleTestTelegram}
                   disabled={telegramTesting}
-                  className="btn-secondary w-full py-2.5 text-xs font-semibold inline-flex items-center justify-center gap-2 border-sky-500/40 text-sky-600 dark:text-sky-300"
+                  className="btn-secondary w-full py-2.5 text-xs font-semibold inline-flex items-center justify-center gap-2 border-sky-600/40 dark:border-sky-400/40 text-sky-700 dark:text-sky-300"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{telegramTesting ? "Dispatching…" : "Send Test Telegram"}</span>
@@ -2568,7 +2568,7 @@ export default function SettingsPage() {
               <div className="glass-panel p-6 space-y-5 flex flex-col justify-between">
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-500">
+                    <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-600/30 dark:border-emerald-400/35 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                       <Webhook className="w-5 h-5" />
                     </div>
                     <div>
@@ -2608,7 +2608,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={handleTestGenericWebhook}
                   disabled={genericTesting}
-                  className="btn-secondary w-full py-2.5 text-xs font-semibold inline-flex items-center justify-center gap-2 border-emerald-500/40 text-emerald-600 dark:text-emerald-300"
+                  className="btn-secondary w-full py-2.5 text-xs font-semibold inline-flex items-center justify-center gap-2 border-emerald-600/40 dark:border-emerald-400/40 text-emerald-700 dark:text-emerald-300"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{genericTesting ? "Dispatching…" : "Send Test Webhook"}</span>
@@ -2620,7 +2620,7 @@ export default function SettingsPage() {
             <section className="glass-panel p-6 sm:p-8 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--glass-border)]">
                 <div>
-                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-600 dark:text-cyan-400 mb-1">
+                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-700 dark:text-cyan-300 mb-1">
                     <Terminal className="w-4 h-4" />
                     <span>In-Browser Webhook Conduit &amp; Alert Simulator</span>
                   </div>
@@ -2685,7 +2685,7 @@ export default function SettingsPage() {
                           onClick={() => setSimTarget(t.id)}
                           className={`py-2 rounded-full text-xs font-semibold border transition ${
                             simTarget === t.id
-                              ? "bg-cyan-500/15 border-cyan-500/45 text-cyan-700 dark:text-cyan-300"
+                              ? "bg-cyan-500/15 border-cyan-600/45 dark:border-cyan-400/45 text-cyan-800 dark:text-cyan-200"
                               : "bg-[var(--glass-input-bg)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                           }`}
                         >
@@ -2770,8 +2770,8 @@ export default function SettingsPage() {
                         <p
                           className={`text-xs font-medium ${
                             simResult.success
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-rose-600 dark:text-rose-400"
+                              ? "text-emerald-700 dark:text-emerald-300"
+                              : "text-rose-700 dark:text-rose-300"
                           }`}
                         >
                           {simResult.message}
@@ -2811,7 +2811,7 @@ export default function SettingsPage() {
           <section className="glass-panel p-6 sm:p-8 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--glass-border)]">
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                   <Mail className="w-4 h-4" />
                   <span>Public Outage &amp; Incident Subscribers</span>
                 </div>
@@ -2831,7 +2831,7 @@ export default function SettingsPage() {
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${
-                    isLoadingSubscribers ? "animate-spin text-emerald-500" : ""
+                    isLoadingSubscribers ? "animate-spin text-emerald-700 dark:text-emerald-400" : ""
                   }`}
                 />
                 <span>Refresh List</span>
@@ -2848,18 +2848,18 @@ export default function SettingsPage() {
                 </div>
               </div>
               <div className="glass-card p-5 space-y-1">
-                <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
                   Email Notifications
                 </span>
-                <div className="text-3xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+                <div className="text-3xl font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-300">
                   {subscriberStats.emailCount}
                 </div>
               </div>
               <div className="glass-card p-5 space-y-1">
-                <span className="text-xs font-medium text-cyan-600 dark:text-cyan-400">
+                <span className="text-xs font-medium text-cyan-700 dark:text-cyan-300">
                   Webhook Relays
                 </span>
-                <div className="text-3xl font-bold font-mono tabular-nums text-cyan-600 dark:text-cyan-400">
+                <div className="text-3xl font-bold font-mono tabular-nums text-cyan-700 dark:text-cyan-300">
                   {subscriberStats.webhookCount}
                 </div>
               </div>
@@ -2913,7 +2913,7 @@ export default function SettingsPage() {
                       <button
                         type="button"
                         onClick={() => handleDeleteSubscriber(sub.id)}
-                        className="px-3 py-1.5 rounded-full bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs font-semibold inline-flex items-center gap-1.5 self-end sm:self-auto transition"
+                        className="px-3 py-1.5 rounded-full bg-rose-500/10 hover:bg-rose-500/20 border border-rose-600/30 dark:border-rose-400/30 text-rose-700 dark:text-rose-300 text-xs font-semibold inline-flex items-center gap-1.5 self-end sm:self-auto transition"
                         title="Revoke subscription"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -2932,7 +2932,7 @@ export default function SettingsPage() {
           <section className="glass-panel p-6 sm:p-8 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--glass-border)]">
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                <div className="inline-flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
                   <Wrench className="w-4 h-4" />
                   <span>Scheduled Maintenance Engine &amp; Calendar</span>
                 </div>
@@ -3029,7 +3029,7 @@ export default function SettingsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleUpdateMaintenanceStatus(m.id, "in_progress")}
-                                className="px-3 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-[11px] font-semibold transition"
+                                className="px-3 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-600/40 dark:border-amber-400/40 text-amber-800 dark:text-amber-200 text-[11px] font-semibold transition"
                               >
                                 Start Now
                               </button>
@@ -3038,7 +3038,7 @@ export default function SettingsPage() {
                             <button
                               type="button"
                               onClick={() => handleDeleteMaintenance(m.id)}
-                              className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-rose-500 hover:bg-rose-500/10 transition"
+                              className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-500/10 transition"
                               title="Delete maintenance window"
                               aria-label="Delete maintenance window"
                             >
@@ -3088,7 +3088,7 @@ export default function SettingsPage() {
         {activeTab === "security" && (
           <section className="glass-panel p-6 sm:p-8 border-emerald-500/30 space-y-5">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-500">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-600/25 dark:border-emerald-400/25 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                 <Shield className="w-5 h-5" />
               </div>
               <h2 className="text-lg font-semibold text-[var(--text-primary)]">
@@ -3097,15 +3097,15 @@ export default function SettingsPage() {
             </div>
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
               Crystal Heimdall strictly isolates operator commands behind direct Two-Factor Authentication (2FA Only). There are no master passcodes and no GitHub OAuth dependencies. Operators authenticate directly using a rolling 6-digit Time-based One-Time Password (RFC 6238 TOTP) from their paired authenticator app. Dummy bypass codes such as{" "}
-              <code className="text-rose-600 dark:text-rose-400 font-mono font-bold px-1.5 py-0.5 rounded-md bg-rose-500/10">
+              <code className="text-rose-700 dark:text-rose-300 font-mono font-bold px-1.5 py-0.5 rounded-md bg-rose-500/10">
                 000000
               </code>{" "}
               are strictly rejected.
             </p>
 
-            <div className="glass-card p-5 border-rose-500/30 bg-rose-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="glass-card glass-notice-critical p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <div className="text-sm font-semibold text-rose-600 dark:text-rose-300 inline-flex items-center gap-1.5">
+                <div className="text-sm font-semibold text-rose-800 dark:text-rose-200 inline-flex items-center gap-1.5">
                   <Lock className="w-4 h-4" />
                   <span>Active 2FA Operator Session</span>
                 </div>
@@ -3116,7 +3116,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={handleOperatorSignOut}
-                className="px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs inline-flex items-center justify-center gap-2 transition shrink-0 shadow-lg shadow-rose-500/20"
+                className="px-5 py-2.5 rounded-full bg-rose-700 hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-500 text-white font-semibold text-xs inline-flex items-center justify-center gap-2 transition shrink-0 shadow-lg shadow-rose-500/20"
                 title="Terminate operator session"
               >
                 <LogOut className="w-4 h-4" />
@@ -3137,7 +3137,7 @@ export default function SettingsPage() {
             <div className="glass-modal max-w-lg w-full p-6 sm:p-7 space-y-5 relative">
               <div className="flex items-center justify-between pb-3 border-b border-[var(--glass-border)]">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-500">
+                  <div className="w-9 h-9 rounded-2xl bg-cyan-500/15 border border-cyan-600/30 dark:border-cyan-400/30 flex items-center justify-center text-cyan-700 dark:text-cyan-400">
                     <FolderPlus className="w-4 h-4" />
                   </div>
                   <h3 className="font-semibold text-base text-[var(--text-primary)]">
@@ -3168,7 +3168,7 @@ export default function SettingsPage() {
                     className="glass-input w-full p-2.5 text-sm"
                   />
                   {editingGroup && (
-                    <p className="text-[11px] text-amber-600 dark:text-amber-400">
+                    <p className="text-[11px] text-amber-800 dark:text-amber-300">
                       Renaming will cascade update all linked services automatically.
                     </p>
                   )}
@@ -3193,7 +3193,7 @@ export default function SettingsPage() {
                         onClick={() => setGroupForm({ ...groupForm, environment: env.id })}
                         className={`py-2 rounded-full text-xs font-semibold border transition text-center ${
                           groupForm.environment === env.id
-                            ? "bg-cyan-500/15 border-cyan-500/45 text-cyan-700 dark:text-cyan-300"
+                            ? "bg-cyan-500/15 border-cyan-600/45 dark:border-cyan-400/45 text-cyan-800 dark:text-cyan-200"
                             : "bg-[var(--glass-input-bg)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         }`}
                       >
@@ -3292,7 +3292,7 @@ export default function SettingsPage() {
             <div className="glass-modal max-w-lg w-full p-6 sm:p-7 space-y-5 relative">
               <div className="flex items-center justify-between pb-3 border-b border-[var(--glass-border)]">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500">
+                  <div className="w-9 h-9 rounded-2xl bg-amber-500/15 border border-amber-600/30 dark:border-amber-400/30 flex items-center justify-center text-amber-700 dark:text-amber-400">
                     <Wrench className="w-4 h-4" />
                   </div>
                   <h3 className="font-semibold text-base text-[var(--text-primary)]">

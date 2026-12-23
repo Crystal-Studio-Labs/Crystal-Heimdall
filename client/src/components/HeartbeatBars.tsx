@@ -10,9 +10,14 @@ export interface HistoryBlock {
 interface HeartbeatBarsProps {
   blocks: HistoryBlock[];
   compact?: boolean;
+  showSummaryRow?: boolean;
 }
 
-export default function HeartbeatBars({ blocks, compact = false }: HeartbeatBarsProps) {
+export default function HeartbeatBars({
+  blocks,
+  compact = false,
+  showSummaryRow = true,
+}: HeartbeatBarsProps) {
   const [hoveredBlock, setHoveredBlock] = useState<{ block: HistoryBlock; index: number } | null>(
     null
   );
@@ -64,7 +69,7 @@ export default function HeartbeatBars({ blocks, compact = false }: HeartbeatBars
     <div className={`relative ${compact ? "space-y-1.5 pt-0" : "space-y-2.5 pt-2"}`}>
       {/* 30-Day Rounded Bars */}
       <div
-        className={`grid grid-cols-30 gap-[3px] sm:gap-1 ${compact ? "h-4" : "h-8"}`}
+        className={`grid grid-cols-30 gap-[2px] sm:gap-[3px] py-1 -my-1 ${compact ? "h-7 sm:h-8" : "h-9 sm:h-10"}`}
         role="region"
         aria-label="30-day availability history"
       >
@@ -93,9 +98,11 @@ export default function HeartbeatBars({ blocks, compact = false }: HeartbeatBars
               onMouseLeave={() => setHoveredBlock(null)}
               onFocus={() => setHoveredBlock({ block: b, index: i })}
               onBlur={() => setHoveredBlock(null)}
-              className={`rounded-[5px] transition-all duration-150 cursor-pointer outline-none ${
+              className={`rounded-[4px] transition-all duration-150 cursor-pointer outline-none ${
+                compact ? "h-5 sm:h-6" : "h-7 sm:h-8"
+              } self-center ${
                 isNone
-                  ? "bg-[var(--glass-border)] hover:bg-[var(--text-muted)]/40"
+                  ? "bg-[var(--text-muted)]/20 hover:bg-[var(--text-muted)]/35"
                   : isMaint
                   ? "bg-sky-500/85 hover:bg-sky-400"
                   : isUp
@@ -187,39 +194,41 @@ export default function HeartbeatBars({ blocks, compact = false }: HeartbeatBars
       )}
 
       {/* Legend & Timeline Boundaries */}
-      <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] pt-0.5 select-none">
-        <span>30 days ago</span>
-        {!compact ? (
-          <div className="hidden sm:flex items-center gap-3.5 text-[11px]">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />
-              <span>Operational</span>
+      {showSummaryRow && (
+        <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] pt-0.5 select-none">
+          <span>30 days ago</span>
+          {!compact ? (
+            <div className="hidden sm:flex items-center gap-3.5 text-[11px]">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 inline-block" />
+                <span>Operational</span>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400 inline-block" />
+                <span>Degraded</span>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />
+                <span>Outage</span>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[var(--text-muted)]/35 inline-block" />
+                <span>No data</span>
+              </span>
+            </div>
+          ) : (
+            <span className="text-[10px]">
+              {(() => {
+                const activeCount = displayBlocks.filter((b) => b.status !== "none").length;
+                if (activeCount === 1) return "Registered today";
+                if (activeCount > 1) return `${activeCount} days monitored`;
+                return "No data";
+              })()}
             </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" />
-              <span>Degraded</span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />
-              <span>Outage</span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[var(--glass-border)] inline-block" />
-              <span>No data</span>
-            </span>
-          </div>
-        ) : (
-          <span className="text-[10px]">
-            {(() => {
-              const activeCount = displayBlocks.filter((b) => b.status !== "none").length;
-              if (activeCount === 1) return "Registered today";
-              if (activeCount > 1) return `${activeCount} days monitored`;
-              return "No data";
-            })()}
-          </span>
-        )}
-        <span>Today</span>
-      </div>
+          )}
+          <span>Today</span>
+        </div>
+      )}
     </div>
   );
 }

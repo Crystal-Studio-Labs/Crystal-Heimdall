@@ -129,7 +129,7 @@ export default function Navbar() {
                   to={item.path}
                   className={`px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all whitespace-nowrap ${
                     isActive
-                      ? "bg-[var(--glass-surface-elevated)] text-[var(--text-primary)] border border-[var(--glass-border)] shadow-[var(--glass-shadow-sm)]"
+                      ? "glass-pill-active"
                       : "text-[var(--text-secondary)] border border-transparent hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)]"
                   }`}
                 >
@@ -147,7 +147,7 @@ export default function Navbar() {
               to="/"
               className={`px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all ${
                 location.pathname === "/" || location.pathname === "/status"
-                  ? "bg-[var(--glass-surface-elevated)] text-[var(--text-primary)] border border-[var(--glass-border)] shadow-[var(--glass-shadow-sm)]"
+                  ? "glass-pill-active"
                   : "text-[var(--text-secondary)] border border-transparent hover:text-[var(--text-primary)]"
               }`}
             >
@@ -203,9 +203,9 @@ export default function Navbar() {
             }
           >
             {appearance === "dark" ? (
-              <Sun className="w-3.5 h-3.5 text-amber-400" />
+              <Sun className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
             ) : (
-              <Moon className="w-3.5 h-3.5 text-sky-500" />
+              <Moon className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
             )}
           </button>
 
