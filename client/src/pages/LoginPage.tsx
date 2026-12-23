@@ -147,8 +147,8 @@ export default function LoginPage() {
             </h1>
             <p className="text-xs text-zinc-400 font-sans leading-relaxed">
               {!isLocked
-                ? "Scan this QR code with Google Authenticator, Ente Auth, or 1Password, then enter the 6-digit rolling code below to permanently seal and pair your credentials."
-                : "Enter the rolling 6-digit TOTP code from your paired authenticator app (Google Authenticator, Ente Auth, 1Password)."}
+                ? "Scan this QR code with your authenticator app, then enter the 6-digit rolling code below to permanently seal and pair your credentials."
+                : "Enter the rolling 6-digit TOTP code from your paired authenticator app."}
             </p>
           </div>
 

@@ -2665,7 +2665,7 @@ export default function SettingsPage() {
               </h2>
             </div>
             <p className="text-xs text-zinc-300 leading-relaxed font-sans">
-              Crystal-Heimdall strictly isolates operator commands behind direct Two-Factor Authentication (2FA Only). There are no master passcodes and no GitHub OAuth dependencies. Operators authenticate directly using a rolling 6-digit Time-based One-Time Password (RFC 6238 TOTP) from Google Authenticator, Ente Auth, or 1Password. Dummy bypass codes such as <code className="text-red-400 font-mono font-bold">000000</code> are strictly rejected.
+              Crystal-Heimdall strictly isolates operator commands behind direct Two-Factor Authentication (2FA Only). There are no master passcodes and no GitHub OAuth dependencies. Operators authenticate directly using a rolling 6-digit Time-based One-Time Password (RFC 6238 TOTP) from their paired authenticator app. Dummy bypass codes such as <code className="text-red-400 font-mono font-bold">000000</code> are strictly rejected.
             </p>
 
             {/* Operator Session Revocation Card */}
