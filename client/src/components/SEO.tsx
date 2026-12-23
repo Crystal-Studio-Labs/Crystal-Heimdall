@@ -12,19 +12,19 @@ export interface SEOProps {
 }
 
 export default function SEO({
-  title = "Crystal Heimdall // Autonomous Reliability Sentinel",
-  description = "Industrial Brutalism Uptime Tracker, Telemetry Sentinel & Synthetic Monitor for Crystal Studio Labs. Continuous health checks, Sentry crash sinks, and Web Audio siren alarms.",
+  title = "Crystal Heimdall — Autonomous Uptime & Reliability Sentinel",
+  description = "Open-source autonomous uptime monitoring, HMAC-SHA256 signed bidirectional health checks, real-time public status board, W3C Web Push alerts, and 2FA-only TOTP operator deck by Crystal Studio Labs.",
   keywords = [
     "Crystal Heimdall",
     "Crystal Studio Labs",
-    "Uptime Kuma",
-    "Uptime Tracker",
+    "Uptime Monitoring",
     "Status Page",
     "Synthetic Monitoring",
+    "HMAC-SHA256 Heartbeat",
     "Incident Management",
-    "Sentry Crash Sink",
+    "Turso LibSQL",
+    "W3C Web Push",
     "PWA Status",
-    "Industrial Brutalism",
     "Reliability Sentinel"
   ],
   canonicalPath = "/",
@@ -62,7 +62,7 @@ export default function SEO({
       element.setAttribute("href", href);
     };
 
-    const origin = typeof window !== "undefined" ? window.location.origin : "https://status.crystalstudio.labs";
+    const origin = typeof window !== "undefined" ? window.location.origin : "https://crystal-heimdall.vercel.app";
     const fullCanonicalUrl = `${origin}${canonicalPath.startsWith("/") ? canonicalPath : `/${canonicalPath}`}`;
     const fullOgImageUrl = ogImage.startsWith("http") ? ogImage : `${origin}${ogImage.startsWith("/") ? ogImage : `/${ogImage}`}`;
 
@@ -81,6 +81,7 @@ export default function SEO({
     setMetaTag("property", "og:type", ogType);
     setMetaTag("property", "og:url", fullCanonicalUrl);
     setMetaTag("property", "og:image", fullOgImageUrl);
+    setMetaTag("property", "og:image:alt", formattedTitle);
     setMetaTag("property", "og:site_name", "Crystal Heimdall");
     setMetaTag("property", "og:locale", "en_US");
 
@@ -89,6 +90,7 @@ export default function SEO({
     setMetaTag("name", "twitter:title", formattedTitle);
     setMetaTag("name", "twitter:description", description);
     setMetaTag("name", "twitter:image", fullOgImageUrl);
+    setMetaTag("name", "twitter:image:alt", formattedTitle);
     setMetaTag("name", "twitter:site", "@CrystalStudioLabs");
     setMetaTag("name", "twitter:creator", "@CrystalStudioLabs");
 

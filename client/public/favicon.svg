@@ -1,17 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- PWA & Browser Circular Favicon (Transparent Background) -->
-  <!-- Outer Emerald Ring -->
-  <circle cx="32" cy="32" r="29" fill="#070a0f" stroke="#10b981" stroke-width="3"/>
-  <!-- Inner Dark Obsidian Core -->
-  <circle cx="32" cy="32" r="24" fill="#18181b" stroke="#059669" stroke-width="1.2"/>
-  
-  <!-- Centered Lucide Activity Heartbeat Telemetry Pulse (emerald-400 #34d399) -->
-  <g transform="translate(14, 14) scale(1.5)">
-    <path d="M 2 12 L 6 12 L 9 3 L 15 21 L 18 12 L 22 12" 
-          fill="none" 
-          stroke="#34d399" 
-          stroke-width="2.5" 
-          stroke-linecap="round" 
-          stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="plasmaA" cx="28%" cy="22%" r="65%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="45%" stop-color="#52525b" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="plasmaB" cx="76%" cy="80%" r="62%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.32"/>
+      <stop offset="45%" stop-color="#10b981" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="pulse" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fafafa"/>
+      <stop offset="55%" stop-color="#6ee7b7"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#000000"/>
+  <rect width="64" height="64" rx="14" fill="url(#plasmaA)"/>
+  <rect width="64" height="64" rx="14" fill="url(#plasmaB)"/>
+  <rect x="9.0" y="9.0" width="46.1" height="46.1" rx="11.5" fill="url(#glass)" stroke="rgba(255,255,255,0.12)" stroke-width="1.0"/>
+  <g transform="translate(32.0,32.0) scale(0.72) translate(-256,-256)">
+    <path d="M56 268 H148 L194 148 L256 364 L318 196 L356 268 H456"
+          fill="none" stroke="url(#pulse)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="456" cy="268" r="2.3" fill="#34d399"/>
   </g>
+  <rect x="1.0" y="1.0" width="62.1" height="62.1" rx="13.6" fill="none" stroke="url(#rim)" stroke-width="1.5"/>
 </svg>

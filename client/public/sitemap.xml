@@ -6,7 +6,7 @@
   <!-- Live Fleet Status Page -->
   <url>
     <loc>https://status.crystalstudio.labs/</loc>
-    <lastmod>2026-10-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>always</changefreq>
     <priority>1.0</priority>
   </url>
@@ -14,7 +14,7 @@
   <!-- System Architecture & Overview -->
   <url>
     <loc>https://status.crystalstudio.labs/overview</loc>
-    <lastmod>2026-10-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -22,7 +22,7 @@
   <!-- Public Incident Ledger & Postmortems -->
   <url>
     <loc>https://status.crystalstudio.labs/incidents</loc>
-    <lastmod>2026-10-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.9</priority>
   </url>

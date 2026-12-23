@@ -1,38 +1,122 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="dark" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=5" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=5" />
-    <link rel="alternate icon" type="image/png" href="/icon-192.png?v=5" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-    <title>Crystal Heimdall</title>
-    
-    <!-- PWA Web Manifest & App Meta -->
-    <link rel="manifest" href="/manifest.webmanifest?v=5" />
+    <title>Crystal Heimdall — Autonomous Uptime &amp; Reliability Sentinel</title>
+
+    <!-- Icons, Favicon & Apple Splash Screen -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=6" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=6" />
+    <link rel="alternate icon" type="image/png" sizes="192x192" href="/icon-192.png?v=6" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=6" />
+    <link rel="apple-touch-startup-image" href="/splash-screen.png?v=6" />
+    <link rel="manifest" href="/manifest.webmanifest?v=6" />
+    <link rel="canonical" href="https://crystal-heimdall.vercel.app/" />
+    <link rel="alternate" type="application/rss+xml" title="Crystal Heimdall Incident Feed" href="https://crystal-heimdall.vercel.app/api/v1/rss" />
+    <link rel="llms-txt" href="/llms.txt" />
+
+    <!-- Theme & PWA Meta -->
     <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Crystal Heimdall" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5" />
-    <meta name="msapplication-TileImage" content="/icon-512.png?v=5" />
+    <meta name="apple-mobile-web-app-title" content="Heimdall" />
+    <meta name="application-name" content="Crystal Heimdall" />
+    <meta name="msapplication-TileImage" content="/icon-512.png?v=6" />
     <meta name="msapplication-TileColor" content="#000000" />
 
-    <!-- Search Engine & Social Media Open Graph Fallbacks (Non-JS crawlers) -->
-    <meta name="description" content="Crystal Heimdall // Continuous Multi-Protocol Health Sentinel & Autonomous Incident Status by Crystal Studio Labs." />
+    <!-- Primary SEO / GEO / AEO Meta -->
+    <meta name="description" content="Open-source autonomous uptime monitoring, HMAC-SHA256 signed bidirectional health checks, real-time public status board, W3C Web Push alerts, and 2FA-only TOTP operator deck by Crystal Studio Labs." />
+    <meta name="keywords" content="Crystal Heimdall, Crystal Studio Labs, uptime monitoring, status page, synthetic monitoring, HMAC-SHA256 heartbeat, site reliability, incident management, Turso LibSQL, Vercel serverless, W3C Web Push, VAPID, TOTP 2FA, open source observability, PWA" />
+    <meta name="author" content="Crystal Studio Labs" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="geo.region" content="IN" />
+    <meta name="geo.placename" content="India" />
+    <meta name="language" content="English" />
+
+    <!-- Open Graph / Social Preview -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Crystal Heimdall // Autonomous Reliability Sentinel" />
-    <meta property="og:description" content="Continuous multi-protocol health monitoring, TLS certificate inspection, and real-time public status board." />
-    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:site_name" content="Crystal Heimdall" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://crystal-heimdall.vercel.app/" />
+    <meta property="og:title" content="Crystal Heimdall — Autonomous Uptime &amp; Reliability Sentinel" />
+    <meta property="og:description" content="Real-time multi-protocol health monitoring, HMAC-SHA256 signed two-way heartbeats, dynamic SVG badges, W3C Web Push alerts, and 2FA-protected command deck." />
+    <meta property="og:image" content="https://crystal-heimdall.vercel.app/og-image.png?v=6" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Crystal Heimdall System Health Sentinel" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Crystal Heimdall // Autonomous Reliability Sentinel" />
-    <meta name="twitter:description" content="Continuous multi-protocol health monitoring, TLS certificate inspection, and real-time public status board." />
-    <meta name="twitter:image" content="/og-image.png" />
+    <meta property="og:image:alt" content="Crystal Heimdall — All Systems Operational Status Dashboard" />
 
-    <!-- Apple Liquid Frost Glass Typography -->
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@CrystalStudioLabs" />
+    <meta name="twitter:creator" content="@CrystalStudioLabs" />
+    <meta name="twitter:title" content="Crystal Heimdall — Autonomous Uptime &amp; Reliability Sentinel" />
+    <meta name="twitter:description" content="Open-source uptime monitoring with HMAC-SHA256 signed two-way health checks, Turso LibSQL edge storage, and W3C Web Push alerts." />
+    <meta name="twitter:image" content="https://crystal-heimdall.vercel.app/og-image.png?v=6" />
+    <meta name="twitter:image:alt" content="Crystal Heimdall — Autonomous Reliability Sentinel" />
+
+    <!-- Static Structured Data (JSON-LD @graph for SEO, GEO & AEO) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Crystal Heimdall",
+            "alternateName": "Heimdall",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Web, Android, iOS, Linux, macOS, Windows",
+            "url": "https://crystal-heimdall.vercel.app",
+            "image": "https://crystal-heimdall.vercel.app/og-image.png?v=6",
+            "description": "Open-source autonomous uptime monitoring platform featuring HMAC-SHA256 signed bidirectional health checks, synthetic HTTP/TCP/SSL probing, hybrid Turso rate limiting, W3C Web Push (RFC 8292), and 2FA-only TOTP operator console.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "license": "https://opensource.org/licenses/MIT",
+            "codeRepository": "https://github.com/Crystal-Studio-Labs/Crystal-Heimdall",
+            "publisher": {
+              "@type": "Organization",
+              "name": "Crystal Studio Labs",
+              "url": "https://github.com/Crystal-Studio-Labs"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "name": "Crystal Heimdall",
+            "url": "https://crystal-heimdall.vercel.app",
+            "inLanguage": "en-US"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is Crystal Heimdall?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Crystal Heimdall is an open-source uptime monitoring and status page platform by Crystal Studio Labs with synthetic HTTP/TCP/SSL probing, HMAC-SHA256 signed two-way health checks, W3C Web Push alerts, and a 2FA-only TOTP operator deck."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do signed bidirectional health checks work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Connected services push HMAC-SHA256 signed heartbeats to /api/v1/ping/:key with a 5-minute replay window, and Heimdall signs outbound /health probes and verifies each service's signed JSON response."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <!-- Liquid Frost Glass Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">

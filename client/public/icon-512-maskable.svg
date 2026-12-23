@@ -1,18 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- Android Maskable PWA Icon with 80% Safe Zone -->
-  <rect width="512" height="512" fill="#070a0f"/>
-  
-  <!-- Safe-Zone Circular Emblem -->
-  <circle cx="256" cy="256" r="196" fill="#18181b" stroke="#10b981" stroke-width="18"/>
-  <circle cx="256" cy="256" r="170" fill="#070a0f" stroke="#059669" stroke-width="6"/>
-  
-  <!-- Centered Lucide Activity Pulse (emerald-400 #34d399) -->
-  <g transform="translate(128, 128) scale(10.6667)">
-    <path d="M 2 12 L 6 12 L 9 3 L 15 21 L 18 12 L 22 12" 
-          fill="none" 
-          stroke="#34d399" 
-          stroke-width="2.5" 
-          stroke-linecap="round" 
-          stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="plasmaA" cx="28%" cy="22%" r="65%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="45%" stop-color="#52525b" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="plasmaB" cx="76%" cy="80%" r="62%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.32"/>
+      <stop offset="45%" stop-color="#10b981" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="pulse" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fafafa"/>
+      <stop offset="55%" stop-color="#6ee7b7"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="0" fill="#000000"/>
+  <rect width="512" height="512" rx="0" fill="url(#plasmaA)"/>
+  <rect width="512" height="512" rx="0" fill="url(#plasmaB)"/>
+  <rect x="71.7" y="71.7" width="368.6" height="368.6" rx="92.2" fill="url(#glass)" stroke="rgba(255,255,255,0.12)" stroke-width="3.1"/>
+  <g transform="translate(256.0,256.0) scale(0.62) translate(-256,-256)">
+    <path d="M56 268 H148 L194 148 L256 364 L318 196 L356 268 H456"
+          fill="none" stroke="url(#pulse)" stroke-width="34.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="456" cy="268" r="18.4" fill="#34d399"/>
   </g>
+  
 </svg>

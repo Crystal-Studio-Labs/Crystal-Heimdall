@@ -1,5 +1,5 @@
 // Crystal Heimdall Sentinel Service Worker (v6 Instant Sync)
-const CACHE_NAME = "crystal-uptime-v6-instant-sync";
+const CACHE_NAME = "crystal-heimdall-v6-liquid-glass";
 const STATIC_ASSETS = [
   "/",
   "/index.html",

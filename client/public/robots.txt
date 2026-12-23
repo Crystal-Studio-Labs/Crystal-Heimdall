@@ -1,18 +1,15 @@
-# Robots.txt for Crystal Heimdall
 User-agent: *
 Allow: /
-Allow: /overview
-Allow: /incidents
-Allow: /incidents/*
-Allow: /sitemap.xml
-
-# Disallow private operator control routes, docs, and authentication gate
+Allow: /service/
+Allow: /api/v1/status
+Allow: /api/v1/rss
+Allow: /api/v1/badges/
+Allow: /llms.txt
+Disallow: /dashboard
 Disallow: /dashboard/
-Disallow: /dashboard/*
 Disallow: /login
-Disallow: /docs
-Disallow: /api-docs
-Disallow: /api/
+Disallow: /api/v1/auth/
+Disallow: /api/v1/services
+Disallow: /api/v1/channels
 
-# XML Sitemap Index
-Sitemap: https://status.crystalstudio.labs/sitemap.xml
+Sitemap: https://crystal-heimdall.vercel.app/sitemap.xml
