@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from "react";
-import { 
-  X, 
-  Save, 
-  Globe, 
-  Clock, 
-  Radio, 
-  Eye, 
-  EyeOff, 
+import {
+  X,
+  Save,
+  Globe,
+  Clock,
+  Radio,
+  Eye,
+  EyeOff,
   Server,
-  Layers
+  Layers,
 } from "lucide-react";
 import { useToast } from "../lib/ToastContext";
 import { ServiceItem } from "./ServiceCard";
@@ -29,10 +29,18 @@ const COMMON_PROJECT_TAGS = [
   "Staging",
 ];
 
+type ServiceType = "http-poll" | "port-check" | "deadman-cron" | "webhook-sink";
+
+type EditableService = ServiceItem & {
+  poll_interval_sec?: number;
+  expected_interval_sec?: number;
+  grace_period_sec?: number;
+};
+
 export default function EditServiceModal({ isOpen, service, onClose, onUpdated }: EditServiceModalProps) {
   const toast = useToast();
   const [name, setName] = useState("");
-  const [type, setType] = useState<"http-poll" | "port-check" | "deadman-cron" | "webhook-sink">("http-poll");
+  const [type, setType] = useState<ServiceType>("http-poll");
   const [endpoint, setEndpoint] = useState("");
   const [port, setPort] = useState("5432");
   const [groupName, setGroupName] = useState("Production");
@@ -52,7 +60,7 @@ export default function EditServiceModal({ isOpen, service, onClose, onUpdated }
         .then((r) => r.json())
         .then((data) => {
           if (data && data.groups && Array.isArray(data.groups)) {
-            const names = data.groups.map((g: any) => g.name);
+            const names = data.groups.map((g: { name: string }) => g.name);
             if (!names.includes("Production")) names.unshift("Production");
             setAvailableGroups(names);
           }
@@ -64,18 +72,19 @@ export default function EditServiceModal({ isOpen, service, onClose, onUpdated }
   // Prepopulate state when service opens
   useEffect(() => {
     if (service) {
-      setName(service.name || "");
-      setType((service.type as any) || "http-poll");
-      setEndpoint(service.endpoint || "");
-      setPort(service.port ? String(service.port) : "5432");
-      setGroupName(service.group_name || "Production");
-      setKeyword(service.keyword || "");
-      setExpectedStatusCode(service.expected_status_code || "200-299");
-      setPollIntervalSec(String(service.poll_interval_sec || 60));
-      setRetryCount(String(service.retry_count || 2));
-      setExpectedIntervalSec(String(service.expected_interval_sec || 86400));
-      setGracePeriodSec(String(service.grace_period_sec || 300));
-      setIsPublic(service.is_public === 1);
+      const editable = service as EditableService;
+      setName(editable.name || "");
+      setType((editable.type as ServiceType) || "http-poll");
+      setEndpoint(editable.endpoint || "");
+      setPort(editable.port ? String(editable.port) : "5432");
+      setGroupName(editable.group_name || "Production");
+      setKeyword(editable.keyword || "");
+      setExpectedStatusCode(editable.expected_status_code || "200-299");
+      setPollIntervalSec(String(editable.poll_interval_sec || 60));
+      setRetryCount(String(editable.retry_count || 2));
+      setExpectedIntervalSec(String(editable.expected_interval_sec || 86400));
+      setGracePeriodSec(String(editable.grace_period_sec || 300));
+      setIsPublic(editable.is_public === 1);
     }
   }, [service]);
 
@@ -128,37 +137,38 @@ export default function EditServiceModal({ isOpen, service, onClose, onUpdated }
       toast.success(`Target '${name.trim()}' updated successfully!`);
       onUpdated();
       onClose();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to update target configuration");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 font-mono text-xs overflow-y-auto"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/45 dark:bg-black/65 backdrop-blur-md overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
       role="dialog"
       aria-modal="true"
     >
-      <div className="bg-[#0b0f17] border-2 border-zinc-700 shadow-[6px_6px_0px_#000] max-w-lg w-full max-h-[90vh] my-auto flex flex-col relative animate-in fade-in zoom-in-95 duration-100">
+      <div className="glass-modal rounded-3xl max-w-lg w-full max-h-[90vh] my-auto flex flex-col overflow-hidden relative animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b-2 border-zinc-800 flex items-center justify-between shrink-0">
-          <div>
-            <h2 className="text-sm sm:text-base font-black text-white uppercase tracking-tight flex items-center gap-2">
-              <span className="w-2.5 h-2.5 bg-sky-400" />
-              <span>EDIT TARGET CONFIGURATION</span>
+        <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-[var(--glass-border)] flex items-center justify-between gap-3 shrink-0">
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold text-[var(--text-primary)] tracking-tight flex items-center gap-2.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 shadow-[0_0_10px_rgba(6,182,212,0.65)] shrink-0" />
+              <span className="truncate">Edit Target Configuration</span>
             </h2>
-            <p className="text-[10px] text-zinc-400 font-sans mt-0.5 truncate max-w-[280px] sm:max-w-md">
-              Modify operational parameters for {service.name} (ID: {service.id})
+            <p className="text-xs text-[var(--text-muted)] mt-0.5 truncate max-w-[280px] sm:max-w-md">
+              Modify settings for {service.name}{" "}
+              <span className="font-mono tabular-nums text-[11px]">({service.id})</span>
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-zinc-400 hover:text-white border border-zinc-800 hover:border-zinc-600 transition shrink-0"
+            className="glass-pill w-8 h-8 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition shrink-0"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -166,303 +176,304 @@ export default function EditServiceModal({ isOpen, service, onClose, onUpdated }
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
-          <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+          <div className="px-5 py-5 sm:px-6 overflow-y-auto flex-1 space-y-5">
             {/* Service Name */}
-          <div className="space-y-1">
-            <label className="text-[11px] font-bold text-zinc-300 uppercase tracking-wider block">
-              TARGET NAME *
-            </label>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Campus Relay API Gateway"
-              className="w-full p-2.5 bg-black border-2 border-zinc-700 text-white placeholder-zinc-600 outline-none focus:border-cyan-400"
-            />
-          </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                Target Name *
+              </label>
+              <input
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Campus Relay API Gateway"
+                className="glass-input w-full px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+              />
+            </div>
 
-          {/* Project / Group Tag */}
-          <div className="space-y-1">
-            <label className="text-[11px] font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
-              <Layers className="w-3 h-3 text-cyan-400" />
-              <span>PROJECT / ENVIRONMENT GROUP</span>
-            </label>
-            <div className="flex gap-2">
+            {/* Project / Group Tag */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-[var(--text-secondary)] flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+                <span>Project / Environment Group</span>
+              </label>
               <input
                 type="text"
                 value={groupName}
                 onChange={(e) => setGroupName(e.target.value)}
                 placeholder="e.g. Campus Relay, Production"
-                className="flex-1 p-2.5 bg-black border-2 border-zinc-700 text-white placeholder-zinc-600 outline-none focus:border-cyan-400"
+                className="glass-input w-full px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
               />
-            </div>
-            {/* Quick Suggestions */}
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {availableGroups.map((tag) => (
-                <button
-                  type="button"
-                  key={tag}
-                  onClick={() => setGroupName(tag)}
-                  className={`px-2 py-0.5 text-[9px] font-bold border transition ${
-                    groupName === tag
-                      ? "bg-cyan-950 border-cyan-400 text-cyan-300"
-                      : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white"
-                  }`}
-                >
-                  {tag}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Monitoring Type Selector */}
-          <div className="space-y-1">
-            <label className="text-[11px] font-bold text-zinc-300 uppercase tracking-wider block">
-              MONITORING PROTOCOL
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {[
-                { id: "http-poll", label: "HTTP/S POLL", icon: Globe },
-                { id: "port-check", label: "TCP PORT", icon: Server },
-                { id: "deadman-cron", label: "DEAD-MAN", icon: Clock },
-                { id: "webhook-sink", label: "CRASH SINK", icon: Radio },
-              ].map((t) => {
-                const Icon = t.icon;
-                const isSelected = type === t.id;
-                return (
+              {/* Quick Suggestions */}
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {availableGroups.map((tag) => (
                   <button
                     type="button"
-                    key={t.id}
-                    onClick={() => setType(t.id as any)}
-                    className={`p-2 border-2 flex flex-col items-center justify-center space-y-1 text-center transition ${
-                      isSelected
-                        ? "bg-zinc-900 border-cyan-400 text-cyan-400 font-bold shadow-[2px_2px_0px_#000]"
-                        : "bg-black border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700"
+                    key={tag}
+                    onClick={() => setGroupName(tag)}
+                    className={`rounded-full px-3 py-1 text-[11px] font-medium border transition ${
+                      groupName === tag
+                        ? "bg-cyan-500/15 border-cyan-500/45 text-cyan-700 dark:text-cyan-300"
+                        : "bg-[var(--glass-surface)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)]"
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
-                    <span className="text-[10px] tracking-tight">{t.label}</span>
+                    {tag}
                   </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Protocol-Specific Parameters */}
-          {type === "http-poll" && (
-            <div className="space-y-3 p-3 bg-black/50 border border-zinc-800">
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold text-zinc-400 uppercase">
-                  ENDPOINT URL *
-                </label>
-                <input
-                  type="url"
-                  required
-                  value={endpoint}
-                  onChange={(e) => setEndpoint(e.target.value)}
-                  placeholder="https://api.domain.com/health"
-                  className="w-full p-2 bg-black border border-zinc-700 text-white placeholder-zinc-600 outline-none focus:border-cyan-400 text-xs font-mono"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-zinc-400 uppercase">
-                    EXPECTED STATUS CODE
-                  </label>
-                  <input
-                    type="text"
-                    value={expectedStatusCode}
-                    onChange={(e) => setExpectedStatusCode(e.target.value)}
-                    placeholder="200-299 or 200,204"
-                    className="w-full p-2 bg-black border border-zinc-700 text-white placeholder-zinc-600 outline-none focus:border-cyan-400 text-xs"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-zinc-400 uppercase">
-                    RESPONSE KEYWORD (OPTIONAL)
-                  </label>
-                  <input
-                    type="text"
-                    value={keyword}
-                    onChange={(e) => setKeyword(e.target.value)}
-                    placeholder="e.g. OK, healthy, active"
-                    className="w-full p-2 bg-black border border-zinc-700 text-white placeholder-zinc-600 outline-none focus:border-cyan-400 text-xs"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-zinc-400 uppercase">
-                    POLL INTERVAL (SEC)
-                  </label>
-                  <input
-                    type="number"
-                    min="10"
-                    max="3600"
-                    value={pollIntervalSec}
-                    onChange={(e) => setPollIntervalSec(e.target.value)}
-                    className="w-full p-2 bg-black border border-zinc-700 text-white outline-none focus:border-cyan-400 text-xs"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-zinc-400 uppercase">
-                    RETRY THRESHOLD
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="10"
-                    value={retryCount}
-                    onChange={(e) => setRetryCount(e.target.value)}
-                    className="w-full p-2 bg-black border border-zinc-700 text-white outline-none focus:border-cyan-400 text-xs"
-                  />
-                </div>
+                ))}
               </div>
             </div>
-          )}
 
-          {type === "port-check" && (
-            <div className="space-y-3 p-3 bg-black/50 border border-zinc-800">
-              <div className="grid grid-cols-3 gap-3">
-                <div className="col-span-2 space-y-1">
-                  <label className="text-[10px] font-bold text-zinc-400 uppercase">
-                    HOST / IP ADDRESS *
+            {/* Monitoring Type Selector */}
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                Monitoring Protocol
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {[
+                  { id: "http-poll", label: "HTTP/S Poll", icon: Globe },
+                  { id: "port-check", label: "TCP Port", icon: Server },
+                  { id: "deadman-cron", label: "Dead-Man", icon: Clock },
+                  { id: "webhook-sink", label: "Crash Sink", icon: Radio },
+                ].map((t) => {
+                  const Icon = t.icon;
+                  const isSelected = type === t.id;
+                  return (
+                    <button
+                      type="button"
+                      key={t.id}
+                      onClick={() => setType(t.id as ServiceType)}
+                      className={`rounded-2xl p-3 border flex flex-col items-center justify-center gap-1.5 text-center transition ${
+                        isSelected
+                          ? "bg-cyan-500/15 border-cyan-500/50 text-cyan-700 dark:text-cyan-300 shadow-sm"
+                          : "bg-[var(--glass-surface)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)]"
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                      <span className="text-[11px] font-semibold">{t.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Protocol-Specific Parameters */}
+            {type === "http-poll" && (
+              <div className="space-y-3.5 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-surface)] p-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                    Endpoint URL *
                   </label>
                   <input
-                    type="text"
+                    type="url"
                     required
                     value={endpoint}
                     onChange={(e) => setEndpoint(e.target.value)}
-                    placeholder="db.example.internal or 127.0.0.1"
-                    className="w-full p-2 bg-black border border-zinc-700 text-white placeholder-zinc-600 outline-none focus:border-cyan-400 text-xs font-mono"
+                    placeholder="https://api.domain.com/health"
+                    className="glass-input w-full px-3 py-2 text-xs font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                   />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-zinc-400 uppercase">
-                    PORT NUMBER *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min="1"
-                    max="65535"
-                    value={port}
-                    onChange={(e) => setPort(e.target.value)}
-                    placeholder="5432"
-                    className="w-full p-2 bg-black border border-zinc-700 text-white placeholder-zinc-600 outline-none focus:border-cyan-400 text-xs font-mono"
-                  />
-                </div>
-              </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                      Expected Status Code
+                    </label>
+                    <input
+                      type="text"
+                      value={expectedStatusCode}
+                      onChange={(e) => setExpectedStatusCode(e.target.value)}
+                      placeholder="200-299 or 200,204"
+                      className="glass-input w-full px-3 py-2 text-xs font-mono tabular-nums text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                    />
+                  </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-zinc-400 uppercase">
-                    CHECK INTERVAL (SEC)
-                  </label>
-                  <input
-                    type="number"
-                    min="10"
-                    max="3600"
-                    value={pollIntervalSec}
-                    onChange={(e) => setPollIntervalSec(e.target.value)}
-                    className="w-full p-2 bg-black border border-zinc-700 text-white outline-none focus:border-cyan-400 text-xs"
-                  />
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                      Response Keyword
+                    </label>
+                    <input
+                      type="text"
+                      value={keyword}
+                      onChange={(e) => setKeyword(e.target.value)}
+                      placeholder="e.g. OK, healthy"
+                      className="glass-input w-full px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                    />
+                  </div>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-zinc-400 uppercase">
-                    RETRY THRESHOLD
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="10"
-                    value={retryCount}
-                    onChange={(e) => setRetryCount(e.target.value)}
-                    className="w-full p-2 bg-black border border-zinc-700 text-white outline-none focus:border-cyan-400 text-xs"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                      Poll Interval (sec)
+                    </label>
+                    <input
+                      type="number"
+                      min="10"
+                      max="3600"
+                      value={pollIntervalSec}
+                      onChange={(e) => setPollIntervalSec(e.target.value)}
+                      className="glass-input w-full px-3 py-2 text-xs font-mono tabular-nums text-[var(--text-primary)]"
+                    />
+                  </div>
 
-          {type === "deadman-cron" && (
-            <div className="space-y-3 p-3 bg-black/50 border border-zinc-800">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-zinc-400 uppercase">
-                    EXPECTED INTERVAL (SEC)
-                  </label>
-                  <input
-                    type="number"
-                    value={expectedIntervalSec}
-                    onChange={(e) => setExpectedIntervalSec(e.target.value)}
-                    className="w-full p-2 bg-black border border-zinc-700 text-white outline-none focus:border-cyan-400 text-xs"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-zinc-400 uppercase">
-                    GRACE PERIOD (SEC)
-                  </label>
-                  <input
-                    type="number"
-                    value={gracePeriodSec}
-                    onChange={(e) => setGracePeriodSec(e.target.value)}
-                    className="w-full p-2 bg-black border border-zinc-700 text-white outline-none focus:border-cyan-400 text-xs"
-                  />
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                      Retry Threshold
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="10"
+                      value={retryCount}
+                      onChange={(e) => setRetryCount(e.target.value)}
+                      className="glass-input w-full px-3 py-2 text-xs font-mono tabular-nums text-[var(--text-primary)]"
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Public Visibility Toggle */}
-          <div className="flex items-center justify-between p-3 bg-black border border-zinc-800">
-            <div>
-              <span className="font-bold text-white block uppercase">PUBLIC STATUS VISIBILITY</span>
-              <span className="text-[10px] text-zinc-400 font-sans">
-                {isPublic ? "Visible on public status ledger (/)" : "Hidden from public view (Operator eyes only)"}
-              </span>
+            {type === "port-check" && (
+              <div className="space-y-3.5 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-surface)] p-4">
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="col-span-2 space-y-1.5">
+                    <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                      Host / IP Address *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={endpoint}
+                      onChange={(e) => setEndpoint(e.target.value)}
+                      placeholder="db.example.internal or 127.0.0.1"
+                      className="glass-input w-full px-3 py-2 text-xs font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                      Port *
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min="1"
+                      max="65535"
+                      value={port}
+                      onChange={(e) => setPort(e.target.value)}
+                      placeholder="5432"
+                      className="glass-input w-full px-3 py-2 text-xs font-mono tabular-nums text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                      Check Interval (sec)
+                    </label>
+                    <input
+                      type="number"
+                      min="10"
+                      max="3600"
+                      value={pollIntervalSec}
+                      onChange={(e) => setPollIntervalSec(e.target.value)}
+                      className="glass-input w-full px-3 py-2 text-xs font-mono tabular-nums text-[var(--text-primary)]"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                      Retry Threshold
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="10"
+                      value={retryCount}
+                      onChange={(e) => setRetryCount(e.target.value)}
+                      className="glass-input w-full px-3 py-2 text-xs font-mono tabular-nums text-[var(--text-primary)]"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {type === "deadman-cron" && (
+              <div className="space-y-3.5 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-surface)] p-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                      Expected Interval (sec)
+                    </label>
+                    <input
+                      type="number"
+                      value={expectedIntervalSec}
+                      onChange={(e) => setExpectedIntervalSec(e.target.value)}
+                      className="glass-input w-full px-3 py-2 text-xs font-mono tabular-nums text-[var(--text-primary)]"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                      Grace Period (sec)
+                    </label>
+                    <input
+                      type="number"
+                      value={gracePeriodSec}
+                      onChange={(e) => setGracePeriodSec(e.target.value)}
+                      className="glass-input w-full px-3 py-2 text-xs font-mono tabular-nums text-[var(--text-primary)]"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Public Visibility Toggle */}
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-surface)] p-4">
+              <div>
+                <span className="text-xs font-semibold text-[var(--text-primary)] block">
+                  Public Status Visibility
+                </span>
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  {isPublic
+                    ? "Visible on public status ledger (/)"
+                    : "Hidden from public view (operator eyes only)"}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsPublic(!isPublic)}
+                className={`rounded-full px-3.5 py-1.5 border text-xs font-semibold flex items-center gap-1.5 transition shrink-0 ${
+                  isPublic
+                    ? "bg-cyan-500/15 border-cyan-500/45 text-cyan-700 dark:text-cyan-300"
+                    : "bg-[var(--glass-surface)] border-[var(--glass-border)] text-[var(--text-secondary)]"
+                }`}
+              >
+                {isPublic ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                <span>{isPublic ? "Public" : "Private"}</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setIsPublic(!isPublic)}
-              className={`px-3 py-1.5 border font-bold flex items-center gap-1.5 transition shadow-[1px_1px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] ${
-                isPublic
-                  ? "bg-sky-950 border-sky-400 text-sky-300"
-                  : "bg-zinc-900 border-zinc-700 text-zinc-400"
-              }`}
-            >
-              {isPublic ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-              <span>{isPublic ? "PUBLIC" : "PRIVATE"}</span>
-            </button>
           </div>
 
-          </div>
-
-          {/* Form Actions */}
-          <div className="p-3 sm:p-4 border-t-2 border-zinc-800 bg-[#080c12] shrink-0 flex items-center justify-end space-x-2">
+          {/* Sticky Footer */}
+          <div className="px-5 py-4 sm:px-6 border-t border-[var(--glass-border)] bg-[var(--glass-surface)] backdrop-blur-xl shrink-0 flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 font-bold transition shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] min-h-[38px]"
+              className="btn-secondary rounded-full px-4 py-2 text-xs font-medium min-h-[38px]"
             >
-              CANCEL
+              Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 bg-cyan-600 hover:bg-cyan-500 text-black border-2 border-cyan-300 font-black flex items-center gap-1.5 transition shadow-[3px_3px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] min-h-[38px]"
+              className="btn-cyan rounded-full px-5 py-2 text-xs font-semibold flex items-center gap-1.5 min-h-[38px]"
             >
               <Save className={`w-3.5 h-3.5 ${isSubmitting ? "animate-spin" : ""}`} />
-              <span>{isSubmitting ? "SAVING..." : "SAVE CHANGES"}</span>
+              <span>{isSubmitting ? "Saving…" : "Save Changes"}</span>
             </button>
           </div>
         </form>

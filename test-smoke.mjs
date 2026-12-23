@@ -1275,8 +1275,8 @@ async function runSmokeTests() {
   }
   console.log("   ✅ Automated Incident Postmortem Generator verified with MTTR calculation and Markdown export.");
 
-  // 38. TEST CRT TERMINAL THEMES & CLIENT ASSET TOKENS
-  console.log("\n38. TEST CRT TERMINAL THEMES & CLIENT ASSET TOKENS");
+  // 38. TEST APPLE LIQUID FROST GLASS THEME & CLIENT ASSET TOKENS
+  console.log("\n38. TEST APPLE LIQUID FROST GLASS THEME & CLIENT ASSET TOKENS");
   const fs = await import("fs");
   const path = await import("path");
   const assetsDir = path.resolve("dist-client/assets");
@@ -1286,12 +1286,13 @@ async function runSmokeTests() {
     throw new Error("Production CSS bundle not found in dist-client/assets!");
   }
   const cssContent = fs.readFileSync(path.join(assetsDir, cssFile), "utf8");
-  if (!cssContent.includes("data-theme=amber-crt") ||
-      !cssContent.includes("data-theme=matrix-emerald") ||
-      !cssContent.includes("data-theme=paper-light")) {
-    throw new Error("Production CSS bundle missing CRT terminal theme tokens!");
+  if (!cssContent.includes("data-theme=light") ||
+      !cssContent.includes(".glass-panel") ||
+      !cssContent.includes(".liquid-aurora") ||
+      !cssContent.includes("--glass-surface")) {
+    throw new Error("Production CSS bundle missing Apple Liquid Frost Glass theme tokens!");
   }
-  console.log("   ✅ CRT terminal theme tokens (Amber CRT, Matrix Emerald, Paper Light) verified in stylesheet.");
+  console.log("   ✅ Apple Liquid Frost Glass theme tokens (data-theme=light, .glass-panel, .liquid-aurora, --glass-surface) verified in stylesheet.");
 
   // 39. TEST CLOSED-BROWSER W3C WEB PUSH NOTIFICATIONS & VAPID GATE (/api/v1/push)
   console.log("\n39. TEST CLOSED-BROWSER W3C WEB PUSH NOTIFICATIONS & VAPID GATE (/api/v1/push)");

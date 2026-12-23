@@ -1,21 +1,27 @@
 import React, { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
 import SEO from "../components/SEO";
-import { 
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, ReferenceLine
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  ReferenceLine,
 } from "recharts";
-import { 
-  BarChart3, 
-  Zap, 
-  AlertTriangle, 
-  RefreshCw, 
+import {
+  BarChart3,
+  Zap,
+  AlertTriangle,
+  RefreshCw,
   Info,
   Layers,
   Server,
-  Activity,
-  CheckCircle2,
-  Filter
+  Filter,
 } from "lucide-react";
 import { useToast } from "../lib/ToastContext";
 
@@ -52,8 +58,8 @@ export default function AnalyticsPage() {
 
   const fetchAnalytics = async (serviceId?: string | null) => {
     try {
-      const url = serviceId 
-        ? `/api/v1/analytics?service_id=${encodeURIComponent(serviceId)}` 
+      const url = serviceId
+        ? `/api/v1/analytics?service_id=${encodeURIComponent(serviceId)}`
         : "/api/v1/analytics";
       const res = await fetch(url);
       if (res.ok) {
@@ -73,13 +79,17 @@ export default function AnalyticsPage() {
 
   const handleRecalculate = () => {
     setIsLoading(true);
-    fetchAnalytics(selectedServiceId).then(() => toast.info("Performance percentiles and curves recalculated"));
+    fetchAnalytics(selectedServiceId).then(() =>
+      toast.info("Performance percentiles and curves recalculated")
+    );
   };
 
   const handleSelectMonitor = (id: string | null) => {
     setIsLoading(true);
     setSelectedServiceId(id);
-    const monitorName = id ? data?.allServices.find(s => s.id === id)?.name : "All Monitors";
+    const monitorName = id
+      ? data?.allServices.find((s) => s.id === id)?.name
+      : "All Monitors";
     toast.info(`Filtered telemetry curve to: ${monitorName}`);
   };
 
@@ -87,9 +97,23 @@ export default function AnalyticsPage() {
     ? data?.allServices.find((s) => s.id === selectedServiceId)?.name || "Selected Target"
     : "Aggregated Fleet Monitors";
 
+  const tooltipStyle: React.CSSProperties = {
+    backgroundColor: "var(--glass-surface-elevated)",
+    borderColor: "var(--glass-border)",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderRadius: "16px",
+    backdropFilter: "blur(20px)",
+    WebkitBackdropFilter: "blur(20px)",
+    color: "var(--text-primary)",
+    fontSize: "12px",
+    padding: "10px 14px",
+    boxShadow: "0 12px 32px rgba(0, 0, 0, 0.28)",
+  };
+
   return (
-    <div className="min-h-screen bg-[#070a0f] text-zinc-100 flex flex-col font-mono relative overflow-hidden pb-24">
-      <SEO 
+    <div className="min-h-screen text-[var(--text-primary)] flex flex-col relative pb-28">
+      <SEO
         title="Telemetry Analytics & SLA Matrix // Crystal Heimdall"
         description="Multi-period availability matrix table (24h, 7d, 30d SLAs), response latency percentiles (P50, P95, P99), and MTTR calculations."
         canonicalPath="/dashboard/analytics"
@@ -97,334 +121,440 @@ export default function AnalyticsPage() {
       />
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b-2 border-zinc-800">
-          <div className="space-y-1">
-            <div className="flex items-center space-x-2 text-xs text-sky-400 font-bold">
+        <header className="glass-panel p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-sky-600 dark:text-sky-400">
               <BarChart3 className="w-3.5 h-3.5" />
-              <span>// CRYSTAL HEIMDALL // PERFORMANCE TELEMETRY //</span>
+              <span>Performance Telemetry</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">
-              Fleet Analytics & Latency Profiles
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+              Fleet Analytics &amp; Latency Profiles
             </h1>
-            <p className="text-xs text-zinc-400 font-sans">
-              Uptime Kuma multi-point availability matrices, 24h response curves, and percentile tails.
+            <p className="text-sm text-[var(--text-secondary)]">
+              Multi-point availability matrices, 24-hour response curves, and latency percentile tails.
             </p>
           </div>
 
           <button
+            type="button"
             onClick={handleRecalculate}
             disabled={isLoading}
-            className="px-4 py-2 bg-zinc-900 hover:bg-zinc-800 border-2 border-zinc-700 text-zinc-200 hover:text-white text-xs font-bold uppercase flex items-center gap-2 shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] self-start sm:self-auto"
+            className="btn-secondary px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-2 self-start sm:self-auto"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-sky-400" : ""}`} />
-            <span>[ RECALCULATE METRICS ]</span>
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-sky-500" : ""}`}
+            />
+            <span>Recalculate Metrics</span>
           </button>
-        </div>
+        </header>
 
-        {/* UPTIME KUMA MONITOR SELECTOR BAR */}
-        <div className="bg-[#0b0f17] border-2 border-zinc-700 p-4 shadow-[3px_3px_0px_#000] space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2 text-xs font-bold text-zinc-300">
-              <Filter className="w-3.5 h-3.5 text-cyan-400" />
-              <span>// SELECT MONITOR TARGET FOR FOCUSED TELEMETRY //</span>
+        {/* Monitor Selector Bar */}
+        <section className="glass-card p-5 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
+              <Filter className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+              <span>Select monitor target for focused telemetry</span>
             </div>
-            <span className="text-[10px] text-emerald-400 font-bold uppercase">
-              ACTIVE SCOPE: {activeMonitorName}
+            <span className="glass-pill px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 bg-emerald-500/10 self-start sm:self-auto">
+              Scope: {activeMonitorName}
             </span>
           </div>
 
           <div className="flex flex-wrap gap-2 pt-1">
             <button
+              type="button"
               onClick={() => handleSelectMonitor(null)}
-              className={`px-3 py-1.5 text-xs font-bold border-2 transition ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
                 selectedServiceId === null
-                  ? "bg-zinc-800 text-cyan-300 border-cyan-400 shadow-[2px_2px_0px_#000]"
-                  : "bg-black text-zinc-400 border-zinc-800 hover:border-zinc-700 hover:text-white"
+                  ? "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/40 shadow-sm"
+                  : "bg-[var(--glass-input-bg)] text-[var(--text-secondary)] border-[var(--glass-border)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)]"
               }`}
             >
-              [ ALL MONITORS (FLEET) ]
+              All Monitors (Fleet)
             </button>
 
             {data?.allServices.map((srv) => (
               <button
+                type="button"
                 key={srv.id}
                 onClick={() => handleSelectMonitor(srv.id)}
-                className={`px-3 py-1.5 text-xs font-bold border-2 transition flex items-center gap-1.5 ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition inline-flex items-center gap-1.5 ${
                   selectedServiceId === srv.id
-                    ? "bg-zinc-800 text-emerald-300 border-emerald-400 shadow-[2px_2px_0px_#000]"
-                    : "bg-black text-zinc-400 border-zinc-800 hover:border-zinc-700 hover:text-white"
+                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 shadow-sm"
+                    : "bg-[var(--glass-input-bg)] text-[var(--text-secondary)] border-[var(--glass-border)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)]"
                 }`}
               >
-                <Server className="w-3 h-3 text-zinc-500" />
+                <Server className="w-3 h-3 opacity-70" />
                 <span>{srv.name}</span>
-                <span className="text-[9px] text-zinc-500 uppercase">({srv.type})</span>
+                <span className="text-[10px] opacity-60 uppercase">{srv.type}</span>
               </button>
             ))}
           </div>
-        </div>
+        </section>
 
-        {/* Industrial Metrics Matrix */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <div className="bg-[#0b0f17] border-2 border-zinc-700 p-5 shadow-[3px_3px_0px_#000] space-y-2">
-            <span className="text-[10px] text-zinc-400 font-bold uppercase block">// P50 MEDIAN //</span>
-            <div className="text-3xl sm:text-4xl font-black text-white">
-              {data?.percentiles.p50 || 0}<span className="text-xs text-zinc-500 font-normal ml-1">ms</span>
+        {/* Metrics Matrix */}
+        <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="glass-card p-5 space-y-2">
+            <span className="text-xs font-medium text-[var(--text-secondary)] block">
+              P50 Median
+            </span>
+            <div className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-[var(--text-primary)]">
+              {data?.percentiles.p50 || 0}
+              <span className="text-xs font-sans font-medium text-[var(--text-muted)] ml-1">ms</span>
             </div>
-            <span className="text-[9px] text-zinc-500 uppercase block">Median response time</span>
+            <span className="text-[11px] text-[var(--text-muted)] block">
+              Median response time
+            </span>
           </div>
 
-          <div className="bg-[#0b0f17] border-2 border-zinc-700 p-5 shadow-[3px_3px_0px_#000] space-y-2">
-            <span className="text-[10px] text-amber-400 font-bold uppercase block">// P95 TAIL SLA //</span>
-            <div className="text-3xl sm:text-4xl font-black text-amber-300">
-              {data?.percentiles.p95 || 0}<span className="text-xs text-zinc-500 font-normal ml-1">ms</span>
+          <div className="glass-card p-5 space-y-2">
+            <span className="text-xs font-medium text-amber-600 dark:text-amber-400 block">
+              P95 Tail SLA
+            </span>
+            <div className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-300">
+              {data?.percentiles.p95 || 0}
+              <span className="text-xs font-sans font-medium text-[var(--text-muted)] ml-1">ms</span>
             </div>
-            <span className="text-[9px] text-zinc-500 uppercase block">95th percentile envelope</span>
+            <span className="text-[11px] text-[var(--text-muted)] block">
+              95th percentile envelope
+            </span>
           </div>
 
-          <div className="bg-[#0b0f17] border-2 border-zinc-700 p-5 shadow-[3px_3px_0px_#000] space-y-2">
-            <span className="text-[10px] text-rose-400 font-bold uppercase block">// P99 PEAK SPIKE //</span>
-            <div className="text-3xl sm:text-4xl font-black text-rose-400">
-              {data?.percentiles.p99 || 0}<span className="text-xs text-zinc-500 font-normal ml-1">ms</span>
+          <div className="glass-card p-5 space-y-2">
+            <span className="text-xs font-medium text-rose-600 dark:text-rose-400 block">
+              P99 Peak Spike
+            </span>
+            <div className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400">
+              {data?.percentiles.p99 || 0}
+              <span className="text-xs font-sans font-medium text-[var(--text-muted)] ml-1">ms</span>
             </div>
-            <span className="text-[9px] text-zinc-500 uppercase block">Worst-case edge spike</span>
+            <span className="text-[11px] text-[var(--text-muted)] block">
+              Worst-case edge spike
+            </span>
           </div>
 
-          <div className="bg-[#0b0f17] border-2 border-zinc-700 p-5 shadow-[3px_3px_0px_#000] space-y-2">
-            <span className="text-[10px] text-emerald-400 font-bold uppercase block">// MTTR AVERAGE //</span>
-            <div className="text-3xl sm:text-4xl font-black text-emerald-300">
-              {data?.mttrMinutes || 12}<span className="text-xs text-zinc-500 font-normal ml-1">min</span>
+          <div className="glass-card p-5 space-y-2">
+            <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 block">
+              MTTR Average
+            </span>
+            <div className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-300">
+              {data?.mttrMinutes || 12}
+              <span className="text-xs font-sans font-medium text-[var(--text-muted)] ml-1">min</span>
             </div>
-            <span className="text-[9px] text-zinc-500 uppercase block">Mean Time To Resolution</span>
+            <span className="text-[11px] text-[var(--text-muted)] block">
+              Mean time to resolution
+            </span>
           </div>
 
-          <div className="bg-[#0b0f17] border-2 border-zinc-700 p-5 shadow-[3px_3px_0px_#000] space-y-2 col-span-2 sm:col-span-1">
-            <span className="text-[10px] text-sky-400 font-bold uppercase block">// 24H PROBES //</span>
-            <div className="text-3xl sm:text-4xl font-black text-sky-300">
+          <div className="glass-card p-5 space-y-2 col-span-2 sm:col-span-1">
+            <span className="text-xs font-medium text-sky-600 dark:text-sky-400 block">
+              24h Probes
+            </span>
+            <div className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-sky-600 dark:text-sky-300">
               {data?.totalChecks24h || 0}
             </div>
-            <span className="text-[9px] text-zinc-500 uppercase block">Synthetic heartbeat tests</span>
+            <span className="text-[11px] text-[var(--text-muted)] block">
+              Synthetic heartbeat tests
+            </span>
           </div>
-        </div>
+        </section>
 
-        {/* UPTIME KUMA PER-MONITOR SLA BREAKDOWN TABLE */}
-        <div className="bg-[#0b0f17] border-2 border-zinc-700 shadow-[4px_4px_0px_#000] p-6 sm:p-8 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-zinc-800 pb-3">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-zinc-900 border border-emerald-500 flex items-center justify-center text-emerald-400">
-                <Layers className="w-4 h-4" />
+        {/* Per-Monitor SLA Breakdown Table */}
+        <section className="glass-panel p-6 sm:p-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--glass-border)]">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                <Layers className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-sm sm:text-base font-black text-white uppercase tracking-tight">
-                  Uptime Kuma Multi-Period Availability Matrix
+                <h2 className="text-base sm:text-lg font-semibold text-[var(--text-primary)]">
+                  Multi-Period Availability Matrix
                 </h2>
-                <p className="text-[11px] text-zinc-400 font-sans">
+                <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
                   24-Hour, 7-Day, and 30-Day SLA calculations with real-time ping response tracking
                 </p>
               </div>
             </div>
-            <span className="text-xs font-mono px-2 py-0.5 bg-emerald-950 border border-emerald-500 text-emerald-400 font-bold uppercase">
-              UPTIME KUMA SPEC
+            <span className="badge-emerald px-3 py-1 rounded-full text-[11px] font-semibold self-start sm:self-auto">
+              Uptime Kuma Spec
             </span>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono border-collapse">
+          <div className="overflow-x-auto rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-input-bg)]/45">
+            <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b-2 border-zinc-800 text-[10px] text-zinc-500 uppercase bg-black">
-                  <th className="p-3">MONITOR TARGET</th>
-                  <th className="p-3">STATUS</th>
-                  <th className="p-3">24H UPTIME</th>
-                  <th className="p-3">7D UPTIME</th>
-                  <th className="p-3">30D SLA</th>
-                  <th className="p-3">CURRENT PING</th>
-                  <th className="p-3">AVG LATENCY</th>
-                  <th className="p-3">CHECKS (24H)</th>
+                <tr className="border-b border-[var(--glass-border)] text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                  <th className="p-3.5">Monitor Target</th>
+                  <th className="p-3.5">Status</th>
+                  <th className="p-3.5">24h Uptime</th>
+                  <th className="p-3.5">7d Uptime</th>
+                  <th className="p-3.5">30d SLA</th>
+                  <th className="p-3.5">Current Ping</th>
+                  <th className="p-3.5">Avg Latency</th>
+                  <th className="p-3.5">Checks (24h)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/80">
+              <tbody className="divide-y divide-[var(--glass-border)]">
                 {data?.monitorsBreakdown && data.monitorsBreakdown.length > 0 ? (
                   data.monitorsBreakdown.map((m) => {
                     const isMaint = m.status === "maintenance" || m.is_maintenance === 1;
                     const isHealthy = m.status === "healthy";
                     return (
-                      <tr key={m.id} className="hover:bg-zinc-900/40 transition">
-                        <td className="p-3">
-                          <div className="font-bold text-white flex items-center gap-2">
+                      <tr
+                        key={m.id}
+                        className="hover:bg-[var(--glass-surface-hover)] transition-colors"
+                      >
+                        <td className="p-3.5">
+                          <div className="font-semibold text-sm text-[var(--text-primary)] flex items-center gap-2">
                             <span>{m.name}</span>
-                            <span className="px-1.5 py-0.2 text-[9px] bg-zinc-900 border border-zinc-700 text-zinc-400">
+                            <span className="glass-pill px-2 py-0.5 text-[10px] font-mono uppercase text-[var(--text-secondary)] border border-[var(--glass-border)]">
                               {m.type}
                             </span>
                           </div>
                           {m.endpoint && (
-                            <span className="text-[10px] text-zinc-500 truncate block max-w-xs">{m.endpoint}</span>
+                            <span className="text-[11px] font-mono text-[var(--text-muted)] truncate block max-w-xs mt-0.5">
+                              {m.endpoint}
+                            </span>
                           )}
                         </td>
-                        <td className="p-3">
+                        <td className="p-3.5 whitespace-nowrap">
                           {isMaint ? (
-                            <span className="px-2 py-0.5 text-[9px] bg-cyan-950 border border-cyan-500 text-cyan-300 font-bold">
-                              [MAINT]
+                            <span className="badge-sky px-2.5 py-0.5 rounded-full text-[11px] font-semibold">
+                              Maintenance
                             </span>
                           ) : isHealthy ? (
-                            <span className="px-2 py-0.5 text-[9px] bg-emerald-950 border border-emerald-500 text-emerald-400 font-bold">
-                              [ONLINE]
+                            <span className="badge-emerald px-2.5 py-0.5 rounded-full text-[11px] font-semibold">
+                              Online
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 text-[9px] bg-rose-950 border border-rose-500 text-rose-300 font-bold">
-                              [{m.status.toUpperCase()}]
+                            <span className="badge-rose px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize">
+                              {m.status}
                             </span>
                           )}
                         </td>
-                        <td className="p-3">
-                          <span className={`font-bold ${m.uptime24h >= 99 ? "text-emerald-400" : "text-amber-400"}`}>
+                        <td className="p-3.5 font-mono tabular-nums font-semibold">
+                          <span
+                            className={
+                              m.uptime24h >= 99
+                                ? "text-emerald-600 dark:text-emerald-400"
+                                : "text-amber-600 dark:text-amber-400"
+                            }
+                          >
                             {m.uptime24h.toFixed(2)}%
                           </span>
                         </td>
-                        <td className="p-3">
-                          <span className="text-zinc-300">{m.uptime7d.toFixed(2)}%</span>
+                        <td className="p-3.5 font-mono tabular-nums text-[var(--text-secondary)]">
+                          {m.uptime7d.toFixed(2)}%
                         </td>
-                        <td className="p-3">
-                          <span className="text-zinc-300">{m.uptime30d.toFixed(2)}%</span>
+                        <td className="p-3.5 font-mono tabular-nums text-[var(--text-secondary)]">
+                          {m.uptime30d.toFixed(2)}%
                         </td>
-                        <td className="p-3">
-                          <span className={`font-bold ${m.currentLatency < 100 ? "text-emerald-400" : m.currentLatency < 300 ? "text-amber-400" : "text-rose-400"}`}>
+                        <td className="p-3.5 font-mono tabular-nums font-semibold">
+                          <span
+                            className={
+                              m.currentLatency < 100
+                                ? "text-emerald-600 dark:text-emerald-400"
+                                : m.currentLatency < 300
+                                ? "text-amber-600 dark:text-amber-400"
+                                : "text-rose-600 dark:text-rose-400"
+                            }
+                          >
                             {m.currentLatency}ms
                           </span>
                         </td>
-                        <td className="p-3 text-zinc-400">{m.avgLatency}ms</td>
-                        <td className="p-3 text-zinc-500">{m.checksCount24h}</td>
+                        <td className="p-3.5 font-mono tabular-nums text-[var(--text-secondary)]">
+                          {m.avgLatency}ms
+                        </td>
+                        <td className="p-3.5 font-mono tabular-nums text-[var(--text-muted)]">
+                          {m.checksCount24h}
+                        </td>
                       </tr>
                     );
                   })
                 ) : (
                   <tr>
-                    <td colSpan={8} className="p-4 text-center text-zinc-500">
-                      No monitors configured. Add targets from Dashboard.
+                    <td colSpan={8} className="p-8 text-center text-sm text-[var(--text-muted)]">
+                      No monitors configured. Add targets from the Dashboard.
                     </td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
 
         {/* Latency Trend Area Chart */}
-        <div className="bg-[#0b0f17] border-2 border-zinc-700 p-6 sm:p-8 shadow-[4px_4px_0px_#000] space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-zinc-800 pb-3">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-zinc-900 border border-emerald-500 flex items-center justify-center text-emerald-400">
-                <Zap className="w-4 h-4" />
+        <section className="glass-panel p-6 sm:p-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--glass-border)]">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                <Zap className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-sm sm:text-base font-black text-white uppercase tracking-tight">
+                <h2 className="text-base sm:text-lg font-semibold text-[var(--text-primary)]">
                   24-Hour Synthetic Latency Profile — {activeMonitorName}
                 </h2>
-                <p className="text-[11px] text-zinc-400 font-sans">
+                <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
                   Hourly response distribution in milliseconds
                 </p>
               </div>
             </div>
-            <span className="text-xs font-mono px-2 py-0.5 bg-emerald-950 border border-emerald-500 text-emerald-400 font-bold uppercase">
-              SLA THRESHOLD: &lt;200ms
+            <span className="badge-emerald px-3 py-1 rounded-full text-[11px] font-mono tabular-nums font-semibold self-start sm:self-auto">
+              SLA Threshold: &lt;200ms
             </span>
           </div>
 
-          <div className="h-80 w-full pt-4">
+          <div className="h-80 w-full pt-2">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={data?.latencyTrend || []} margin={{ top: 15, right: 15, left: -20, bottom: 0 }}>
+              <AreaChart
+                data={data?.latencyTrend || []}
+                margin={{ top: 15, right: 15, left: -16, bottom: 0 }}
+              >
                 <defs>
                   <linearGradient id="latencyGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
+                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
                     <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                <XAxis dataKey="hour" stroke="#71717a" fontSize={11} tickLine={false} />
-                <YAxis stroke="#71717a" fontSize={11} tickLine={false} />
-                <ReferenceLine y={200} stroke="#f59e0b" strokeDasharray="4 4" label={{ value: "200ms SLA", fill: "#f59e0b", fontSize: 10, position: "top" }} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#000000",
-                    borderColor: "#52525b",
-                    borderRadius: "0px",
-                    color: "#fff",
-                    fontSize: "12px",
-                    fontFamily: "monospace",
-                    boxShadow: "3px 3px 0px #000",
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="var(--glass-border)"
+                  vertical={false}
+                />
+                <XAxis
+                  dataKey="hour"
+                  stroke="var(--text-muted)"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  stroke="var(--text-muted)"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <ReferenceLine
+                  y={200}
+                  stroke="#f59e0b"
+                  strokeDasharray="4 4"
+                  label={{
+                    value: "200ms SLA",
+                    fill: "#f59e0b",
+                    fontSize: 10,
+                    position: "top",
                   }}
-                  itemStyle={{ color: "#34d399", fontWeight: "bold" }}
-                  formatter={(value: any) => [`${value} ms`, "Average Latency"]}
+                />
+                <Tooltip
+                  contentStyle={tooltipStyle}
+                  itemStyle={{
+                    color: "#10b981",
+                    fontWeight: 600,
+                    fontFamily: "JetBrains Mono, monospace",
+                  }}
+                  labelStyle={{
+                    color: "var(--text-secondary)",
+                    marginBottom: "4px",
+                    fontWeight: 600,
+                  }}
+                  formatter={(value: number | string) => [`${value} ms`, "Average Latency"]}
                 />
                 <Area
                   type="monotone"
                   dataKey="latency"
                   stroke="#10b981"
-                  strokeWidth={2}
+                  strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#latencyGradient)"
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </section>
 
         {/* Error Anomaly Histogram */}
-        <div className="bg-[#0b0f17] border-2 border-zinc-700 p-6 sm:p-8 shadow-[4px_4px_0px_#000] space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-zinc-800 pb-3">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-zinc-900 border border-rose-500 flex items-center justify-center text-rose-400">
-                <AlertTriangle className="w-4 h-4" />
+        <section className="glass-panel p-6 sm:p-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--glass-border)]">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/25 flex items-center justify-center text-rose-600 dark:text-rose-400">
+                <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-sm sm:text-base font-black text-white uppercase tracking-tight">
-                  Hourly Error & Non-2xx Anomaly Histogram — {activeMonitorName}
+                <h2 className="text-base sm:text-lg font-semibold text-[var(--text-primary)]">
+                  Hourly Error &amp; Non-2xx Anomaly Histogram — {activeMonitorName}
                 </h2>
-                <p className="text-[11px] text-zinc-400 font-sans">
+                <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
                   Network timeouts, 5xx server exceptions, and dropped connections
                 </p>
               </div>
             </div>
-            <span className="text-xs font-mono text-zinc-500 uppercase">[PAST 24H WINDOW]</span>
+            <span className="glass-pill px-3 py-1 text-[11px] font-medium text-[var(--text-secondary)] border border-[var(--glass-border)] self-start sm:self-auto">
+              Past 24h Window
+            </span>
           </div>
 
-          <div className="h-60 w-full pt-2">
+          <div className="h-64 w-full pt-2">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data?.latencyTrend || []} margin={{ top: 15, right: 15, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                <XAxis dataKey="hour" stroke="#71717a" fontSize={11} tickLine={false} />
-                <YAxis stroke="#71717a" fontSize={11} tickLine={false} allowDecimals={false} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#000000",
-                    borderColor: "#52525b",
-                    borderRadius: "0px",
-                    color: "#fff",
-                    fontSize: "12px",
-                    fontFamily: "monospace",
-                    boxShadow: "3px 3px 0px #000",
-                  }}
-                  itemStyle={{ color: "#fb7185", fontWeight: "bold" }}
-                  formatter={(value: any) => [`${value} errors`, "Anomalies"]}
+              <BarChart
+                data={data?.latencyTrend || []}
+                margin={{ top: 15, right: 15, left: -16, bottom: 0 }}
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="var(--glass-border)"
+                  vertical={false}
                 />
-                <Bar dataKey="errors" fill="#f43f5e" />
+                <XAxis
+                  dataKey="hour"
+                  stroke="var(--text-muted)"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  stroke="var(--text-muted)"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                  allowDecimals={false}
+                />
+                <Tooltip
+                  contentStyle={tooltipStyle}
+                  itemStyle={{
+                    color: "#f43f5e",
+                    fontWeight: 600,
+                    fontFamily: "JetBrains Mono, monospace",
+                  }}
+                  labelStyle={{
+                    color: "var(--text-secondary)",
+                    marginBottom: "4px",
+                    fontWeight: 600,
+                  }}
+                  cursor={{ fill: "var(--glass-surface-hover)" }}
+                  formatter={(value: number | string) => [`${value} errors`, "Anomalies"]}
+                />
+                <Bar dataKey="errors" fill="#f43f5e" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </section>
 
-        {/* Telemetry Guide */}
-        <div className="bg-[#0b0f17] border-2 border-sky-600/40 p-6 space-y-2">
-          <div className="flex items-center space-x-2">
-            <Info className="w-4 h-4 text-sky-400 shrink-0" />
-            <h3 className="text-xs font-bold text-white uppercase font-mono">
-              // TELEMETRY METHODOLOGY & UPTIME KUMA HARMONIZATION //
-            </h3>
+        {/* Telemetry Methodology */}
+        <section className="glass-card p-6 flex items-start gap-3 border-sky-500/25">
+          <div className="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/25 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0 mt-0.5">
+            <Info className="w-4 h-4" />
           </div>
-          <p className="text-xs text-zinc-300 leading-relaxed font-sans">
-            Crystal Heimdall calculates multi-window uptime (24H, 7D, 30D) using discrete round-trip probes and heartbeat timeouts. Select individual monitors above to isolate microservice latency spikes and diagnose edge network jitter.
-          </p>
-        </div>
+          <div className="space-y-1">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+              Telemetry Methodology &amp; Uptime Harmonization
+            </h3>
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              Crystal Heimdall calculates multi-window uptime (24H, 7D, 30D) using discrete round-trip probes and heartbeat timeouts. Select individual monitors above to isolate microservice latency spikes and diagnose edge network jitter.
+            </p>
+          </div>
+        </section>
       </main>
     </div>
   );

@@ -41,8 +41,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast, success, error, info }}>
       {children}
-      {/* Toast Notification Container */}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none max-w-sm w-full px-4 sm:px-0">
+      {/* Dynamic-Island-Style Frosted Toast Container */}
+      <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 md:left-auto md:right-6 md:translate-x-0 z-[100] flex flex-col items-center md:items-end gap-2.5 pointer-events-none max-w-sm w-full px-4 md:px-0">
         {toasts.map((toast) => {
           const isSuccess = toast.type === "success";
           const isError = toast.type === "error";
@@ -50,28 +50,40 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           return (
             <div
               key={toast.id}
-              className={`pointer-events-auto p-3.5 rounded-2xl glass-panel shadow-2xl border flex items-center justify-between gap-3 text-xs font-sans transition-all duration-300 animate-in slide-in-from-bottom-3 fade-in ${
+              role={isError ? "alert" : "status"}
+              className={`pointer-events-auto pl-3.5 pr-2.5 py-2.5 rounded-3xl backdrop-blur-2xl border flex items-center justify-between gap-3 text-sm font-sans max-w-full shadow-[inset_0_1px_0_var(--glass-highlight),var(--glass-shadow)] transition-all duration-300 ${
                 isSuccess
-                  ? "border-emerald-500/40 text-emerald-200 bg-emerald-950/80 shadow-[0_0_25px_-5px_rgba(16,185,129,0.3)]"
+                  ? "border-emerald-500/35 bg-emerald-50/90 text-emerald-950 dark:bg-[#081f18]/80 dark:text-emerald-100"
                   : isError
-                  ? "border-rose-500/40 text-rose-200 bg-rose-950/80 shadow-[0_0_25px_-5px_rgba(244,63,94,0.3)]"
-                  : "border-cyan-500/40 text-cyan-200 bg-slate-950/80 shadow-[0_0_25px_-5px_rgba(6,182,212,0.3)]"
+                  ? "border-rose-500/35 bg-rose-50/90 text-rose-950 dark:bg-[#230b14]/80 dark:text-rose-100"
+                  : "border-cyan-500/35 bg-white/85 text-slate-900 dark:bg-[#0a1628]/80 dark:text-sky-100"
               }`}
             >
-              <div className="flex items-center space-x-2.5">
-                {isSuccess ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                ) : isError ? (
-                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-                ) : (
-                  <Info className="w-4 h-4 text-cyan-400 shrink-0" />
-                )}
-                <span className="font-medium text-white">{toast.message}</span>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span
+                  className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
+                    isSuccess
+                      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                      : isError
+                      ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+                      : "bg-cyan-500/15 text-cyan-600 dark:text-cyan-400"
+                  }`}
+                >
+                  {isSuccess ? (
+                    <CheckCircle2 className="w-4 h-4" />
+                  ) : isError ? (
+                    <AlertCircle className="w-4 h-4" />
+                  ) : (
+                    <Info className="w-4 h-4" />
+                  )}
+                </span>
+                <span className="font-medium leading-snug break-words">{toast.message}</span>
               </div>
 
               <button
                 onClick={() => removeToast(toast.id)}
-                className="p-1 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white transition shrink-0"
+                aria-label="Dismiss notification"
+                className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition shrink-0"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

@@ -6,52 +6,59 @@ import SEO from "../components/SEO";
 
 export default function NotFoundPage() {
   return (
-    <div className="min-h-screen bg-[#070a0f] text-zinc-100 flex flex-col justify-between font-mono relative overflow-hidden">
-      <SEO 
+    <div className="min-h-screen text-[var(--text-primary)] flex flex-col justify-between relative overflow-x-clip">
+      <SEO
         title="Page Not Found (404) // Crystal Heimdall"
         description="The requested telemetry route or endpoint was not found on Crystal Heimdall."
         noIndex={true}
       />
       <Navbar />
 
-      <main className="max-w-md w-full mx-auto px-4 py-20 text-center space-y-6 my-auto">
-        <div className="w-16 h-16 bg-rose-950 border-2 border-rose-500 text-rose-400 flex items-center justify-center mx-auto shadow-[4px_4px_0px_#000]">
-          <ShieldAlert className="w-8 h-8" />
-        </div>
+      <main className="max-w-md w-full mx-auto px-4 py-16 my-auto">
+        <div className="glass-panel rounded-3xl p-8 sm:p-10 text-center space-y-6 relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-56 h-56 rounded-full bg-rose-500/20 blur-3xl"
+          />
 
-        <div className="space-y-2">
-          <span className="text-xs text-rose-400 font-bold tracking-wider uppercase block">
-            [ERROR 404 // UNRECOGNIZED ROUTE]
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">
-            Endpoint Not Found
-          </h1>
-          <p className="text-xs text-zinc-400 font-sans leading-relaxed">
-            The requested telemetry deck route does not exist or has been relocated to another sentinel sector.
-          </p>
-        </div>
+          <div className="relative w-16 h-16 rounded-2xl bg-rose-500/15 border border-rose-500/35 text-rose-500 dark:text-rose-400 flex items-center justify-center mx-auto shadow-[0_0_28px_rgba(244,63,94,0.22)]">
+            <ShieldAlert className="w-8 h-8" />
+          </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <Link
-            to="/"
-            className="w-full sm:w-auto px-5 py-3 btn-primary text-xs flex items-center justify-center space-x-2"
-          >
-            <Home className="w-4 h-4" />
-            <span>[ RETURN TO HOME ]</span>
-          </Link>
+          <div className="relative space-y-2.5">
+            <span className="badge-rose rounded-full px-3 py-1 text-xs font-medium inline-block">
+              Error <span className="font-mono tabular-nums">404</span>
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-semibold text-[var(--text-primary)] tracking-tight">
+              Endpoint Not Found
+            </h1>
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              The requested telemetry route does not exist or has been relocated to another sentinel sector.
+            </p>
+          </div>
 
-          <Link
-            to="/status"
-            className="w-full sm:w-auto px-5 py-3 btn-secondary text-xs flex items-center justify-center space-x-2"
-          >
-            <Activity className="w-4 h-4 text-emerald-400" />
-            <span>[ PUBLIC STATUS ]</span>
-          </Link>
+          <div className="relative flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+            <Link
+              to="/"
+              className="btn-primary rounded-full w-full sm:w-auto px-5 py-2.5 text-sm font-semibold flex items-center justify-center gap-2"
+            >
+              <Home className="w-4 h-4" />
+              <span>Return Home</span>
+            </Link>
+
+            <Link
+              to="/status"
+              className="btn-secondary rounded-full w-full sm:w-auto px-5 py-2.5 text-sm font-medium flex items-center justify-center gap-2"
+            >
+              <Activity className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
+              <span>Public Status</span>
+            </Link>
+          </div>
         </div>
       </main>
 
-      <footer className="hidden md:block py-6 text-center text-[11px] text-zinc-600 border-t-2 border-zinc-800">
-        Uptime Tracker For Crystal Studio Labs • Sentinel Telemetry
+      <footer className="hidden md:block py-6 text-center text-xs text-[var(--text-muted)] border-t border-[var(--glass-border)]">
+        Uptime Tracker for Crystal Studio Labs • Sentinel Telemetry
       </footer>
     </div>
   );

@@ -1,21 +1,18 @@
 import React, { useState, useEffect } from "react";
-import { 
-  X, 
-  Plus, 
-  Globe, 
-  Clock, 
-  Radio, 
-  Eye, 
-  EyeOff, 
+import {
+  X,
+  Plus,
+  Globe,
+  Clock,
+  Radio,
+  Eye,
+  EyeOff,
   Server,
-  ShieldCheck,
-  Search,
   Check,
   Copy,
   CheckCircle2,
-  ArrowRight,
   ChevronDown,
-  Sliders
+  Sliders,
 } from "lucide-react";
 import { useToast } from "../lib/ToastContext";
 
@@ -52,7 +49,7 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
         .then((r) => r.json())
         .then((data) => {
           if (data && data.groups && Array.isArray(data.groups)) {
-            const names = data.groups.map((g: any) => g.name);
+            const names = data.groups.map((g: { name: string }) => g.name);
             if (!names.includes("Production")) names.unshift("Production");
             setAvailableGroups(names);
           }
@@ -127,8 +124,8 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
       setShowAdvanced(false);
       onCreated();
       setCreatedTarget(data.service);
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to create target");
     } finally {
       setIsSubmitting(false);
     }
@@ -137,8 +134,8 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
   // If newly created, present clear confirmation with optional SDK prompt
   if (createdTarget) {
     return (
-      <div 
-        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 font-mono text-xs overflow-y-auto"
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/45 dark:bg-black/65 backdrop-blur-md overflow-y-auto"
         onClick={(e) => {
           if (e.target === e.currentTarget) {
             setCreatedTarget(null);
@@ -148,18 +145,19 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
         role="dialog"
         aria-modal="true"
       >
-        <div className="bg-[#0b0f17] border-2 border-emerald-500 shadow-[6px_6px_0px_#10b981] max-w-lg w-full max-h-[90vh] my-auto flex flex-col relative">
-          <div className="p-4 sm:p-5 border-b-2 border-zinc-800 flex items-center justify-between shrink-0">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-emerald-950 border-2 border-emerald-400 flex items-center justify-center text-emerald-400 font-bold shrink-0">
+        <div className="glass-modal rounded-3xl max-w-lg w-full max-h-[90vh] my-auto flex flex-col overflow-hidden relative animate-in fade-in zoom-in-95 duration-150">
+          {/* Header */}
+          <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-[var(--glass-border)] flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                 <Check className="w-4 h-4" />
               </div>
-              <div>
-                <h2 className="text-sm sm:text-base font-black text-white uppercase tracking-tight">
+              <div className="min-w-0">
+                <h2 className="text-base font-semibold text-[var(--text-primary)] tracking-tight truncate">
                   Target Registered &amp; Active
                 </h2>
-                <p className="text-[10px] text-emerald-400 font-mono">
-                  [SYNTHETIC MONITORING LIVE // ZERO CODE CHANGES REQUIRED]
+                <p className="text-xs text-emerald-600 dark:text-emerald-400">
+                  Synthetic monitoring is live — zero code changes required
                 </p>
               </div>
             </div>
@@ -168,33 +166,44 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
                 setCreatedTarget(null);
                 onClose();
               }}
-              className="p-1.5 bg-zinc-900 border border-zinc-700 text-zinc-400 hover:text-white"
+              className="glass-pill w-8 h-8 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition shrink-0"
               aria-label="Close modal"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
-            <div className="p-3 bg-black border border-zinc-800 space-y-2">
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-zinc-400 uppercase font-bold">TARGET:</span>
-                <span className="text-white font-black truncate max-w-[240px]">{createdTarget.name}</span>
+          {/* Scrollable Body */}
+          <div className="px-5 py-5 sm:px-6 overflow-y-auto flex-1 space-y-4">
+            <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-surface)] p-4 space-y-3">
+              <div className="flex justify-between items-center gap-3 text-sm">
+                <span className="text-[var(--text-muted)] text-xs font-medium">Target</span>
+                <span className="text-[var(--text-primary)] font-semibold truncate max-w-[260px]">
+                  {createdTarget.name}
+                </span>
               </div>
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-zinc-400 uppercase font-bold">PROTOCOL:</span>
-                <span className="text-cyan-400 font-mono font-bold uppercase">{createdTarget.type}</span>
+              <div className="flex justify-between items-center gap-3 text-sm">
+                <span className="text-[var(--text-muted)] text-xs font-medium">Protocol</span>
+                <span className="glass-pill px-2.5 py-0.5 text-[11px] font-medium text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 bg-cyan-500/10 uppercase">
+                  {createdTarget.type}
+                </span>
               </div>
               {createdTarget.endpoint && (
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-zinc-400 uppercase font-bold">ENDPOINT:</span>
-                  <span className="text-zinc-300 font-mono truncate max-w-[240px]">{createdTarget.endpoint}</span>
+                <div className="flex justify-between items-center gap-3 text-sm">
+                  <span className="text-[var(--text-muted)] text-xs font-medium">Endpoint</span>
+                  <span className="text-[var(--text-secondary)] font-mono tabular-nums text-xs truncate max-w-[260px]">
+                    {createdTarget.endpoint}
+                  </span>
                 </div>
               )}
-              <div className="pt-2 border-t border-zinc-800 flex justify-between items-center">
-                <div>
-                  <span className="text-[10px] text-zinc-400 block font-bold uppercase">TARGET API KEY:</span>
-                  <code className="text-emerald-300 font-mono font-bold text-xs">{createdTarget.api_key}</code>
+              <div className="pt-3 border-t border-[var(--glass-border)] flex justify-between items-center gap-3">
+                <div className="min-w-0">
+                  <span className="text-[11px] text-[var(--text-muted)] font-medium block mb-0.5">
+                    Target API Key
+                  </span>
+                  <code className="text-emerald-700 dark:text-emerald-300 font-mono tabular-nums font-semibold text-xs break-all">
+                    {createdTarget.api_key}
+                  </code>
                 </div>
                 <button
                   type="button"
@@ -204,26 +213,32 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
                     toast.success("API key copied to clipboard!");
                     setTimeout(() => setCopiedKey(false), 2000);
                   }}
-                  className="px-2.5 py-1 bg-zinc-900 border border-zinc-700 hover:border-emerald-400 text-xs text-zinc-200 font-bold flex items-center gap-1"
+                  className="btn-secondary rounded-full px-3.5 py-1.5 text-xs font-medium flex items-center gap-1.5 shrink-0"
                 >
-                  {copiedKey ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3 text-emerald-400" />}
-                  <span>{copiedKey ? "COPIED" : "COPY"}</span>
+                  {copiedKey ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5 text-emerald-500" />
+                  )}
+                  <span>{copiedKey ? "Copied" : "Copy"}</span>
                 </button>
               </div>
             </div>
 
-            <div className="p-3 bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-300 space-y-1">
-              <p className="font-bold text-emerald-400 flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                <span>Outbound synthetic probing is active right now.</span>
+            <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4 space-y-1.5">
+              <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>Outbound synthetic probing is active right now</span>
               </p>
-              <p className="text-zinc-400 text-[10px] leading-relaxed">
-                Heimdall probes this target automatically. Connecting your external application code via our SDK is strictly <strong>optional</strong> — use it only if you want your backend server to report startup, push custom heartbeats, or notify Heimdall during graceful restarts.
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                Heimdall probes this target automatically. Connecting your application code via our SDK is strictly{" "}
+                <strong className="text-[var(--text-primary)] font-semibold">optional</strong> — use it only if you want your backend to report startup, push signed heartbeats, or notify Heimdall during graceful restarts.
               </p>
             </div>
           </div>
 
-          <div className="p-3 sm:p-4 border-t-2 border-zinc-800 bg-[#080c12] shrink-0 flex flex-col sm:flex-row items-center justify-end gap-2">
+          {/* Sticky Footer */}
+          <div className="px-5 py-4 sm:px-6 border-t border-[var(--glass-border)] bg-[var(--glass-surface)] backdrop-blur-xl shrink-0 flex flex-col sm:flex-row items-center justify-end gap-2.5">
             {onOpenSdk && (
               <button
                 type="button"
@@ -233,10 +248,10 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
                   onClose();
                   onOpenSdk(target);
                 }}
-                className="w-full sm:w-auto px-4 py-2 bg-purple-950/80 hover:bg-purple-900 border border-purple-500 text-purple-200 text-xs font-bold uppercase flex items-center justify-center gap-1.5 shadow-[2px_2px_0px_#000]"
+                className="w-full sm:w-auto btn-secondary rounded-full px-4 py-2 text-xs font-medium flex items-center justify-center gap-1.5 text-purple-700 dark:text-purple-300 border-purple-500/35 bg-purple-500/10 hover:bg-purple-500/20"
               >
-                <Radio className="w-3.5 h-3.5 text-purple-400 animate-pulse" />
-                <span>VIEW SDK SNIPPET (OPTIONAL)</span>
+                <Radio className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                <span>View SDK Snippet</span>
               </button>
             )}
             <button
@@ -245,9 +260,9 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
                 setCreatedTarget(null);
                 onClose();
               }}
-              className="w-full sm:w-auto px-5 py-2 btn-primary text-xs font-black uppercase flex items-center justify-center gap-1.5"
+              className="w-full sm:w-auto btn-primary rounded-full px-5 py-2 text-xs font-semibold flex items-center justify-center gap-1.5"
             >
-              <span>[ DONE // GO TO DASHBOARD ]</span>
+              <span>Done</span>
             </button>
           </div>
         </div>
@@ -256,32 +271,33 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
   }
 
   return (
-    <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 font-mono text-xs overflow-y-auto"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/45 dark:bg-black/65 backdrop-blur-md overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
       role="dialog"
       aria-modal="true"
     >
-      <div className="bg-[#0b0f17] border-2 border-zinc-600 shadow-[6px_6px_0px_#000000] max-w-lg w-full max-h-[90vh] my-auto flex flex-col relative">
-        <div className="p-4 sm:p-5 border-b-2 border-zinc-800 flex items-center justify-between shrink-0">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-zinc-900 border border-emerald-400 flex items-center justify-center text-emerald-400 font-bold shrink-0">
+      <div className="glass-modal rounded-3xl max-w-lg w-full max-h-[90vh] my-auto flex flex-col overflow-hidden relative animate-in fade-in zoom-in-95 duration-150">
+        {/* Header */}
+        <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-[var(--glass-border)] flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
               <Plus className="w-4 h-4" />
             </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-black text-white uppercase tracking-tight">
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold text-[var(--text-primary)] tracking-tight truncate">
                 Register Telemetry Target
               </h2>
-              <p className="text-[10px] text-zinc-400 font-sans hidden sm:block">
-                Synthetic multi-protocol monitoring: HTTP(S), TCP Port, Cron Push, Crash Sink
+              <p className="text-xs text-[var(--text-muted)] hidden sm:block">
+                HTTP(S), TCP port, cron push, and crash sink monitoring
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 bg-zinc-900 border border-zinc-700 text-zinc-400 hover:text-white shrink-0"
+            className="glass-pill w-8 h-8 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition shrink-0"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -289,10 +305,11 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
-          <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
-            <div>
-              <label className="block text-zinc-400 text-[10px] font-mono mb-1 font-bold uppercase">
-                // SERVICE / PROJECT NAME //
+          {/* Scrollable Body */}
+          <div className="px-5 py-5 sm:px-6 overflow-y-auto flex-1 space-y-5">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-medium text-[var(--text-secondary)]">
+                Service / Project Name
               </label>
               <input
                 type="text"
@@ -301,31 +318,31 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
                 placeholder="e.g. Platform API Gateway, Postgres Internal, Billing Worker"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full p-2.5 bg-black border-2 border-zinc-700 text-white font-mono text-xs focus:border-cyan-400 outline-none"
+                className="glass-input w-full px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
               />
             </div>
 
-            <div>
-              <label className="block text-zinc-400 text-[10px] font-mono mb-1 font-bold uppercase">
-                // PROJECT / ENVIRONMENT GROUP //
+            <div className="space-y-1.5">
+              <label className="block text-xs font-medium text-[var(--text-secondary)]">
+                Project / Environment Group
               </label>
               <input
                 type="text"
                 placeholder="e.g. Production, Campus Relay, KrishiSetu, Internal APIs"
                 value={groupName}
                 onChange={(e) => setGroupName(e.target.value)}
-                className="w-full p-2 bg-black border border-zinc-700 text-white font-mono text-xs focus:border-cyan-400 outline-none"
+                className="glass-input w-full px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
               />
-              <div className="flex flex-wrap gap-1.5 pt-1.5">
+              <div className="flex flex-wrap gap-1.5 pt-1">
                 {availableGroups.map((tag) => (
                   <button
                     type="button"
                     key={tag}
                     onClick={() => setGroupName(tag)}
-                    className={`px-2 py-0.5 text-[9px] font-bold border transition ${
+                    className={`rounded-full px-3 py-1 text-[11px] font-medium border transition ${
                       groupName === tag
-                        ? "bg-cyan-950 border-cyan-400 text-cyan-300"
-                        : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white"
+                        ? "bg-cyan-500/15 border-cyan-500/45 text-cyan-700 dark:text-cyan-300"
+                        : "bg-[var(--glass-surface)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)]"
                     }`}
                   >
                     {tag}
@@ -334,9 +351,9 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
               </div>
             </div>
 
-            <div>
-              <label className="block text-zinc-400 text-[10px] font-mono mb-1 font-bold uppercase">
-                // MONITOR PROTOCOL &amp; TYPE //
+            <div className="space-y-2">
+              <label className="block text-xs font-medium text-[var(--text-secondary)]">
+                Monitor Protocol &amp; Type
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[
@@ -351,16 +368,18 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
                     <button
                       key={t.id}
                       type="button"
-                      onClick={() => setType(t.id as any)}
-                      className={`p-2 border-2 text-center flex flex-col items-center justify-center space-y-1 transition ${
+                      onClick={() =>
+                        setType(t.id as "http-poll" | "port-check" | "deadman-cron" | "webhook-sink")
+                      }
+                      className={`rounded-2xl p-3 border text-center flex flex-col items-center justify-center gap-1 transition ${
                         isSelected
-                          ? "bg-zinc-800 border-emerald-400 text-emerald-300 font-bold shadow-[2px_2px_0px_#000]"
-                          : "bg-black border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700"
+                          ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-700 dark:text-emerald-300 shadow-sm"
+                          : "bg-[var(--glass-surface)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)]"
                       }`}
                     >
                       <Icon className="w-4 h-4" />
-                      <span className="text-[10px] font-bold uppercase">{t.label}</span>
-                      <span className="text-[8px] text-zinc-500">{t.desc}</span>
+                      <span className="text-xs font-semibold">{t.label}</span>
+                      <span className="text-[10px] text-[var(--text-muted)]">{t.desc}</span>
                     </button>
                   );
                 })}
@@ -368,9 +387,9 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
             </div>
 
             {type === "http-poll" && (
-              <div>
-                <label className="block text-zinc-400 text-[10px] font-mono mb-1 font-bold uppercase">
-                  // ENDPOINT URL (HTTP / HTTPS) //
+              <div className="space-y-1.5">
+                <label className="block text-xs font-medium text-[var(--text-secondary)]">
+                  Endpoint URL (HTTP / HTTPS)
                 </label>
                 <input
                   type="url"
@@ -378,34 +397,41 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
                   placeholder="https://api.crystalstudio.labs/health"
                   value={endpoint}
                   onChange={(e) => setEndpoint(e.target.value)}
-                  className="w-full p-2.5 bg-black border-2 border-zinc-700 text-white font-mono text-xs focus:border-cyan-400 outline-none"
+                  className="glass-input w-full px-3.5 py-2.5 text-sm font-mono tabular-nums text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                 />
-                <div className="flex items-center gap-1.5 mt-1.5 text-[10px] text-zinc-400">
-                  <span className="text-cyan-400 font-bold">[TIP]</span>
-                  <span>Supabase REST API: use <button type="button" onClick={() => setEndpoint("https://<project-ref>.supabase.co/rest/v1/")} className="text-cyan-300 underline font-mono">https://&lt;ref&gt;.supabase.co/rest/v1/</button></span>
-                </div>
+                <p className="text-[11px] text-[var(--text-muted)] pt-0.5 leading-relaxed">
+                  <span className="text-cyan-600 dark:text-cyan-400 font-semibold">Tip:</span>{" "}
+                  For Supabase REST API, use{" "}
+                  <button
+                    type="button"
+                    onClick={() => setEndpoint("https://<project-ref>.supabase.co/rest/v1/")}
+                    className="text-cyan-700 dark:text-cyan-300 underline font-mono"
+                  >
+                    https://&lt;ref&gt;.supabase.co/rest/v1/
+                  </button>
+                </p>
               </div>
             )}
 
             {type === "port-check" && (
-              <div className="space-y-3">
+              <div className="space-y-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-surface)] p-4">
                 <div className="grid grid-cols-3 gap-3">
-                  <div className="col-span-2">
-                    <label className="block text-zinc-400 text-[10px] font-mono mb-1 font-bold uppercase">
-                      HOSTNAME / IP ADDRESS
+                  <div className="col-span-2 space-y-1.5">
+                    <label className="block text-xs font-medium text-[var(--text-secondary)]">
+                      Hostname / IP Address
                     </label>
                     <input
                       type="text"
                       required
-                      placeholder="db.internal.crystal or aws-0-us-east-1.pooler.supabase.com"
+                      placeholder="db.internal.crystal or pooler.supabase.com"
                       value={endpoint}
                       onChange={(e) => setEndpoint(e.target.value)}
-                      className="w-full p-2 bg-black border-2 border-zinc-700 text-white font-mono text-xs focus:border-cyan-400 outline-none"
+                      className="glass-input w-full px-3 py-2 text-xs font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                     />
                   </div>
-                  <div>
-                    <label className="block text-zinc-400 text-[10px] font-mono mb-1 font-bold uppercase">
-                      PORT NUMBER
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-medium text-[var(--text-secondary)]">
+                      Port
                     </label>
                     <input
                       type="number"
@@ -413,11 +439,11 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
                       placeholder="6543"
                       value={port}
                       onChange={(e) => setPort(e.target.value)}
-                      className="w-full p-2 bg-black border-2 border-zinc-700 text-white font-mono text-xs focus:border-cyan-400 outline-none"
+                      className="glass-input w-full px-3 py-2 text-xs font-mono tabular-nums text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                     />
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5 pt-1">
+                <div className="flex flex-wrap gap-1.5">
                   {[
                     { label: "Supabase Pooler (6543)", p: "6543" },
                     { label: "Postgres (5432)", p: "5432" },
@@ -429,10 +455,10 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
                       key={preset.p}
                       type="button"
                       onClick={() => setPort(preset.p)}
-                      className={`px-2 py-0.5 text-[9px] font-mono border transition ${
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-medium font-mono tabular-nums border transition ${
                         port === preset.p
-                          ? "bg-indigo-950 text-indigo-300 border-indigo-500 font-bold"
-                          : "bg-black text-zinc-400 border-zinc-800 hover:text-white"
+                          ? "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/45"
+                          : "bg-[var(--glass-surface)] text-[var(--text-secondary)] border-[var(--glass-border)] hover:text-[var(--text-primary)]"
                       }`}
                     >
                       {preset.label}
@@ -443,11 +469,11 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
             )}
 
             {type === "deadman-cron" && (
-              <div className="space-y-3">
+              <div className="space-y-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-surface)] p-4">
                 <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-zinc-400 text-[10px] font-mono mb-1 font-bold uppercase">
-                      EXPECTED INTERVAL (SEC)
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-medium text-[var(--text-secondary)]">
+                      Expected Interval (sec)
                     </label>
                     <input
                       type="number"
@@ -455,12 +481,12 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
                       placeholder="86400 (24h)"
                       value={expectedIntervalSec}
                       onChange={(e) => setExpectedIntervalSec(e.target.value)}
-                      className="w-full p-2 bg-black border-2 border-zinc-700 text-white font-mono text-xs focus:border-cyan-400 outline-none"
+                      className="glass-input w-full px-3 py-2 text-xs font-mono tabular-nums text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                     />
                   </div>
-                  <div>
-                    <label className="block text-zinc-400 text-[10px] font-mono mb-1 font-bold uppercase">
-                      GRACE PERIOD (SEC)
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-medium text-[var(--text-secondary)]">
+                      Grace Period (sec)
                     </label>
                     <input
                       type="number"
@@ -468,11 +494,11 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
                       placeholder="300 (5m)"
                       value={gracePeriodSec}
                       onChange={(e) => setGracePeriodSec(e.target.value)}
-                      className="w-full p-2 bg-black border-2 border-zinc-700 text-white font-mono text-xs focus:border-cyan-400 outline-none"
+                      className="glass-input w-full px-3 py-2 text-xs font-mono tabular-nums text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                     />
                   </div>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   {[
                     { label: "5 Min", sec: "300" },
                     { label: "1 Hour", sec: "3600" },
@@ -483,10 +509,10 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
                       key={preset.sec}
                       type="button"
                       onClick={() => setExpectedIntervalSec(preset.sec)}
-                      className={`px-2 py-1 text-[9px] font-mono border ${
+                      className={`rounded-full px-3 py-1 text-[11px] font-medium border transition ${
                         expectedIntervalSec === preset.sec
-                          ? "bg-emerald-950 text-emerald-300 border-emerald-500 font-bold"
-                          : "bg-black text-zinc-400 border-zinc-800 hover:text-white"
+                          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/45"
+                          : "bg-[var(--glass-surface)] text-[var(--text-secondary)] border-[var(--glass-border)] hover:text-[var(--text-primary)]"
                       }`}
                     >
                       {preset.label}
@@ -497,67 +523,69 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
             )}
 
             {/* Collapsible Advanced Configuration Section */}
-            <div className="border border-zinc-800 bg-black/60">
+            <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-surface)] overflow-hidden">
               <button
                 type="button"
                 onClick={() => setShowAdvanced(!showAdvanced)}
-                className="w-full p-2.5 flex items-center justify-between text-left hover:bg-zinc-900/60 transition"
+                className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-[var(--glass-surface-hover)] transition"
               >
-                <div className="flex items-center space-x-2 text-zinc-300">
-                  <Sliders className="w-3.5 h-3.5 text-cyan-400" />
-                  <span className="text-[11px] font-bold uppercase tracking-wider">
-                    Advanced Probe &amp; Alert Settings
-                  </span>
+                <div className="flex items-center gap-2 text-[var(--text-primary)]">
+                  <Sliders className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+                  <span className="text-xs font-semibold">Advanced Probe &amp; Alert Settings</span>
                 </div>
-                <div className="flex items-center space-x-1.5 text-[10px] text-zinc-400 font-mono">
-                  <span>{showAdvanced ? "Hide settings" : "Interval, retries & assertions"}</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showAdvanced ? "rotate-180" : ""}`} />
+                <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+                  <span className="hidden sm:inline">
+                    {showAdvanced ? "Hide" : "Interval, retries & assertions"}
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform duration-200 ${showAdvanced ? "rotate-180" : ""}`}
+                  />
                 </div>
               </button>
 
               {showAdvanced && (
-                <div className="p-3 border-t border-zinc-800 space-y-3 bg-zinc-950/70 animate-in fade-in duration-150">
+                <div className="p-4 border-t border-[var(--glass-border)] space-y-4 animate-in fade-in duration-150">
                   {type === "http-poll" && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-zinc-400 text-[10px] font-mono mb-1 font-bold uppercase">
-                          EXPECTED STATUS CODE
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-medium text-[var(--text-secondary)]">
+                          Expected Status Code
                         </label>
                         <input
                           type="text"
                           placeholder="200-299 or 200, 301"
                           value={expectedStatusCode}
                           onChange={(e) => setExpectedStatusCode(e.target.value)}
-                          className="w-full p-2 bg-black border border-zinc-700 text-white font-mono text-xs focus:border-cyan-400 outline-none"
+                          className="glass-input w-full px-3 py-2 text-xs font-mono tabular-nums text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                         />
-                        <span className="text-[9px] text-zinc-500 mt-0.5 block">Default: 200-299</span>
+                        <span className="text-[10px] text-[var(--text-muted)] block">Default: 200-299</span>
                       </div>
 
-                      <div>
-                        <label className="block text-zinc-400 text-[10px] font-mono mb-1 font-bold uppercase">
-                          ASSERT KEYWORD IN BODY
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-medium text-[var(--text-secondary)]">
+                          Assert Keyword in Body
                         </label>
                         <input
                           type="text"
                           placeholder="e.g. Operational, OK"
                           value={keyword}
                           onChange={(e) => setKeyword(e.target.value)}
-                          className="w-full p-2 bg-black border border-zinc-700 text-white font-mono text-xs focus:border-cyan-400 outline-none"
+                          className="glass-input w-full px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                         />
-                        <span className="text-[9px] text-zinc-500 mt-0.5 block">Fails if string missing</span>
+                        <span className="text-[10px] text-[var(--text-muted)] block">Fails if string missing</span>
                       </div>
                     </div>
                   )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-zinc-400 text-[10px] font-mono mb-1 font-bold uppercase">
-                        CHECK INTERVAL (SEC)
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-medium text-[var(--text-secondary)]">
+                        Check Interval
                       </label>
                       <select
                         value={pollIntervalSec}
                         onChange={(e) => setPollIntervalSec(e.target.value)}
-                        className="w-full p-2 bg-black border border-zinc-700 text-white font-mono text-xs focus:border-cyan-400 outline-none"
+                        className="glass-input w-full px-3 py-2 text-xs font-mono tabular-nums text-[var(--text-primary)]"
                       >
                         <option value="20">20s (Real-time)</option>
                         <option value="30">30s (Rapid)</option>
@@ -567,14 +595,14 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
                       </select>
                     </div>
 
-                    <div>
-                      <label className="block text-zinc-400 text-[10px] font-mono mb-1 font-bold uppercase">
-                        RETRIES BEFORE OUTAGE ALARM
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-medium text-[var(--text-secondary)]">
+                        Retries Before Alarm
                       </label>
                       <select
                         value={retryCount}
                         onChange={(e) => setRetryCount(e.target.value)}
-                        className="w-full p-2 bg-black border border-zinc-700 text-white font-mono text-xs focus:border-cyan-400 outline-none"
+                        className="glass-input w-full px-3 py-2 text-xs text-[var(--text-primary)]"
                       >
                         <option value="1">1 Failure (Instant Alarm)</option>
                         <option value="2">2 Failures (Standard Debounce)</option>
@@ -584,26 +612,32 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
                     </div>
                   </div>
 
-                  <div className="p-2.5 bg-black border border-zinc-800 flex items-center justify-between">
+                  <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--glass-input-bg)] px-3.5 py-3 flex items-center justify-between gap-3">
                     <div>
-                      <div className="flex items-center space-x-1.5 font-bold text-white text-[11px]">
-                        {isPublic ? <Eye className="w-3.5 h-3.5 text-emerald-400" /> : <EyeOff className="w-3.5 h-3.5 text-zinc-400" />}
-                        <span className="uppercase">PUBLISH TO PUBLIC STATUS BOARD</span>
+                      <div className="flex items-center gap-1.5 font-medium text-[var(--text-primary)] text-xs">
+                        {isPublic ? (
+                          <Eye className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                        ) : (
+                          <EyeOff className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+                        )}
+                        <span>Publish to Public Status Board</span>
                       </div>
-                      <p className="text-[10px] text-zinc-500 font-sans">
-                        {isPublic ? "Visible on /status with 30-day heartbeat strip" : "Operator eyes only (private)"}
+                      <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                        {isPublic
+                          ? "Visible on /status with 30-day heartbeat strip"
+                          : "Operator eyes only (private)"}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setIsPublic(!isPublic)}
-                      className={`px-2.5 py-1 font-mono font-bold text-[10px] border uppercase transition ${
+                      className={`rounded-full px-3 py-1 text-[11px] font-semibold border transition shrink-0 ${
                         isPublic
-                          ? "bg-emerald-950 text-emerald-300 border-emerald-400"
-                          : "bg-zinc-900 text-zinc-400 border-zinc-700"
+                          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/45"
+                          : "bg-[var(--glass-surface)] text-[var(--text-secondary)] border-[var(--glass-border)]"
                       }`}
                     >
-                      {isPublic ? "[PUBLIC]" : "[PRIVATE]"}
+                      {isPublic ? "Public" : "Private"}
                     </button>
                   </div>
                 </div>
@@ -611,31 +645,30 @@ export default function AddServiceModal({ isOpen, onClose, onCreated, onOpenSdk 
             </div>
 
             {/* Outbound synthetic reminder */}
-            <div className="p-2.5 bg-zinc-950 border border-zinc-800 text-[10px] text-zinc-400 flex items-start gap-2">
-              <Radio className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
-              <div>
-                <strong className="text-zinc-200 uppercase">Outbound Probing Active:</strong>{" "}
-                <span>
-                  Synthetic health polling starts automatically upon registration with zero code required.
-                </span>
-              </div>
+            <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/10 px-4 py-3 text-xs text-[var(--text-secondary)] flex items-start gap-2.5">
+              <Radio className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0 mt-0.5" />
+              <p className="leading-relaxed">
+                <strong className="text-[var(--text-primary)] font-semibold">Outbound probing active:</strong>{" "}
+                Synthetic health polling starts automatically upon registration with zero code required.
+              </p>
             </div>
           </div>
 
-          <div className="p-3 sm:p-4 border-t-2 border-zinc-800 bg-[#080c12] shrink-0 flex items-center justify-end space-x-2">
+          {/* Sticky Footer */}
+          <div className="px-5 py-4 sm:px-6 border-t border-[var(--glass-border)] bg-[var(--glass-surface)] backdrop-blur-xl shrink-0 flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 text-xs font-bold uppercase min-h-[38px]"
+              className="btn-secondary rounded-full px-4 py-2 text-xs font-medium min-h-[38px]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 btn-primary text-xs font-black uppercase min-h-[38px] flex items-center gap-1.5"
+              className="btn-primary rounded-full px-5 py-2 text-xs font-semibold min-h-[38px] flex items-center gap-1.5"
             >
-              {isSubmitting ? "Registering..." : "[ REGISTER TARGET ]"}
+              {isSubmitting ? "Registering…" : "Register Target"}
             </button>
           </div>
         </form>

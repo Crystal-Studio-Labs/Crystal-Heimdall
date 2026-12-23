@@ -1,30 +1,33 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
-import { 
-  ShieldCheck, 
-  ArrowLeft, 
+import {
+  ShieldCheck,
+  ArrowLeft,
   AlertCircle,
   Lock,
   LayoutDashboard,
   LogOut,
   CheckCircle2,
-  QrCode,
   Copy,
-  Check
+  Check,
+  Sun,
+  Moon
 } from "lucide-react";
 import { setAuthToken, getSessionInfo, clearAuthToken } from "../lib/api";
 import { useToast } from "../lib/ToastContext";
+import { getAppearanceMode, toggleAppearanceMode, AppearanceMode } from "../lib/theme";
 import SEO from "../components/SEO";
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();
-  
+
   const searchParams = new URLSearchParams(location.search);
   const isExplicitReauth = searchParams.get("reauth") === "true" || searchParams.get("switch") === "true";
-  
+
   const [session, setSession] = useState(() => getSessionInfo());
+  const [appearance, setAppearance] = useState<AppearanceMode>(() => getAppearanceMode());
   const [totpCode, setTotpCode] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -60,6 +63,10 @@ export default function LoginPage() {
     checkStatus();
   }, []);
 
+  const handleToggleAppearance = () => {
+    setAppearance(toggleAppearanceMode());
+  };
+
   const handleCopySecret = (secret: string) => {
     navigator.clipboard.writeText(secret);
     setCopiedSecret(true);
@@ -94,11 +101,12 @@ export default function LoginPage() {
       if (!res.ok) throw new Error(data.error || "2FA verification failed");
 
       setAuthToken(data.token);
-      toast.success("2FA verified • 7+ Day Operator session authorized!");
+      toast.success("2FA verified • Operator session authorized!");
       navigate("/dashboard");
-    } catch (err: any) {
-      setErrorMessage(err.message);
-      toast.error(err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "2FA verification failed";
+      setErrorMessage(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -112,40 +120,72 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070a0f] text-zinc-100 flex flex-col justify-between font-mono relative overflow-hidden">
-      <SEO 
+    <div className="min-h-screen text-[var(--text-primary)] flex flex-col justify-between relative overflow-x-clip">
+      <SEO
         title="Operator Authentication Gate // Crystal Heimdall"
         description="Direct Two-Factor Authentication (RFC 6238 TOTP) access gate for Crystal Studio Labs infrastructure operators."
         canonicalPath="/login"
         noIndex={true}
       />
-      {/* Top Bar */}
-      <header className="border-b-2 border-zinc-800 bg-[#070a0f] px-4 sm:px-6 h-14 flex items-center justify-between text-xs">
-        <Link to="/" className="text-zinc-400 hover:text-white flex items-center gap-2 transition font-bold">
-          <ArrowLeft className="w-4 h-4 text-emerald-400" />
-          <span>[ RETURN TO STATUS PAGE ]</span>
-        </Link>
-        <div className="flex items-center space-x-2 text-[11px] font-bold text-emerald-400">
-          <span className="w-1.5 h-1.5 bg-emerald-400 inline-block animate-pulse" />
-          <span>[ AUTH_PROTOCOL: 2FA_ENFORCED ]</span>
+
+      {/* Top Frosted Bar */}
+      <header className="px-3 sm:px-6 pt-3">
+        <div className="max-w-5xl mx-auto glass-panel rounded-full px-3.5 sm:px-5 h-14 flex items-center justify-between gap-3">
+          <Link
+            to="/"
+            className="glass-pill px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)] flex items-center gap-1.5 transition"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+            <span>Status Page</span>
+          </Link>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleToggleAppearance}
+              className="glass-pill p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)] transition"
+              title={appearance === "dark" ? "Switch to Light Frost Glass" : "Switch to Dark Liquid Glass"}
+              aria-label={appearance === "dark" ? "Switch to Light Frost Glass" : "Switch to Dark Liquid Glass"}
+            >
+              {appearance === "dark" ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-500" />}
+            </button>
+
+            <div className="badge-emerald rounded-full px-3 py-1 flex items-center gap-1.5 text-xs font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 inline-block animate-pulse" />
+              <span className="hidden sm:inline">2FA Enforced</span>
+              <span className="sm:hidden">2FA</span>
+            </div>
+          </div>
         </div>
       </header>
 
-      {/* Main 2FA Form Center */}
-      <main className="flex-1 flex items-center justify-center p-4 py-12">
-        <div className="w-full max-w-md bg-[#0b0f17] border-2 border-zinc-700 shadow-[6px_6px_0px_#000000] p-6 sm:p-8 space-y-6">
+      {/* Centered Frosted Glass Auth Card */}
+      <main className="flex-1 flex items-center justify-center p-4 py-10 sm:py-16">
+        <div className="glass-panel rounded-3xl w-full max-w-md p-6 sm:p-8 space-y-6 relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-emerald-400/20 blur-3xl"
+          />
+
           {/* Header */}
-          <div className="space-y-2 border-b-2 border-zinc-800 pb-5">
-            <div className="flex items-center justify-between">
-              <span className="px-2 py-0.5 text-[10px] bg-emerald-950 border border-emerald-500 text-emerald-400 font-bold uppercase">
-                {!isLocked ? "[FIRST-TIME SETUP] 2FA PAIRING" : "[GATE_01] 2FA DIRECT ACCESS"}
-              </span>
-              <span className="text-[10px] text-zinc-500">CRYSTAL STUDIO LABS</span>
+          <div className="relative space-y-3 text-center">
+            <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center mx-auto text-emerald-600 dark:text-emerald-400 shadow-[0_0_28px_rgba(16,185,129,0.22)]">
+              <ShieldCheck className="w-7 h-7" />
             </div>
-            <h1 className="text-xl sm:text-2xl font-black text-white uppercase tracking-tight">
+
+            <div className="flex items-center justify-center gap-2">
+              <span className="badge-emerald rounded-full px-3 py-0.5 text-[11px] font-medium">
+                {!isLocked ? "First-time setup" : "Direct access"}
+              </span>
+              <span className="glass-pill px-2.5 py-0.5 text-[11px] text-[var(--text-muted)]">
+                Crystal Studio Labs
+              </span>
+            </div>
+
+            <h1 className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
               {!isLocked ? "Setup 2FA Authenticator" : "Two-Factor Authentication"}
             </h1>
-            <p className="text-xs text-zinc-400 font-sans leading-relaxed">
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
               {!isLocked
                 ? "Scan this QR code with your authenticator app, then enter the 6-digit rolling code below to permanently seal and pair your credentials."
                 : "Enter the rolling 6-digit TOTP code from your paired authenticator app."}
@@ -154,30 +194,30 @@ export default function LoginPage() {
 
           {/* First-Time QR Code Display */}
           {!isLocked && qrData && (
-            <div className="p-4 bg-black border-2 border-emerald-500/80 shadow-[4px_4px_0px_#10b981] space-y-3 flex flex-col items-center text-center">
-              <div className="p-2 bg-white border border-zinc-200 shadow-sm">
+            <div className="relative glass-card rounded-2xl p-4 space-y-3.5 flex flex-col items-center text-center border-emerald-500/30">
+              <div className="p-2.5 bg-white rounded-2xl shadow-sm border border-black/5">
                 <img
                   src={qrData.qrDataUrl}
                   alt="2FA Pairing QR Code"
-                  className="w-44 h-44 block"
+                  className="w-44 h-44 block rounded-lg"
                 />
               </div>
 
-              <div className="space-y-1 w-full text-left">
-                <span className="text-[10px] text-zinc-500 font-mono uppercase block">
-                  Manual Base32 Secret Key:
+              <div className="space-y-1.5 w-full text-left">
+                <span className="text-xs text-[var(--text-muted)] font-medium block">
+                  Manual Base32 secret key
                 </span>
-                <div className="flex items-center gap-1.5 bg-zinc-950 border border-zinc-800 p-2 text-xs font-mono">
-                  <span className="text-emerald-400 font-bold tracking-wider truncate flex-1 select-all">
+                <div className="glass-input rounded-xl flex items-center gap-2 px-3 py-2 text-xs font-mono">
+                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold tracking-wider truncate flex-1 select-all">
                     {qrData.secret}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopySecret(qrData.secret)}
-                    className="p-1 px-2 bg-zinc-900 border border-zinc-700 hover:border-emerald-400 text-[10px] text-zinc-300 hover:text-white uppercase font-bold flex items-center gap-1"
+                    className="glass-pill px-2.5 py-1 text-[11px] font-sans font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 shrink-0 transition"
                   >
-                    {copiedSecret ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                    <span>{copiedSecret ? "COPIED" : "COPY"}</span>
+                    {copiedSecret ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                    <span>{copiedSecret ? "Copied" : "Copy"}</span>
                   </button>
                 </div>
               </div>
@@ -186,67 +226,71 @@ export default function LoginPage() {
 
           {/* Error Banner */}
           {errorMessage && (
-            <div className="p-3.5 bg-rose-950/60 border-2 border-rose-600 text-rose-300 text-xs font-mono flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+            <div className="relative rounded-2xl p-3.5 bg-rose-500/12 border border-rose-500/35 text-rose-700 dark:text-rose-300 text-sm flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5" />
               <span className="leading-snug">{errorMessage}</span>
             </div>
           )}
 
-          {/* Active Session Notice Banner if session is currently valid */}
+          {/* Active Session Notice Banner */}
           {session.isValid && (
-            <div className="p-4 bg-emerald-950/50 border-2 border-emerald-500 text-emerald-300 space-y-3 font-mono shadow-[2px_2px_0px_#000]">
-              <div className="flex items-center justify-between text-xs font-bold">
-                <span className="flex items-center gap-1.5 text-emerald-400">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  [ ACTIVE OPERATOR SESSION ]
+            <div className="relative rounded-2xl p-4 bg-emerald-500/10 border border-emerald-500/30 space-y-3">
+              <div className="flex items-center justify-between text-xs font-medium">
+                <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Active operator session</span>
                 </span>
-                <span className="text-[10px] bg-emerald-900/80 px-2 py-0.5 border border-emerald-400">
-                  ~{session.daysRemaining}d VALID
+                <span className="badge-emerald rounded-full px-2.5 py-0.5 text-[11px] font-mono tabular-nums">
+                  ~{session.daysRemaining}d left
                 </span>
               </div>
-              <p className="text-xs text-zinc-300 font-sans">
-                You are currently authenticated as <strong>{session.operator}</strong>. Your session is remembered and remains valid for at least 7 days.
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                Signed in as <strong className="text-[var(--text-primary)]">{session.operator}</strong>. Your session remains valid for at least 7 days.
               </p>
               <div className="flex flex-col sm:flex-row gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => navigate("/dashboard")}
-                  className="flex-1 py-2.5 bg-emerald-400 hover:bg-emerald-300 text-black font-bold text-xs uppercase flex items-center justify-center gap-2 shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
+                  className="btn-primary rounded-full flex-1 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5" />
-                  <span>[ RETURN TO COMMAND DECK ]</span>
+                  <span>Command Deck</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleSwitchOperator}
-                  className="px-3 py-2.5 bg-zinc-900 hover:bg-rose-950 border border-zinc-700 hover:border-rose-600 text-zinc-400 hover:text-rose-300 font-bold text-xs uppercase flex items-center justify-center gap-1.5 shadow-[2px_2px_0px_#000]"
+                  className="btn-secondary rounded-full px-4 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  <span>SWITCH OPERATOR</span>
+                  <span>Switch</span>
                 </button>
               </div>
             </div>
           )}
 
           {/* Direct 2FA Code Input Form */}
-          <form onSubmit={handleSubmit2Fa} className="space-y-5">
+          <form onSubmit={handleSubmit2Fa} className="relative space-y-5">
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-[10px] text-zinc-400 font-bold">
-                <span>// 6-DIGIT ROLLING TOTP CODE //</span>
-                <span className="text-emerald-400 font-mono flex items-center gap-1 text-[10px]">
-                  <Lock className="w-3 h-3 text-emerald-400" />
-                  <span>{!isLocked ? "[ PAIRING PENDING ]" : "[ LOCKED & ACTIVE ]"}</span>
+              <div className="flex items-center justify-between text-xs">
+                <label htmlFor="totp-code-input" className="text-[var(--text-secondary)] font-medium">
+                  6-digit verification code
+                </label>
+                <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1 text-[11px] font-medium">
+                  <Lock className="w-3 h-3" />
+                  <span>{!isLocked ? "Pairing pending" : "Sealed & active"}</span>
                 </span>
               </div>
               <input
+                id="totp-code-input"
                 type="text"
                 inputMode="numeric"
                 pattern="[0-9]*"
+                autoComplete="one-time-code"
                 maxLength={6}
-                placeholder="------"
+                placeholder="••••••"
                 value={totpCode}
                 onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ""))}
-                className="w-full p-3.5 bg-black border-2 border-emerald-500/80 text-emerald-400 font-mono text-center tracking-[0.6em] text-3xl font-black shadow-[inset_2px_2px_0px_#000] outline-none focus:border-cyan-400"
+                className="glass-input rounded-2xl w-full py-4 px-4 text-center font-mono tabular-nums tracking-[0.5em] text-3xl sm:text-4xl font-semibold text-emerald-600 dark:text-emerald-400 placeholder:text-[var(--text-muted)] placeholder:tracking-[0.35em] focus:border-emerald-500/60"
                 autoFocus
               />
             </div>
@@ -254,21 +298,26 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isSubmitting || totpCode.length < 6}
-              className="w-full py-4 btn-primary text-xs flex items-center justify-center gap-2 uppercase tracking-wider"
+              className="btn-primary rounded-full w-full py-3.5 text-sm font-semibold flex items-center justify-center gap-2 shadow-[0_10px_28px_rgba(16,185,129,0.28)] disabled:opacity-50 disabled:cursor-not-allowed transition"
             >
-              <span>{isSubmitting ? "Authorizing Session..." : !isLocked ? "[ PAIR & AUTHORIZE OPERATOR ]" : "[ VERIFY & AUTHORIZE OPERATOR ]"}</span>
+              <span>
+                {isSubmitting
+                  ? "Authorizing session…"
+                  : !isLocked
+                  ? "Pair & Authorize Operator"
+                  : "Verify & Sign In"}
+              </span>
               <ShieldCheck className="w-4 h-4" />
             </button>
 
-            {/* Bottom Bar: Secure Lockdown indicators */}
-            <div className="pt-3 border-t-2 border-zinc-800 flex items-center justify-between text-xs">
-              <span className="text-zinc-500 font-mono flex items-center gap-1.5 text-[11px]">
-                <Lock className="w-3.5 h-3.5 text-emerald-400" />
-                <span>{!isLocked ? "Unsealed Setup Mode" : "Pairing Sealed • Deployed Guard"}</span>
+            <div className="pt-4 border-t border-[var(--glass-border)] flex items-center justify-between text-xs text-[var(--text-muted)]">
+              <span className="flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+                <span>{!isLocked ? "Unsealed setup mode" : "Pairing sealed"}</span>
               </span>
 
-              <span className="text-[10px] text-zinc-500 font-mono">
-                RFC 6238 • 30s Steps
+              <span className="font-mono tabular-nums text-[11px]">
+                RFC 6238 • 30s
               </span>
             </div>
           </form>
@@ -276,8 +325,8 @@ export default function LoginPage() {
       </main>
 
       {/* Footer (Desktop Only) */}
-      <footer className="hidden md:block border-t-2 border-zinc-800 bg-black py-4 text-center text-[11px] text-zinc-500 font-mono">
-        Uptime Tracker For Crystal Studio Labs • 2-Factor Authentication Only
+      <footer className="hidden md:block border-t border-[var(--glass-border)] py-5 text-center text-xs text-[var(--text-muted)]">
+        Uptime Tracker for Crystal Studio Labs • Two-Factor Authentication Only
       </footer>
     </div>
   );

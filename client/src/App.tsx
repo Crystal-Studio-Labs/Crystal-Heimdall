@@ -21,9 +21,10 @@ const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 function RouteLoader() {
   return (
-    <div className="flex-1 flex items-center justify-center min-h-[50vh] bg-[#070a0f] text-zinc-400 font-mono text-xs tracking-widest uppercase">
-      <span className="border-2 border-zinc-700 bg-black px-4 py-2 shadow-[4px_4px_0px_#000000]">
-        [ LOADING MODULE... ]
+    <div className="flex-1 flex items-center justify-center min-h-[50vh] text-[var(--text-secondary)]">
+      <span className="glass-pill inline-flex items-center gap-2.5 px-5 py-2.5 text-sm font-medium shadow-[var(--glass-shadow-sm)]">
+        <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+        Loading…
       </span>
     </div>
   );
@@ -45,7 +46,10 @@ export default function App() {
   return (
     <ToastProvider>
       <BrowserRouter>
-        <div className="min-h-screen flex flex-col pb-14 md:pb-0">
+        <div className="liquid-aurora" aria-hidden="true">
+          <span className="liquid-aurora-orb" />
+        </div>
+        <div className="relative z-10 min-h-screen flex flex-col pb-14 md:pb-0">
           <Suspense fallback={<RouteLoader />}>
             <Routes>
               {/* Public Root & Status Routes (Public visitors only see status page) */}

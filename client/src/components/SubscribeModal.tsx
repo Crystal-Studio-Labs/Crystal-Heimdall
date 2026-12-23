@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Mail, Webhook, X, CheckCircle2, AlertCircle, ShieldCheck, Send, Bell, Smartphone } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Mail, Webhook, X, CheckCircle2, Send, Bell, Smartphone } from "lucide-react";
 import { useToast } from "../lib/ToastContext";
 
 interface SubscribeModalProps {
@@ -31,6 +31,25 @@ export default function SubscribeModal({ isOpen, onClose }: SubscribeModalProps)
     token: string;
     message: string;
   } | null>(null);
+
+  const handleResetAndClose = () => {
+    setSubscriptionResult(null);
+    setTarget("");
+    onClose();
+  };
+
+  // Close on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isOpen) {
+        setSubscriptionResult(null);
+        setTarget("");
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -65,8 +84,8 @@ export default function SubscribeModal({ isOpen, onClose }: SubscribeModalProps)
 
       setSubscriptionResult(data);
       toast.success(data.message || "Subscribed successfully!");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to subscribe to alerts.");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to subscribe to alerts.");
     } finally {
       setIsSubmitting(false);
     }
@@ -119,34 +138,36 @@ export default function SubscribeModal({ isOpen, onClose }: SubscribeModalProps)
         message: "Closed-browser push armed. You will receive native alert banners even when this tab is closed.",
       });
       toast.success("Native Web Push alerts armed successfully!");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to arm push notifications");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to arm push notifications");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleResetAndClose = () => {
-    setSubscriptionResult(null);
-    setTarget("");
-    onClose();
-  };
-
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 font-mono">
-      <div className="bg-[#0b0f17] border-2 border-zinc-700 shadow-[6px_6px_0px_#000] w-full max-w-md p-6 space-y-5 text-xs text-zinc-100 relative">
+    <div
+      className="fixed inset-0 z-50 bg-slate-950/45 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleResetAndClose();
+      }}
+      role="dialog"
+      aria-modal="true"
+    >
+      <div className="glass-modal rounded-3xl w-full max-w-md max-h-[90vh] my-auto flex flex-col overflow-hidden relative animate-in fade-in zoom-in-95 duration-150">
         {/* Top Header */}
-        <div className="flex items-center justify-between border-b-2 border-zinc-800 pb-3">
-          <div className="flex items-center space-x-2">
-            <span className="w-2 h-2 bg-emerald-400 inline-block animate-pulse" />
-            <span className="font-black text-white text-sm uppercase tracking-wider">
+        <div className="px-5 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-3 border-b border-[var(--glass-border)] shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.65)] animate-pulse shrink-0" />
+            <h2 className="font-semibold text-[var(--text-primary)] text-base tracking-tight truncate">
               Subscribe to Status Updates
-            </span>
+            </h2>
           </div>
           <button
             type="button"
             onClick={handleResetAndClose}
-            className="p-1 text-zinc-400 hover:text-white transition"
+            className="glass-pill w-8 h-8 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition shrink-0"
+            aria-label="Close modal"
           >
             <X className="w-4 h-4" />
           </button>
@@ -154,176 +175,202 @@ export default function SubscribeModal({ isOpen, onClose }: SubscribeModalProps)
 
         {subscriptionResult ? (
           /* Success Screen */
-          <div className="space-y-4 py-2">
-            <div className="p-4 bg-emerald-950/60 border-2 border-emerald-500 text-emerald-300 space-y-2">
-              <div className="flex items-center space-x-2 font-black text-xs uppercase">
-                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-                <span>Subscription Confirmed</span>
+          <>
+            <div className="px-5 py-5 sm:px-6 overflow-y-auto flex-1 space-y-4">
+              <div className="rounded-2xl p-4 bg-emerald-500/12 border border-emerald-500/35 space-y-2">
+                <div className="flex items-center gap-2 font-semibold text-sm text-emerald-700 dark:text-emerald-300">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span>Subscription Confirmed</span>
+                </div>
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  {subscriptionResult.message}
+                </p>
               </div>
-              <p className="font-sans text-xs text-zinc-300 leading-relaxed">
-                {subscriptionResult.message}
+
+              <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-surface)] p-4 space-y-2.5 text-xs">
+                <div className="flex justify-between items-center gap-3">
+                  <span className="text-[var(--text-muted)] font-medium">Target</span>
+                  <span className="text-[var(--text-primary)] font-semibold text-right break-all">
+                    {subscriptionResult.target}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center gap-3">
+                  <span className="text-[var(--text-muted)] font-medium">Alert Scope</span>
+                  <span className="text-cyan-700 dark:text-cyan-300 font-semibold capitalize">
+                    {subscriptionResult.scope} incidents
+                  </span>
+                </div>
+                <div className="flex justify-between items-center gap-3">
+                  <span className="text-[var(--text-muted)] font-medium">Channel</span>
+                  <span className="text-[var(--text-primary)] font-semibold capitalize">
+                    {channel === "webpush" ? "Web Push" : channel}
+                  </span>
+                </div>
+              </div>
+
+              <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+                Every dispatched alert includes a 1-click unsubscribe link. You can revoke this subscription at any time.
               </p>
             </div>
 
-            <div className="bg-black border border-zinc-800 p-3 space-y-1.5 text-[11px]">
-              <div className="flex justify-between">
-                <span className="text-zinc-500 uppercase">Target:</span>
-                <span className="text-white font-bold">{subscriptionResult.target}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-500 uppercase">Alert Scope:</span>
-                <span className="text-cyan-400 font-bold uppercase">{subscriptionResult.scope} Incidents</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-500 uppercase">Conduit:</span>
-                <span className="text-zinc-300 font-bold uppercase">{channel}</span>
-              </div>
+            <div className="px-5 py-4 sm:px-6 border-t border-[var(--glass-border)] bg-[var(--glass-surface)] backdrop-blur-xl shrink-0">
+              <button
+                type="button"
+                onClick={handleResetAndClose}
+                className="w-full btn-primary rounded-full py-2.5 text-xs font-semibold"
+              >
+                Done
+              </button>
             </div>
-
-            <p className="text-[10px] text-zinc-500 font-sans leading-relaxed">
-              Every dispatched alert includes a zero-friction 1-click unsubscribe conduit. You can revoke this subscription at any time.
-            </p>
-
-            <button
-              type="button"
-              onClick={handleResetAndClose}
-              className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-black uppercase tracking-wider text-xs shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
-            >
-              [ DISMISS &amp; RETURN ]
-            </button>
-          </div>
+          </>
         ) : (
           /* Subscription Form */
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <p className="text-zinc-400 font-sans text-xs leading-relaxed">
-              Get notified immediately via Web Push, Email, or Webhook whenever a monitored service degrades or goes offline.
-            </p>
+          <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+            <div className="px-5 py-5 sm:px-6 overflow-y-auto flex-1 space-y-4">
+              <p className="text-[var(--text-secondary)] text-xs leading-relaxed">
+                Get notified immediately via Web Push, Email, or Webhook whenever a monitored service degrades or goes offline.
+              </p>
 
-            {/* Channel Tabs */}
-            <div className="grid grid-cols-3 gap-1.5">
-              <button
-                type="button"
-                onClick={() => setChannel("email")}
-                className={`py-2 px-2 border text-[11px] font-bold uppercase flex flex-col sm:flex-row items-center justify-center gap-1.5 transition ${
-                  channel === "email"
-                    ? "bg-zinc-800 border-emerald-400 text-white shadow-[2px_2px_0px_#000]"
-                    : "bg-black/50 border-zinc-800 text-zinc-400 hover:text-white"
-                }`}
-              >
-                <Mail className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>Email</span>
-              </button>
+              {/* Channel Tabs */}
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setChannel("email")}
+                  className={`rounded-2xl py-2.5 px-2 border text-xs font-medium flex flex-col sm:flex-row items-center justify-center gap-1.5 transition ${
+                    channel === "email"
+                      ? "bg-emerald-500/15 border-emerald-500/45 text-emerald-700 dark:text-emerald-300 shadow-sm"
+                      : "bg-[var(--glass-surface)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <Mail className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span>Email</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => setChannel("webpush")}
-                className={`py-2 px-2 border text-[11px] font-bold uppercase flex flex-col sm:flex-row items-center justify-center gap-1.5 transition ${
-                  channel === "webpush"
-                    ? "bg-zinc-800 border-amber-400 text-white shadow-[2px_2px_0px_#000]"
-                    : "bg-black/50 border-zinc-800 text-zinc-400 hover:text-white"
-                }`}
-              >
-                <Bell className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span>Web Push</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setChannel("webpush")}
+                  className={`rounded-2xl py-2.5 px-2 border text-xs font-medium flex flex-col sm:flex-row items-center justify-center gap-1.5 transition ${
+                    channel === "webpush"
+                      ? "bg-amber-500/15 border-amber-500/45 text-amber-800 dark:text-amber-300 shadow-sm"
+                      : "bg-[var(--glass-surface)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <Bell className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <span>Web Push</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => setChannel("webhook")}
-                className={`py-2 px-2 border text-[11px] font-bold uppercase flex flex-col sm:flex-row items-center justify-center gap-1.5 transition ${
-                  channel === "webhook"
-                    ? "bg-zinc-800 border-cyan-400 text-white shadow-[2px_2px_0px_#000]"
-                    : "bg-black/50 border-zinc-800 text-zinc-400 hover:text-white"
-                }`}
-              >
-                <Webhook className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                <span>Webhook</span>
-              </button>
-            </div>
-
-            {/* Web Push Explainer vs Input Form */}
-            {channel === "webpush" ? (
-              <div className="p-3.5 bg-black border border-amber-500/60 space-y-2">
-                <div className="flex items-center gap-2 text-amber-400 font-bold uppercase text-[11px]">
-                  <Smartphone className="w-4 h-4 shrink-0" />
-                  <span>CLOSED-BROWSER PUSH NOTIFICATIONS</span>
-                </div>
-                <p className="text-zinc-300 font-sans text-xs leading-relaxed">
-                  Arms native W3C Web Push on this device. You will receive real-time incident alerts even when this browser tab or app is completely closed.
-                </p>
-                <div className="text-[10px] text-zinc-500 font-mono">
-                  Supported on Chrome, Edge, Firefox, Android, &amp; iOS 16.4+ (PWA).
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setChannel("webhook")}
+                  className={`rounded-2xl py-2.5 px-2 border text-xs font-medium flex flex-col sm:flex-row items-center justify-center gap-1.5 transition ${
+                    channel === "webhook"
+                      ? "bg-cyan-500/15 border-cyan-500/45 text-cyan-700 dark:text-cyan-300 shadow-sm"
+                      : "bg-[var(--glass-surface)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <Webhook className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
+                  <span>Webhook</span>
+                </button>
               </div>
-            ) : (
-              <div className="space-y-1.5">
-                <label className="text-[10px] text-zinc-400 uppercase font-bold block">
-                  {channel === "email" ? "Email Address" : "Webhook Endpoint URL"}
+
+              {/* Web Push Explainer vs Input Form */}
+              {channel === "webpush" ? (
+                <div className="rounded-2xl p-4 bg-amber-500/10 border border-amber-500/30 space-y-2">
+                  <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-semibold text-xs">
+                    <Smartphone className="w-4 h-4 shrink-0" />
+                    <span>Closed-Browser Push Notifications</span>
+                  </div>
+                  <p className="text-[var(--text-secondary)] text-xs leading-relaxed">
+                    Arms native W3C Web Push on this device. You will receive real-time incident alerts even when this browser tab or app is completely closed.
+                  </p>
+                  <div className="text-[11px] text-[var(--text-muted)]">
+                    Supported on Chrome, Edge, Firefox, Android, &amp; iOS 16.4+ (PWA).
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  <label className="text-xs text-[var(--text-secondary)] font-medium block">
+                    {channel === "email" ? "Email Address" : "Webhook Endpoint URL"}
+                  </label>
+                  <input
+                    type={channel === "email" ? "email" : "url"}
+                    required
+                    placeholder={
+                      channel === "email"
+                        ? "operator@crystalstudiolabs.org"
+                        : "https://api.yourdomain.com/incident-webhook"
+                    }
+                    value={target}
+                    onChange={(e) => setTarget(e.target.value)}
+                    className={`glass-input w-full px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] ${
+                      channel === "webhook" ? "font-mono" : ""
+                    }`}
+                  />
+                </div>
+              )}
+
+              {/* Scope Selection */}
+              <div className="space-y-2">
+                <label className="text-xs text-[var(--text-secondary)] font-medium block">
+                  Notification Scope
                 </label>
-                <input
-                  type={channel === "email" ? "email" : "url"}
-                  required
-                  placeholder={channel === "email" ? "operator@crystalstudiolabs.org" : "https://api.yourdomain.com/incident-webhook"}
-                  value={target}
-                  onChange={(e) => setTarget(e.target.value)}
-                  className="w-full bg-black border-2 border-zinc-700 text-white p-2.5 text-xs focus:border-cyan-400 focus:outline-none"
-                />
-              </div>
-            )}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setScope("all")}
+                    className={`rounded-2xl p-3 border text-left transition ${
+                      scope === "all"
+                        ? "bg-[var(--glass-surface-elevated)] border-cyan-500/45 text-[var(--text-primary)] shadow-sm"
+                        : "bg-[var(--glass-surface)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <div className="font-semibold text-xs">All Incidents</div>
+                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                      Degraded &amp; outage notices
+                    </div>
+                  </button>
 
-            {/* Scope Selection */}
-            <div className="space-y-1.5">
-              <label className="text-[10px] text-zinc-400 uppercase font-bold block">
-                Notification Scope
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setScope("all")}
-                  className={`p-2 border text-left transition ${
-                    scope === "all"
-                      ? "bg-zinc-800 border-zinc-400 text-white"
-                      : "bg-black border-zinc-800 text-zinc-500 hover:text-zinc-300"
-                  }`}
-                >
-                  <div className="font-bold text-[11px] uppercase">ALL INCIDENTS</div>
-                  <div className="text-[10px] text-zinc-400 font-sans">Degraded &amp; Outage notices</div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setScope("critical")}
-                  className={`p-2 border text-left transition ${
-                    scope === "critical"
-                      ? "bg-zinc-800 border-zinc-400 text-white"
-                      : "bg-black border-zinc-800 text-zinc-500 hover:text-zinc-300"
-                  }`}
-                >
-                  <div className="font-bold text-[11px] uppercase text-rose-400">CRITICAL ONLY</div>
-                  <div className="text-[10px] text-zinc-400 font-sans">Major total outages only</div>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setScope("critical")}
+                    className={`rounded-2xl p-3 border text-left transition ${
+                      scope === "critical"
+                        ? "bg-rose-500/12 border-rose-500/45 text-[var(--text-primary)] shadow-sm"
+                        : "bg-[var(--glass-surface)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <div className="font-semibold text-xs text-rose-600 dark:text-rose-400">
+                      Critical Only
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                      Major total outages only
+                    </div>
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Submit CTA */}
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className={`w-full py-2.5 font-black uppercase tracking-wider text-xs shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center space-x-2 transition ${
-                channel === "webpush"
-                  ? "bg-amber-400 hover:bg-amber-300 text-black"
-                  : "bg-emerald-500 hover:bg-emerald-400 text-black"
-              }`}
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>
-                {isSubmitting
-                  ? "ARMING CONDUIT..."
-                  : channel === "webpush"
-                  ? "ARM THIS DEVICE FOR ALERTS"
-                  : "CONFIRM SUBSCRIPTION"}
-              </span>
-            </button>
+            {/* Sticky Submit Footer */}
+            <div className="px-5 py-4 sm:px-6 border-t border-[var(--glass-border)] bg-[var(--glass-surface)] backdrop-blur-xl shrink-0">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className={`w-full rounded-full py-2.5 text-xs font-semibold flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-60 ${
+                  channel === "webpush"
+                    ? "bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-[0_8px_24px_-6px_rgba(245,158,11,0.5)]"
+                    : "btn-primary"
+                }`}
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>
+                  {isSubmitting
+                    ? "Arming…"
+                    : channel === "webpush"
+                    ? "Arm This Device for Alerts"
+                    : "Confirm Subscription"}
+                </span>
+              </button>
+            </div>
           </form>
         )}
       </div>

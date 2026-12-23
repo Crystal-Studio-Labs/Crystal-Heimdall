@@ -5,6 +5,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: "class",
   content: [
     path.resolve(__dirname, "client/index.html"),
     path.resolve(__dirname, "client/src/**/*.{js,ts,jsx,tsx}"),
@@ -21,8 +22,13 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Inter"', '"Segoe UI"', 'Roboto', 'sans-serif'],
         mono: ['"JetBrains Mono"', '"Geist Mono"', 'ui-monospace', 'monospace'],
+      },
+      borderRadius: {
+        glass: "20px",
+        panel: "24px",
+        modal: "28px",
       },
       gridTemplateColumns: {
         "30": "repeat(30, minmax(0, 1fr))",

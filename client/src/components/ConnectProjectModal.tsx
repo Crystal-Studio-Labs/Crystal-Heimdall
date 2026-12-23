@@ -73,7 +73,7 @@ export default function ConnectProjectModal({ isOpen, onClose, onCreated, initia
   const toast = useToast();
   const [step, setStep] = useState<"configure" | "snippet">("configure");
   const [platform, setPlatform] = useState<PlatformType>("nodejs");
-  
+
   // Project Info
   const [name, setName] = useState("");
   const [endpoint, setEndpoint] = useState("");
@@ -173,7 +173,7 @@ export default function ConnectProjectModal({ isOpen, onClose, onCreated, initia
   const handleCreateAndGetSnippet = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      toast.warning("Please enter a project name");
+      toast.error("Please enter a project name");
       return;
     }
 
@@ -181,7 +181,7 @@ export default function ConnectProjectModal({ isOpen, onClose, onCreated, initia
     try {
       let finalEndpoint = endpoint.trim();
       let targetType = "http-poll";
-      let targetPort = undefined;
+      let targetPort: number | undefined = undefined;
 
       if (platform === "supabase") {
         if (supabaseMode === "rest") {
@@ -758,7 +758,7 @@ app.get("/health/db", async (req, res) => {
 // in under 4000ms. If the connection pool exhausts or AWS route drops,
 // Heimdall immediately triggers the Mobile Sentinel siren.`}`;
 
-  const activeSnippet = 
+  const activeSnippet =
     platform === "nodejs" ? nodeSnippet :
     platform === "python" ? pythonSnippet :
     platform === "go" ? goSnippet :
@@ -782,26 +782,33 @@ app.get("/health/db", async (req, res) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 font-mono text-xs overflow-y-auto backdrop-blur-sm">
-      <div className="bg-[#0b0f17] border-2 border-cyan-500 shadow-[6px_6px_0px_#06b6d4] w-full max-w-2xl my-auto max-h-[90vh] flex flex-col relative animate-in fade-in duration-150">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/45 dark:bg-black/65 backdrop-blur-md overflow-y-auto"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      role="dialog"
+      aria-modal="true"
+    >
+      <div className="glass-modal rounded-3xl w-full max-w-2xl my-auto max-h-[90vh] flex flex-col overflow-hidden relative animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b-2 border-zinc-800 flex items-center justify-between shrink-0">
-          <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 bg-cyan-950 border border-cyan-400 flex items-center justify-center text-cyan-400 shrink-0">
+        <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-[var(--glass-border)] flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-2xl bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shrink-0">
               <Zap className="w-4 h-4" />
             </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-black uppercase tracking-tight text-white flex items-center gap-2">
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold tracking-tight text-[var(--text-primary)] truncate">
                 Two-Way Sentinel Sync &amp; SDK (Optional)
               </h2>
-              <span className="text-[10px] text-zinc-400 block -mt-0.5">
-                Drop-in lifecycle sync: Startup, Heartbeats &amp; Graceful Shutdowns
+              <span className="text-xs text-[var(--text-muted)] block truncate">
+                Drop-in lifecycle sync: startup, heartbeats &amp; graceful shutdowns
               </span>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-800 border border-transparent hover:border-zinc-700 transition shrink-0"
+            className="glass-pill w-8 h-8 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition shrink-0"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -809,24 +816,27 @@ app.get("/health/db", async (req, res) => {
         </div>
 
         {/* Scrollable Body */}
-        <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+        <div className="px-5 py-5 sm:px-6 overflow-y-auto flex-1 space-y-5">
           {/* Global Optional SDK Reminder Banner */}
-          <div className="p-2.5 bg-zinc-950 border border-zinc-800 flex items-start gap-2.5 text-[11px] text-zinc-300">
-            <Radio className="w-4 h-4 text-purple-400 shrink-0 mt-0.5 animate-pulse" />
-            <div>
-              <span className="font-bold text-zinc-200 uppercase text-[10px]">Zero Code Required For Synthetic Health: </span>
-              <span className="text-zinc-400 text-[10px] leading-relaxed">
-                Heimdall monitors your endpoints automatically via outbound synthetic probes. Integrating this SDK into your application is 100% optional — use it if you want your backend server to report startup, send periodic heartbeats, or notify Heimdall during graceful restarts.
-              </span>
-            </div>
+          <div className="rounded-2xl border border-purple-500/25 bg-purple-500/10 p-3.5 flex items-start gap-3 text-xs text-[var(--text-secondary)]">
+            <Radio className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
+            <p className="leading-relaxed">
+              <strong className="text-[var(--text-primary)] font-semibold">
+                Zero code required for synthetic health:{" "}
+              </strong>
+              Heimdall monitors your endpoints automatically via outbound synthetic probes. Integrating this SDK into your application is 100% optional — use it if you want your backend server to report startup, send periodic heartbeats, or notify Heimdall during graceful restarts.
+            </p>
           </div>
 
           {step === "configure" ? (
-            <form onSubmit={handleCreateAndGetSnippet} className="space-y-4">
+            <form onSubmit={handleCreateAndGetSnippet} className="space-y-5">
               {/* Step 1: Platform Presets */}
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest block">
-                  [01] SELECT PLATFORM / DATABASE ARCHITECTURE
+              <div className="space-y-2.5">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-2">
+                  <span className="glass-pill px-2 py-0.5 text-[10px] font-mono tabular-nums text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 bg-cyan-500/10">
+                    1
+                  </span>
+                  <span>Select Platform / Database Architecture</span>
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {PLATFORMS.map((item) => {
@@ -837,15 +847,15 @@ app.get("/health/db", async (req, res) => {
                         key={item.id}
                         type="button"
                         onClick={() => setPlatform(item.id)}
-                        className={`p-2.5 border-2 flex flex-col items-center justify-center gap-1 text-center transition ${
+                        className={`rounded-2xl p-3 border flex flex-col items-center justify-center gap-1 text-center transition ${
                           isSelected
-                            ? "bg-cyan-950 border-cyan-400 text-cyan-300 shadow-[2px_2px_0px_#06b6d4]"
-                            : "bg-black border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700"
+                            ? "bg-cyan-500/15 border-cyan-500/50 text-cyan-700 dark:text-cyan-300 shadow-sm"
+                            : "bg-[var(--glass-surface)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)]"
                         }`}
                       >
                         <Icon className="w-4 h-4" />
-                        <span className="text-[10px] font-bold uppercase">{item.label}</span>
-                        <span className="text-[8px] text-zinc-500">{item.desc}</span>
+                        <span className="text-xs font-semibold">{item.label}</span>
+                        <span className="text-[10px] text-[var(--text-muted)]">{item.desc}</span>
                       </button>
                     );
                   })}
@@ -853,43 +863,50 @@ app.get("/health/db", async (req, res) => {
               </div>
 
               {/* Step 2: Target Project Details */}
-              <div className="space-y-3 pt-2 border-t border-zinc-800">
-                <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest block">
-                  [02] CONFIGURE TARGET INFORMATION
+              <div className="space-y-4 pt-4 border-t border-[var(--glass-border)]">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-2">
+                  <span className="glass-pill px-2 py-0.5 text-[10px] font-mono tabular-nums text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 bg-cyan-500/10">
+                    2
+                  </span>
+                  <span>Configure Target Information</span>
                 </label>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-[10px] text-zinc-400 block mb-1 font-bold">PROJECT NAME *</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                      Project Name *
+                    </label>
                     <input
                       type="text"
                       required
                       placeholder="e.g. Platform API Gateway"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full bg-black border-2 border-zinc-700 p-2 text-xs text-white focus:border-cyan-400 outline-none"
+                      className="glass-input w-full px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                     />
                   </div>
 
-                  <div>
-                    <label className="text-[10px] text-zinc-400 block mb-1 font-bold">PROJECT GROUP / TAG</label>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                      Project Group / Tag
+                    </label>
                     <input
                       type="text"
                       placeholder="Production, Campus Relay, KrishiSetu..."
                       value={groupName}
                       onChange={(e) => setGroupName(e.target.value)}
-                      className="w-full bg-black border-2 border-zinc-700 p-2 text-xs text-white focus:border-cyan-400 outline-none"
+                      className="glass-input w-full px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                     />
-                    <div className="flex flex-wrap gap-1.5 pt-1.5">
+                    <div className="flex flex-wrap gap-1.5 pt-1">
                       {availableGroups.map((tag) => (
                         <button
                           type="button"
                           key={tag}
                           onClick={() => setGroupName(tag)}
-                          className={`px-2 py-0.5 text-[9px] font-bold border transition ${
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium border transition ${
                             groupName === tag
-                              ? "bg-cyan-950 border-cyan-400 text-cyan-300"
-                              : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white"
+                              ? "bg-cyan-500/15 border-cyan-500/45 text-cyan-700 dark:text-cyan-300"
+                              : "bg-[var(--glass-surface)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                           }`}
                         >
                           {tag}
@@ -900,31 +917,31 @@ app.get("/health/db", async (req, res) => {
                 </div>
 
                 {platform !== "supabase" ? (
-                  <div>
-                    <label className="text-[10px] text-zinc-400 block mb-1 font-bold">
-                      PROJECT HOST URL (HEIMDALL PROBES THIS OUTBOUND)
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                      Project Host URL (Heimdall probes this outbound)
                     </label>
                     <input
                       type="text"
                       placeholder="https://campusrelay.internal or http://localhost:4000"
                       value={endpoint}
                       onChange={(e) => setEndpoint(e.target.value)}
-                      className="w-full bg-black border-2 border-zinc-700 p-2 text-xs text-white focus:border-cyan-400 outline-none"
+                      className="glass-input w-full px-3.5 py-2 text-sm font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                     />
-                    <p className="text-[10px] text-zinc-500 mt-1">
-                      Heimdall probes this URL every 60s while listening for inbound startup/heartbeat/shutdown events.
+                    <p className="text-[11px] text-[var(--text-muted)] pt-0.5">
+                      Heimdall probes this URL every 60s while listening for inbound startup, heartbeat, and shutdown events.
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-3 p-3 bg-black border border-zinc-800">
-                    <div className="flex items-center gap-2">
+                  <div className="space-y-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-surface)] p-4">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={() => setSupabaseMode("rest")}
-                        className={`px-3 py-1 text-[10px] font-bold uppercase border ${
+                        className={`rounded-full px-3 py-1.5 text-xs font-medium border transition ${
                           supabaseMode === "rest"
-                            ? "bg-emerald-950 border-emerald-400 text-emerald-300"
-                            : "bg-zinc-900 border-zinc-800 text-zinc-400"
+                            ? "bg-emerald-500/15 border-emerald-500/45 text-emerald-700 dark:text-emerald-300"
+                            : "bg-[var(--glass-surface)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         }`}
                       >
                         Mode 1: HTTPS REST API Probe
@@ -932,58 +949,66 @@ app.get("/health/db", async (req, res) => {
                       <button
                         type="button"
                         onClick={() => setSupabaseMode("tcp")}
-                        className={`px-3 py-1 text-[10px] font-bold uppercase border ${
+                        className={`rounded-full px-3 py-1.5 text-xs font-medium border transition ${
                           supabaseMode === "tcp"
-                            ? "bg-cyan-950 border-cyan-400 text-cyan-300"
-                            : "bg-zinc-900 border-zinc-800 text-zinc-400"
+                            ? "bg-cyan-500/15 border-cyan-500/45 text-cyan-700 dark:text-cyan-300"
+                            : "bg-[var(--glass-surface)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         }`}
                       >
-                        Mode 2: TCP Pooler Socket (Port 6543)
+                        Mode 2: TCP Pooler Socket (6543)
                       </button>
                     </div>
 
                     {supabaseMode === "rest" ? (
-                      <div className="space-y-2">
-                        <div>
-                          <label className="text-[10px] text-zinc-400 block mb-0.5 font-bold">SUPABASE PROJECT REF</label>
+                      <div className="space-y-2.5">
+                        <div className="space-y-1">
+                          <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                            Supabase Project Ref
+                          </label>
                           <input
                             type="text"
                             placeholder="e.g. xyzabcdefghijklmnopqrst"
                             value={supabaseProjectRef}
                             onChange={(e) => setSupabaseProjectRef(e.target.value)}
-                            className="w-full bg-zinc-950 border border-zinc-700 p-1.5 text-xs text-white focus:border-cyan-400 outline-none"
+                            className="glass-input w-full px-3 py-2 text-xs font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                           />
                         </div>
-                        <div>
-                          <label className="text-[10px] text-zinc-400 block mb-0.5 font-bold">ANON PUBLIC API KEY</label>
+                        <div className="space-y-1">
+                          <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                            Anon Public API Key
+                          </label>
                           <input
                             type="password"
                             placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..."
                             value={supabaseAnonKey}
                             onChange={(e) => setSupabaseAnonKey(e.target.value)}
-                            className="w-full bg-zinc-950 border border-zinc-700 p-1.5 text-xs text-white focus:border-cyan-400 outline-none"
+                            className="glass-input w-full px-3 py-2 text-xs font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                           />
                         </div>
                       </div>
                     ) : (
-                      <div className="grid grid-cols-3 gap-2">
-                        <div className="col-span-2">
-                          <label className="text-[10px] text-zinc-400 block mb-0.5 font-bold">POOLER HOST</label>
+                      <div className="grid grid-cols-3 gap-2.5">
+                        <div className="col-span-2 space-y-1">
+                          <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                            Pooler Host
+                          </label>
                           <input
                             type="text"
                             placeholder="aws-0-ap-south-1.pooler.supabase.com"
                             value={supabasePoolerHost}
                             onChange={(e) => setSupabasePoolerHost(e.target.value)}
-                            className="w-full bg-zinc-950 border border-zinc-700 p-1.5 text-xs text-white focus:border-cyan-400 outline-none"
+                            className="glass-input w-full px-3 py-2 text-xs font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                           />
                         </div>
-                        <div>
-                          <label className="text-[10px] text-zinc-400 block mb-0.5 font-bold">PORT</label>
+                        <div className="space-y-1">
+                          <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                            Port
+                          </label>
                           <input
                             type="text"
                             value={supabasePort}
                             onChange={(e) => setSupabasePort(e.target.value)}
-                            className="w-full bg-zinc-950 border border-zinc-700 p-1.5 text-xs text-white focus:border-cyan-400 outline-none"
+                            className="glass-input w-full px-3 py-2 text-xs font-mono tabular-nums text-[var(--text-primary)]"
                           />
                         </div>
                       </div>
@@ -992,42 +1017,45 @@ app.get("/health/db", async (req, res) => {
                 )}
 
                 {/* Health Check Security Mode Toggle */}
-                <div className="space-y-1.5 pt-2 border-t border-zinc-800/80">
-                  <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest block">
-                    [03] HEALTH CHECK VERIFICATION MODE
+                <div className="space-y-2.5 pt-4 border-t border-[var(--glass-border)]">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-2">
+                    <span className="glass-pill px-2 py-0.5 text-[10px] font-mono tabular-nums text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 bg-cyan-500/10">
+                      3
+                    </span>
+                    <span>Health Check Verification Mode</span>
                   </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <button
                       type="button"
                       onClick={() => setHealthCheckMode("signed")}
-                      className={`p-2.5 border-2 text-left transition ${
+                      className={`rounded-2xl p-3.5 border text-left transition ${
                         healthCheckMode === "signed"
-                          ? "bg-emerald-950/60 border-emerald-400 text-emerald-200 shadow-[2px_2px_0px_#10b981]"
-                          : "bg-black border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-white"
+                          ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-700 dark:text-emerald-200 shadow-sm"
+                          : "bg-[var(--glass-surface)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:bg-[var(--glass-surface-hover)] hover:text-[var(--text-primary)]"
                       }`}
                     >
-                      <div className="flex items-center gap-1.5 text-[10px] font-black uppercase">
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <div className="flex items-center gap-2 text-xs font-semibold">
+                        <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                         <span>Strict HMAC-SHA256 Signed</span>
                       </div>
-                      <span className="text-[9px] text-zinc-400 block mt-0.5 leading-snug">
+                      <span className="text-[11px] text-[var(--text-muted)] block mt-1 leading-snug">
                         Requires X-Heimdall-Signature &amp; X-Heimdall-Timestamp on inbound pings and reverse-ping /health responses.
                       </span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setHealthCheckMode("standard")}
-                      className={`p-2.5 border-2 text-left transition ${
+                      className={`rounded-2xl p-3.5 border text-left transition ${
                         healthCheckMode === "standard"
-                          ? "bg-amber-950/50 border-amber-400 text-amber-200 shadow-[2px_2px_0px_#f59e0b]"
-                          : "bg-black border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-white"
+                          ? "bg-amber-500/15 border-amber-500/50 text-amber-800 dark:text-amber-200 shadow-sm"
+                          : "bg-[var(--glass-surface)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:bg-[var(--glass-surface-hover)] hover:text-[var(--text-primary)]"
                       }`}
                     >
-                      <div className="flex items-center gap-1.5 text-[10px] font-black uppercase">
-                        <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <div className="flex items-center gap-2 text-xs font-semibold">
+                        <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                         <span>Standard (Unsigned OK)</span>
                       </div>
-                      <span className="text-[9px] text-zinc-400 block mt-0.5 leading-snug">
+                      <span className="text-[11px] text-[var(--text-muted)] block mt-1 leading-snug">
                         Verifies signatures when provided; accepts unsigned legacy pings and /health responses.
                       </span>
                     </button>
@@ -1036,110 +1064,136 @@ app.get("/health/db", async (req, res) => {
               </div>
 
               {/* Action */}
-              <div className="pt-2 flex justify-end">
+              <div className="pt-1 flex justify-end">
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full sm:w-auto px-5 py-2.5 bg-cyan-400 hover:bg-cyan-300 text-black border-2 border-cyan-300 text-xs font-black uppercase flex items-center justify-center gap-1.5 shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] transition min-h-[40px]"
+                  className="w-full sm:w-auto btn-cyan rounded-full px-5 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[40px]"
                 >
                   <Zap className="w-3.5 h-3.5" />
-                  <span>{isSubmitting ? "GENERATING..." : "[ GENERATE KEY & GET SDK ]"}</span>
+                  <span>{isSubmitting ? "Generating…" : "Generate Key & Get SDK"}</span>
                 </button>
               </div>
             </form>
           ) : (
             <div className="space-y-4">
               {/* Confirmation Banner */}
-              <div className="p-3 bg-emerald-950/60 border border-emerald-500 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-                  <div>
-                    <span className="font-bold text-white uppercase text-xs">
-                      Target Registered: [{generatedService?.name}]
+              <div className="rounded-2xl p-4 bg-emerald-500/12 border border-emerald-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <div className="min-w-0">
+                    <span className="font-semibold text-[var(--text-primary)] text-sm block truncate">
+                      Target Registered: {generatedService?.name}
                     </span>
-                    <span className="text-[10px] text-zinc-400 block font-mono">
-                      API Key: <code className="text-emerald-300 font-bold">{apiKey}</code>
+                    <span className="text-xs text-[var(--text-muted)] block font-mono tabular-nums break-all">
+                      API Key:{" "}
+                      <code className="text-emerald-700 dark:text-emerald-300 font-semibold">
+                        {apiKey}
+                      </code>
                     </span>
                   </div>
                 </div>
 
                 <button
                   onClick={handleCopyKey}
-                  className="px-3 py-1 bg-black border border-emerald-500 text-emerald-300 hover:text-white text-[10px] font-bold uppercase flex items-center gap-1 self-start sm:self-auto min-h-[32px]"
+                  className="btn-secondary rounded-full px-3.5 py-1.5 text-xs font-medium flex items-center gap-1.5 self-start sm:self-auto shrink-0"
                 >
-                  {copiedKey ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                  <span>{copiedKey ? "COPIED" : "COPY KEY"}</span>
+                  {copiedKey ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5 text-emerald-500" />
+                  )}
+                  <span>{copiedKey ? "Copied" : "Copy Key"}</span>
                 </button>
               </div>
 
               {/* Live Handshake Radar Beacon */}
-              <div className={`p-3.5 border flex items-center justify-between transition-all ${
-                handshakeStatus === "connected"
-                  ? "bg-[#0b1712] border-emerald-500 text-emerald-300"
-                  : "bg-black border-zinc-700 text-zinc-400"
-              }`}>
-                <div className="flex items-center space-x-3">
+              <div
+                className={`rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all ${
+                  handshakeStatus === "connected"
+                    ? "bg-emerald-500/10 border-emerald-500/40"
+                    : "bg-[var(--glass-surface)] border-[var(--glass-border)]"
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
                   <div className="relative flex h-3 w-3 shrink-0">
-                    <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                      handshakeStatus === "connected" ? "bg-emerald-400" : "bg-cyan-400"
-                    }`} />
-                    <span className={`relative inline-flex rounded-full h-3 w-3 ${
-                      handshakeStatus === "connected" ? "bg-emerald-500" : "bg-cyan-500"
-                    }`} />
+                    <span
+                      className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                        handshakeStatus === "connected" ? "bg-emerald-400" : "bg-cyan-400"
+                      }`}
+                    />
+                    <span
+                      className={`relative inline-flex rounded-full h-3 w-3 ${
+                        handshakeStatus === "connected" ? "bg-emerald-500" : "bg-cyan-500"
+                      }`}
+                    />
                   </div>
-                  <div>
-                    <span className="font-bold uppercase text-xs flex flex-wrap items-center gap-2">
-                      <span>
-                        {handshakeStatus === "connected"
-                          ? "TWO-WAY HANDSHAKE CONFIRMED // LIVE SYNC ACTIVE"
-                          : "WAITING FOR FIRST INBOUND HANDSHAKE..."}
-                      </span>
-                    </span>
-                    <span className="text-[10px] text-zinc-400 block font-sans mt-0.5">
+                  <div className="min-w-0">
+                    <span
+                      className={`font-semibold text-xs block ${
+                        handshakeStatus === "connected"
+                          ? "text-emerald-700 dark:text-emerald-300"
+                          : "text-[var(--text-primary)]"
+                      }`}
+                    >
                       {handshakeStatus === "connected"
-                        ? `Target reports live: Uptime ~${liveMeta?.uptime || 0}s | Memory: ${liveMeta?.memoryMB || 0}MB${liveMeta?.version ? ` | v${liveMeta.version}` : ""}`
-                        : `Drop the ${isStrictMode ? "HMAC-signed " : ""}Bidirectional Health Kit into your project and start your app to establish two-way sync.`}
+                        ? "Two-way handshake confirmed — live sync active"
+                        : "Waiting for first inbound handshake…"}
+                    </span>
+                    <span className="text-xs text-[var(--text-muted)] block mt-0.5 leading-snug">
+                      {handshakeStatus === "connected" ? (
+                        <span className="font-mono tabular-nums">
+                          Uptime ~{liveMeta?.uptime || 0}s · Memory: {liveMeta?.memoryMB || 0}MB
+                          {liveMeta?.version ? ` · v${liveMeta.version}` : ""}
+                        </span>
+                      ) : (
+                        `Drop the ${isStrictMode ? "HMAC-signed " : ""}Bidirectional Health Kit into your project and start your app to establish two-way sync.`
+                      )}
                     </span>
                   </div>
                 </div>
 
                 {handshakeStatus === "connected" && (
-                  <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     {liveMeta?.verified === true ? (
-                      <span className="px-2 py-0.5 bg-emerald-950 border border-emerald-400 text-emerald-300 font-bold text-[10px] flex items-center gap-1 uppercase">
-                        <ShieldCheck className="w-3 h-3" />
+                      <span className="rounded-full px-2.5 py-1 bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-semibold text-[11px] flex items-center gap-1">
+                        <ShieldCheck className="w-3.5 h-3.5" />
                         HMAC-Verified
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 bg-amber-950/70 border border-amber-400 text-amber-300 font-bold text-[10px] flex items-center gap-1 uppercase">
-                        <ShieldAlert className="w-3 h-3" />
+                      <span className="rounded-full px-2.5 py-1 bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-300 font-semibold text-[11px] flex items-center gap-1">
+                        <ShieldAlert className="w-3.5 h-3.5" />
                         Unsigned
                       </span>
                     )}
-                    <span className="px-2 py-0.5 bg-emerald-950 border border-emerald-400 text-emerald-300 font-bold text-[10px]">
-                      NOMINAL
+                    <span className="rounded-full px-2.5 py-1 bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-semibold text-[11px]">
+                      Nominal
                     </span>
                   </div>
                 )}
               </div>
 
               {/* Multi-Language Selector Tabs */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-[11px] text-zinc-400">
-                  <span className="font-bold uppercase">
-                    SELECT PROGRAMMING LANGUAGE / RUNTIME:
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                    Language / Runtime
                   </span>
                   <button
                     onClick={handleCopyCode}
-                    className="px-3 py-1 bg-zinc-900 border border-zinc-700 hover:border-cyan-400 text-cyan-300 text-xs font-bold uppercase flex items-center gap-1.5 transition min-h-[30px]"
+                    className="btn-secondary rounded-full px-3.5 py-1.5 text-xs font-medium flex items-center gap-1.5 text-cyan-700 dark:text-cyan-300"
                   >
-                    {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedCode ? "COPIED" : "COPY CODE"}</span>
+                    {copiedCode ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-500" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>{copiedCode ? "Copied" : "Copy Code"}</span>
                   </button>
                 </div>
 
                 {/* Horizontal scrolling tab bar for 8 languages */}
-                <div className="flex items-center space-x-1.5 overflow-x-auto pb-1.5 scrollbar-thin">
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
                   {PLATFORMS.map((item) => {
                     const isSelected = platform === item.id;
                     return (
@@ -1147,10 +1201,10 @@ app.get("/health/db", async (req, res) => {
                         key={item.id}
                         type="button"
                         onClick={() => setPlatform(item.id)}
-                        className={`px-2.5 py-1 text-[10px] font-bold uppercase whitespace-nowrap border transition ${
+                        className={`rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap border transition ${
                           isSelected
-                            ? "bg-cyan-950 border-cyan-400 text-cyan-300 shadow-[1px_1px_0px_#06b6d4]"
-                            : "bg-black border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700"
+                            ? "bg-cyan-500/15 border-cyan-500/50 text-cyan-700 dark:text-cyan-300"
+                            : "bg-[var(--glass-surface)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         }`}
                       >
                         {item.label}
@@ -1160,7 +1214,7 @@ app.get("/health/db", async (req, res) => {
                 </div>
 
                 <div className="relative">
-                  <pre className="p-3.5 bg-black border border-zinc-800 text-[11px] text-zinc-300 font-mono overflow-x-auto max-h-60 leading-relaxed scrollbar-thin">
+                  <pre className="rounded-2xl p-4 bg-slate-950/90 border border-white/10 text-[11px] text-slate-100 font-mono overflow-x-auto max-h-60 leading-relaxed shadow-inner">
                     <code>{activeSnippet}</code>
                   </pre>
                 </div>
@@ -1170,26 +1224,26 @@ app.get("/health/db", async (req, res) => {
         </div>
 
         {/* Sticky Action Footer */}
-        <div className="p-3 sm:p-4 border-t-2 border-zinc-800 bg-[#080c12] shrink-0 flex items-center justify-between">
+        <div className="px-5 py-4 sm:px-6 border-t border-[var(--glass-border)] bg-[var(--glass-surface)] backdrop-blur-xl shrink-0 flex items-center justify-between gap-3">
           {step === "snippet" ? (
             <button
               type="button"
               onClick={() => setStep("configure")}
-              className="text-xs text-zinc-400 hover:text-white transition font-bold"
+              className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
             >
-              &larr; Configure Another Target
+              &larr; Configure another target
             </button>
           ) : (
-            <span className="text-[10px] text-zinc-500 font-mono">
+            <span className="text-xs text-[var(--text-muted)]">
               Ready to generate API key
             </span>
           )}
 
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 text-xs font-bold uppercase text-zinc-300 min-h-[38px]"
+              className="btn-secondary rounded-full px-4 py-2 text-xs font-medium min-h-[38px]"
             >
               Close
             </button>
@@ -1197,9 +1251,9 @@ app.get("/health/db", async (req, res) => {
               <button
                 type="button"
                 onClick={onClose}
-                className="px-5 py-2 bg-emerald-500 hover:bg-emerald-400 text-black border-2 border-emerald-400 text-xs font-black uppercase shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] min-h-[38px]"
+                className="btn-primary rounded-full px-5 py-2 text-xs font-semibold min-h-[38px]"
               >
-                [ DONE ]
+                Done
               </button>
             )}
           </div>

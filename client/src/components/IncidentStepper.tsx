@@ -16,10 +16,10 @@ interface IncidentStepperProps {
 }
 
 const STAGES = [
-  { id: "investigating", label: "INVESTIGATING", stepNum: "01" },
-  { id: "identified", label: "IDENTIFIED", stepNum: "02" },
-  { id: "monitoring", label: "MONITORING", stepNum: "03" },
-  { id: "resolved", label: "RESOLVED", stepNum: "04" },
+  { id: "investigating", label: "Investigating", stepNum: "01" },
+  { id: "identified", label: "Identified", stepNum: "02" },
+  { id: "monitoring", label: "Monitoring", stepNum: "03" },
+  { id: "resolved", label: "Resolved", stepNum: "04" },
 ];
 
 export const IncidentStepper: React.FC<IncidentStepperProps> = ({
@@ -29,7 +29,6 @@ export const IncidentStepper: React.FC<IncidentStepperProps> = ({
   resolvedAt,
   compact = false,
 }) => {
-  // Determine highest completed stage
   const isResolved =
     currentStatus === "resolved" ||
     Boolean(resolvedAt) ||
@@ -46,7 +45,6 @@ export const IncidentStepper: React.FC<IncidentStepperProps> = ({
     currentStatus === "acknowledged" ||
     updates.some((u) => u.status === "identified" || u.status === "acknowledged");
 
-  // Map each stage to state: 'completed' | 'active' | 'pending'
   const getStageState = (stageId: string): "completed" | "active" | "pending" => {
     if (stageId === "resolved") {
       return isResolved ? "completed" : hasMonitoring ? "active" : "pending";
@@ -54,19 +52,17 @@ export const IncidentStepper: React.FC<IncidentStepperProps> = ({
     if (stageId === "monitoring") {
       if (isResolved) return "completed";
       if (hasMonitoring) return "active";
-      return hasIdentified ? "pending" : "pending";
+      return "pending";
     }
     if (stageId === "identified") {
       if (hasMonitoring || isResolved) return "completed";
       if (hasIdentified) return "active";
       return "pending";
     }
-    // investigating
     if (hasIdentified || hasMonitoring || isResolved) return "completed";
     return "active";
   };
 
-  // Find timestamp for stage
   const getStageTime = (stageId: string): string | null => {
     if (stageId === "resolved" && resolvedAt) {
       return new Date(resolvedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -79,7 +75,10 @@ export const IncidentStepper: React.FC<IncidentStepperProps> = ({
       .sort((a, b) => b.created_at - a.created_at)[0];
 
     if (match) {
-      return new Date(match.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      return new Date(match.created_at).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
     }
     if (stageId === "investigating" && firstSeenAt) {
       return new Date(firstSeenAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -89,23 +88,34 @@ export const IncidentStepper: React.FC<IncidentStepperProps> = ({
 
   if (compact) {
     return (
-      <div className="flex items-center gap-1.5 py-1">
+      <div className="flex flex-wrap items-center gap-1.5 py-1">
         {STAGES.map((s, idx) => {
           const state = getStageState(s.id);
           return (
             <React.Fragment key={s.id}>
               <div
-                className={`px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-wider border ${
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1.5 transition-all ${
                   state === "completed"
-                    ? "border-emerald-500/70 bg-emerald-950/40 text-emerald-400"
+                    ? "badge-emerald"
                     : state === "active"
-                    ? "border-cyan-400 bg-cyan-950/60 text-cyan-300 animate-pulse"
-                    : "border-zinc-800 bg-zinc-950/40 text-zinc-600"
+                    ? "badge-sky animate-pulse"
+                    : "glass-pill text-[var(--text-muted)]"
                 }`}
               >
-                {s.label}
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    state === "completed"
+                      ? "bg-emerald-400"
+                      : state === "active"
+                      ? "bg-cyan-400"
+                      : "bg-[var(--text-muted)]/50"
+                  }`}
+                />
+                <span>{s.label}</span>
               </div>
-              {idx < STAGES.length - 1 && <span className="text-zinc-600 text-[10px] font-mono">&rarr;</span>}
+              {idx < STAGES.length - 1 && (
+                <span className="text-[var(--text-muted)] text-[10px]">&rarr;</span>
+              )}
             </React.Fragment>
           );
         })}
@@ -114,7 +124,7 @@ export const IncidentStepper: React.FC<IncidentStepperProps> = ({
   }
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 w-full my-3">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 w-full my-3">
       {STAGES.map((stage) => {
         const state = getStageState(stage.id);
         const time = getStageTime(stage.id);
@@ -122,31 +132,40 @@ export const IncidentStepper: React.FC<IncidentStepperProps> = ({
         return (
           <div
             key={stage.id}
-            className={`border p-2.5 flex flex-col justify-between transition-all ${
+            className={`rounded-2xl border p-3.5 flex flex-col justify-between transition-all ${
               state === "completed"
-                ? "border-emerald-500/80 bg-emerald-950/20 text-emerald-400"
+                ? "border-emerald-500/35 bg-emerald-500/10 text-[var(--accent-emerald)]"
                 : state === "active"
-                ? "border-cyan-400 bg-cyan-950/40 text-cyan-300 shadow-[0_0_10px_rgba(6,182,212,0.2)]"
-                : "border-zinc-800 bg-zinc-950/30 text-zinc-600"
+                ? "border-cyan-500/45 bg-cyan-500/15 text-[var(--accent-cyan)] shadow-[0_0_24px_rgba(6,182,212,0.18)]"
+                : "border-[var(--glass-border)] bg-[var(--glass-input-bg)] text-[var(--text-muted)]"
             }`}
           >
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[10px] font-mono font-bold tracking-widest opacity-80">
-                [{stage.stepNum}]
+            <div className="flex items-center justify-between mb-2">
+              <span className="font-mono tabular-nums text-[11px] font-medium opacity-75">
+                {stage.stepNum}
               </span>
               {state === "completed" ? (
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <CheckCircle2 className="w-4 h-4 text-[var(--accent-emerald)]" />
               ) : state === "active" ? (
-                <Radio className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
+                <span className="relative flex items-center justify-center">
+                  <span className="w-2.5 h-2.5 rounded-full bg-cyan-400/35 animate-ping absolute" />
+                  <Radio className="w-4 h-4 text-[var(--accent-cyan)] relative" />
+                </span>
               ) : (
-                <Clock className="w-3.5 h-3.5 text-zinc-700" />
+                <Clock className="w-4 h-4 opacity-50" />
               )}
             </div>
 
             <div>
-              <div className="text-xs font-mono font-bold tracking-wider">{stage.label}</div>
-              <div className="text-[10px] font-mono mt-0.5 opacity-75">
-                {time ? `${time} UTC` : state === "pending" ? "Awaiting" : "In Progress"}
+              <div className="text-sm font-semibold tracking-tight">{stage.label}</div>
+              <div className="text-[11px] mt-0.5 opacity-80">
+                {time ? (
+                  <span className="font-mono tabular-nums">{time} UTC</span>
+                ) : state === "pending" ? (
+                  "Awaiting"
+                ) : (
+                  "In progress"
+                )}
               </div>
             </div>
           </div>

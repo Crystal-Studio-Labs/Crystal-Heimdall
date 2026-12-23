@@ -6,24 +6,27 @@ import {
   CheckCircle2,
   AlertTriangle,
   AlertCircle,
-  ExternalLink,
   Copy,
   Check,
   Clock,
   Shield,
+  ShieldCheck,
+  ShieldAlert,
   Radio,
   Volume2,
   VolumeX,
   LayoutDashboard,
   Lock,
-  Server
+  Sun,
+  Moon,
+  FileJson
 } from "lucide-react";
 import HeartbeatBars, { HistoryBlock } from "../components/HeartbeatBars";
 import LatencyHeatmap from "../components/LatencyHeatmap";
-import IncidentStepper from "../components/IncidentStepper";
 import { useToast } from "../lib/ToastContext";
 import { isOperatorAuthenticated, getSessionInfo } from "../lib/api";
 import { isAudioMuted, setAudioMuted, playTestSound } from "../lib/audioAlerts";
+import { getAppearanceMode, toggleAppearanceMode, AppearanceMode } from "../lib/theme";
 import SEO from "../components/SEO";
 
 interface TelemetryPoint {
@@ -68,6 +71,9 @@ interface ServiceData {
     is_maintenance?: number;
     port?: number;
     keyword?: string;
+    health_check_mode?: "standard" | "signed";
+    last_verified_at?: number | null;
+    last_health_payload?: string | null;
     historyBlocks: HistoryBlock[];
     stats: {
       uptime_24h: number;
@@ -84,6 +90,15 @@ interface ServiceData {
   incidents: IncidentItem[];
 }
 
+function formatHealthPayload(raw?: string | null): string | null {
+  if (!raw || !raw.trim()) return null;
+  try {
+    return JSON.stringify(JSON.parse(raw), null, 2);
+  } catch {
+    return raw;
+  }
+}
+
 export default function ServiceDetailPage() {
   const { id } = useParams<{ id: string }>();
   const toast = useToast();
@@ -93,6 +108,7 @@ export default function ServiceDetailPage() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [hoveredPoint, setHoveredPoint] = useState<TelemetryPoint | null>(null);
   const [muted, setMuted] = useState(isAudioMuted());
+  const [appearance, setAppearance] = useState<AppearanceMode>(() => getAppearanceMode());
   const [nextSync, setNextSync] = useState(30);
   const [latencyRange, setLatencyRange] = useState<"6h" | "12h" | "24h">("24h");
 
@@ -114,8 +130,8 @@ export default function ServiceDetailPage() {
       const json = await res.json();
       setData(json);
       setError(null);
-    } catch (err: any) {
-      setError(err.message || "Network error loading service telemetry");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Network error loading service telemetry");
     } finally {
       setIsLoading(false);
     }
@@ -125,7 +141,6 @@ export default function ServiceDetailPage() {
     fetchServiceData();
   }, [id]);
 
-  // 1-second cadence timer for 30s auto-sync countdown
   useEffect(() => {
     const timer = setInterval(() => {
       setNextSync((prev) => {
@@ -140,10 +155,14 @@ export default function ServiceDetailPage() {
     return () => clearInterval(timer);
   }, [id]);
 
-  const handleCopy = (key: string, text: string) => {
+  const handleToggleAppearance = () => {
+    setAppearance(toggleAppearanceMode());
+  };
+
+  const handleCopy = (key: string, text: string, label = "Copied to clipboard!") => {
     navigator.clipboard.writeText(text);
     setCopiedKey(key);
-    toast.success("Markdown embed snippet copied!");
+    toast.success(label);
     setTimeout(() => setCopiedKey(null), 2000);
   };
 
@@ -161,11 +180,13 @@ export default function ServiceDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#070a0f] text-zinc-100 font-mono flex items-center justify-center p-6">
-        <div className="flex flex-col items-center space-y-3">
-          <Activity className="w-8 h-8 animate-spin text-emerald-400" />
-          <span className="text-xs uppercase tracking-widest text-zinc-400">
-            [CONNECTING TO TARGET TELEMETRY CONDUIT...]
+      <div className="min-h-screen flex items-center justify-center p-6 text-[var(--text-primary)]">
+        <div className="glass-panel rounded-3xl flex flex-col items-center space-y-3 px-10 py-8">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500 dark:text-emerald-400">
+            <Activity className="w-6 h-6 animate-spin" />
+          </div>
+          <span className="text-sm font-medium text-[var(--text-secondary)]">
+            Connecting to target telemetry…
           </span>
         </div>
       </div>
@@ -174,22 +195,26 @@ export default function ServiceDetailPage() {
 
   if (error || !data) {
     return (
-      <div className="min-h-screen bg-[#070a0f] text-zinc-100 font-mono p-6 sm:p-12">
-        <div className="max-w-2xl mx-auto p-8 bg-[#0b0f17] border-2 border-rose-500/80 shadow-[6px_6px_0px_#000] space-y-4">
-          <div className="flex items-center space-x-3 text-rose-400">
-            <AlertCircle className="w-6 h-6" />
-            <h1 className="text-base font-black uppercase">Telemetry Target Error</h1>
+      <div className="min-h-screen p-6 sm:p-12 flex items-center justify-center text-[var(--text-primary)]">
+        <div className="glass-panel rounded-3xl max-w-lg w-full p-8 border-rose-500/35 space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-rose-500/15 border border-rose-500/35 flex items-center justify-center text-rose-500 dark:text-rose-400 shrink-0">
+              <AlertCircle className="w-5 h-5" />
+            </div>
+            <h1 className="text-lg font-semibold text-[var(--text-primary)]">
+              Telemetry target error
+            </h1>
           </div>
-          <p className="text-xs text-zinc-400 leading-relaxed font-sans">
+          <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
             {error || "The requested service does not exist or has been marked private by the operator."}
           </p>
           <div className="pt-2">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-900 border border-zinc-700 hover:border-emerald-400 text-white text-xs font-bold uppercase transition"
+              className="btn-secondary rounded-full inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Return to Public Status Page</span>
+              <span>Return to Status Page</span>
             </Link>
           </div>
         </div>
@@ -201,74 +226,98 @@ export default function ServiceDetailPage() {
   const isUp = service.status === "healthy";
   const isWarn = service.status === "warning";
   const isMaint = service.status === "maintenance" || service.is_maintenance === 1;
+  const isSignedMode = service.health_check_mode === "signed";
+  const isHmacVerified = Boolean(service.last_verified_at && Number(service.last_verified_at) > 0);
+  const formattedPayload = formatHealthPayload(service.last_health_payload);
 
-  // Render SVG Response Time Graph
+  // SVG Response Time Graph calculations
   const svgWidth = 800;
   const svgHeight = 220;
-  const padLeft = 55;
+  const padLeft = 56;
   const padRight = 20;
-  const padTop = 25;
-  const padBottom = 35;
+  const padTop = 24;
+  const padBottom = 32;
   const graphW = svgWidth - padLeft - padRight;
   const graphH = svgHeight - padTop - padBottom;
 
   const now = Date.now();
-  const rangeMs = latencyRange === "6h" ? 6 * 3600 * 1000 : latencyRange === "12h" ? 12 * 3600 * 1000 : 24 * 3600 * 1000;
+  const rangeMs =
+    latencyRange === "6h"
+      ? 6 * 3600 * 1000
+      : latencyRange === "12h"
+      ? 12 * 3600 * 1000
+      : 24 * 3600 * 1000;
   const filteredLatencyHistory = latencyHistory.filter((p) => p.timestamp >= now - rangeMs);
-  const activeLatencyHistory = filteredLatencyHistory.length >= 2 ? filteredLatencyHistory : latencyHistory;
+  const activeLatencyHistory =
+    filteredLatencyHistory.length >= 2 ? filteredLatencyHistory : latencyHistory;
 
-  const currentMinLatency = activeLatencyHistory.length > 0
-    ? Math.min(...activeLatencyHistory.map((p) => p.latency_ms))
-    : service.stats.min_latency;
-  const currentAvgLatency = activeLatencyHistory.length > 0
-    ? Math.round(activeLatencyHistory.reduce((acc, p) => acc + p.latency_ms, 0) / activeLatencyHistory.length)
-    : service.stats.avg_latency;
-  const currentPeakLatency = activeLatencyHistory.length > 0
-    ? Math.max(...activeLatencyHistory.map((p) => p.latency_ms))
-    : service.stats.max_latency;
+  const currentMinLatency =
+    activeLatencyHistory.length > 0
+      ? Math.min(...activeLatencyHistory.map((p) => p.latency_ms))
+      : service.stats.min_latency;
+  const currentAvgLatency =
+    activeLatencyHistory.length > 0
+      ? Math.round(
+          activeLatencyHistory.reduce((acc, p) => acc + p.latency_ms, 0) /
+            activeLatencyHistory.length
+        )
+      : service.stats.avg_latency;
+  const currentPeakLatency =
+    activeLatencyHistory.length > 0
+      ? Math.max(...activeLatencyHistory.map((p) => p.latency_ms))
+      : service.stats.max_latency;
   const sortedLatencies = [...activeLatencyHistory.map((p) => p.latency_ms)].sort((a, b) => a - b);
   const p95Idx = Math.floor(sortedLatencies.length * 0.95);
-  const currentP95Latency = sortedLatencies.length > 0 ? sortedLatencies[Math.min(p95Idx, sortedLatencies.length - 1)] : service.stats.p95_latency;
+  const currentP95Latency =
+    sortedLatencies.length > 0
+      ? sortedLatencies[Math.min(p95Idx, sortedLatencies.length - 1)]
+      : service.stats.p95_latency;
 
   const maxLatencyVal = Math.max(
     ...activeLatencyHistory.map((p) => p.latency_ms),
     currentPeakLatency || 200,
     100
   );
-  // Round up to clean ceiling (e.g. 100, 250, 500, 1000)
   const yCeil = Math.ceil(maxLatencyVal / 50) * 50;
 
   const pointsCount = activeLatencyHistory.length;
   const coordinates = activeLatencyHistory.map((p, i) => {
-    const x = pointsCount <= 1
-      ? padLeft + graphW / 2
-      : padLeft + (i / (pointsCount - 1)) * graphW;
+    const x =
+      pointsCount <= 1
+        ? padLeft + graphW / 2
+        : padLeft + (i / (pointsCount - 1)) * graphW;
     const yRatio = Math.min(1, Math.max(0, p.latency_ms / yCeil));
     const y = padTop + graphH - yRatio * graphH;
     return { ...p, x, y };
   });
 
-  // SVG Line path
   const linePathD = coordinates.reduce((acc, pt, i) => {
     return i === 0 ? `M ${pt.x} ${pt.y}` : `${acc} L ${pt.x} ${pt.y}`;
   }, "");
 
-  // SVG Closed area path for gradient
-  const areaPathD = coordinates.length > 0
-    ? `${linePathD} L ${coordinates[coordinates.length - 1].x} ${padTop + graphH} L ${coordinates[0].x} ${padTop + graphH} Z`
-    : "";
+  const areaPathD =
+    coordinates.length > 0
+      ? `${linePathD} L ${coordinates[coordinates.length - 1].x} ${padTop + graphH} L ${coordinates[0].x} ${padTop + graphH} Z`
+      : "";
 
   const activeIncidents = incidents.filter((inc) => inc.status !== "resolved");
   const resolvedIncidents = incidents.filter((inc) => inc.status === "resolved");
 
-  const canonicalOrigin = typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1"
-    ? window.location.origin
-    : "https://crystal-heimdall.vercel.app";
+  const canonicalOrigin =
+    typeof window !== "undefined" &&
+    window.location.hostname !== "localhost" &&
+    window.location.hostname !== "127.0.0.1"
+      ? window.location.origin
+      : "https://crystal-heimdall.vercel.app";
   const badgeUrl = `${canonicalOrigin}/api/v1/badges/service/${service.id}/status.svg`;
   const markdownEmbed = `[![${service.name} Status](${badgeUrl})](${canonicalOrigin}/service/${service.id})`;
 
+  const gridLineColor = appearance === "dark" ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.1)";
+  const axisTextColor = appearance === "dark" ? "#94a3b8" : "#64748b";
+  const pointStroke = appearance === "dark" ? "#0b1220" : "#ffffff";
+
   return (
-    <div className="min-h-screen bg-[#070a0f] text-zinc-100 font-mono pb-24 relative overflow-hidden">
+    <div className="min-h-screen text-[var(--text-primary)] pb-28 relative overflow-x-clip">
       <SEO
         title={`${service.name} // Status & Telemetry Diagnostics`}
         description={`Real-time health telemetry, response time graph, SLAs, and incident history for ${service.name}.`}
@@ -276,73 +325,83 @@ export default function ServiceDetailPage() {
         keywords={[service.name, "Telemetry", "API Response Time", "Status Page", "Uptime SLA", service.group_name]}
       />
 
-      {/* Top Breadcrumb & Controls Header */}
-      <header className="border-b-2 border-zinc-800 bg-[#070a0f]/95 backdrop-blur-sm sticky top-0 z-30">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between text-xs">
-          <div className="flex items-center space-x-3 font-bold truncate">
+      {/* Sticky Frosted Glass Header */}
+      <header className="sticky top-0 z-30 px-3 sm:px-6 pt-3">
+        <div className="max-w-5xl mx-auto glass-panel rounded-full px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
             <Link
               to="/"
-              className="p-1.5 bg-zinc-900 border border-zinc-700 hover:border-emerald-400 text-zinc-300 hover:text-white transition flex items-center gap-1 shrink-0"
+              className="glass-pill px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)] transition inline-flex items-center gap-1.5 shrink-0"
               title="Return to Master Status Page"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">[ STATUS ]</span>
+              <span className="hidden sm:inline">Status</span>
             </Link>
 
-            <div className="flex items-center space-x-1.5 text-xs truncate">
-              <span className="text-zinc-500 uppercase hidden md:inline">SYSTEM STATUS /</span>
-              <span className="text-emerald-400 font-bold uppercase truncate">
+            <div className="flex items-center gap-1.5 text-xs min-w-0">
+              <span className="text-[var(--text-muted)] hidden md:inline">System Status</span>
+              <span className="text-[var(--text-muted)] hidden md:inline">/</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-medium truncate">
                 {service.group_name}
               </span>
-              <span className="text-zinc-600">/</span>
-              <span className="text-white font-black uppercase truncate max-w-[140px] sm:max-w-xs">
+              <span className="text-[var(--text-muted)]">/</span>
+              <span className="text-[var(--text-primary)] font-semibold truncate max-w-[120px] sm:max-w-xs">
                 {service.name}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2 shrink-0">
-            {/* Audio Siren Toggle */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
+              type="button"
+              onClick={handleToggleAppearance}
+              className="glass-pill p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)] transition"
+              title={appearance === "dark" ? "Switch to Light Frost Glass" : "Switch to Dark Liquid Glass"}
+              aria-label={appearance === "dark" ? "Switch to Light Frost Glass" : "Switch to Dark Liquid Glass"}
+            >
+              {appearance === "dark" ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-500" />}
+            </button>
+
+            <button
+              type="button"
               onClick={handleToggleSound}
-              className={`p-1.5 sm:px-2.5 sm:py-1 border flex items-center gap-1.5 text-xs font-bold uppercase transition shadow-[1px_1px_0px_#000] ${
+              className={`rounded-full px-2.5 py-1.5 border flex items-center gap-1.5 text-xs font-medium transition ${
                 muted
-                  ? "bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-white"
-                  : "bg-rose-950/80 border-rose-500 text-rose-300"
+                  ? "glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  : "bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300"
               }`}
               title={muted ? "Unmute Siren Alerts" : "Siren Armed"}
             >
-              {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 text-rose-400 animate-pulse" />}
-              <span className="hidden sm:inline">{muted ? "MUTED" : "ALARM"}</span>
+              {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 text-rose-500 animate-pulse" />}
+              <span className="hidden sm:inline">{muted ? "Muted" : "Alarm"}</span>
             </button>
 
-            {/* Live Auto-Sync Ticker */}
             <div
-              className="flex items-center space-x-1.5 px-2 py-1 bg-black border border-zinc-800 text-[10px] text-zinc-400 font-mono"
+              className="glass-pill px-3 py-1.5 flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]"
               title="Automatic 30-second background telemetry refresh"
             >
-              <span className="w-1.5 h-1.5 bg-emerald-400 inline-block animate-pulse" />
-              <span>LIVE ({nextSync}s)</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 inline-block animate-pulse" />
+              <span className="hidden sm:inline font-medium">Live</span>
+              <span className="font-mono tabular-nums text-[var(--text-muted)]">{nextSync}s</span>
             </div>
 
-            {/* Operator Link */}
             {isAuthenticated ? (
               <Link
                 to="/dashboard"
-                className="px-2.5 py-1 bg-emerald-500 hover:bg-emerald-400 text-black border border-emerald-400 font-bold transition flex items-center gap-1 text-xs shadow-[1px_1px_0px_#000]"
+                className="btn-primary rounded-full px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5"
                 title={`Operator Session (~${session.daysRemaining}d left)`}
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">[ DECK ]</span>
+                <span className="hidden sm:inline">Deck</span>
               </Link>
             ) : (
               <Link
                 to="/login"
-                className="p-1.5 sm:px-2 sm:py-1 text-zinc-500 hover:text-zinc-200 border border-transparent hover:border-zinc-800 text-[10px] font-mono tracking-wider transition flex items-center gap-1"
+                className="glass-pill p-2 sm:px-3 sm:py-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-medium transition inline-flex items-center gap-1.5"
                 title="Operator Access"
               >
-                <Lock className="w-3 h-3 text-zinc-500" />
-                <span className="hidden sm:inline">LOGIN</span>
+                <Lock className="w-3 h-3" />
+                <span className="hidden sm:inline">Login</span>
               </Link>
             )}
           </div>
@@ -350,26 +409,37 @@ export default function ServiceDetailPage() {
       </header>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
-        {/* SERVICE HERO DIAGNOSTICS BANNER */}
-        <div className={`p-5 sm:p-6 border-2 shadow-[4px_4px_0px_#000] flex flex-col md:flex-row md:items-center justify-between gap-6 transition ${
-          isMaint
-            ? "bg-[#0b141d] border-sky-500 text-sky-300"
-            : isUp
-            ? "bg-[#0b1712] border-emerald-500 text-emerald-300"
-            : isWarn
-            ? "bg-[#1c1409] border-amber-500 text-amber-300"
-            : "bg-[#1f0b0e] border-rose-600 text-rose-300"
-        }`}>
-          <div className="flex items-start sm:items-center space-x-4 min-w-0">
-            <div className={`w-12 h-12 flex items-center justify-center shrink-0 border-2 ${
-              isMaint
-                ? "bg-sky-950 border-sky-400 text-sky-400"
-                : isUp
-                ? "bg-emerald-950 border-emerald-400 text-emerald-400"
-                : isWarn
-                ? "bg-amber-950 border-amber-400 text-amber-400"
-                : "bg-rose-950 border-rose-500 text-rose-400"
-            }`}>
+        {/* Service Hero Diagnostics Banner */}
+        <section
+          className={`glass-panel rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden ${
+            isMaint
+              ? "border-sky-500/35"
+              : isUp
+              ? "border-emerald-500/30"
+              : isWarn
+              ? "border-amber-500/35"
+              : "border-rose-500/40"
+          }`}
+        >
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute -top-24 -left-16 w-72 h-72 rounded-full blur-3xl opacity-20 ${
+              isMaint ? "bg-sky-400" : isUp ? "bg-emerald-400" : isWarn ? "bg-amber-400" : "bg-rose-500"
+            }`}
+          />
+
+          <div className="relative flex items-start sm:items-center gap-4 min-w-0">
+            <div
+              className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0 border ${
+                isMaint
+                  ? "bg-sky-500/15 border-sky-500/35 text-sky-600 dark:text-sky-400"
+                  : isUp
+                  ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-600 dark:text-emerald-400 shadow-[0_0_24px_rgba(16,185,129,0.22)]"
+                  : isWarn
+                  ? "bg-amber-500/15 border-amber-500/35 text-amber-600 dark:text-amber-400"
+                  : "bg-rose-500/15 border-rose-500/40 text-rose-600 dark:text-rose-400"
+              }`}
+            >
               {isMaint ? (
                 <Radio className="w-6 h-6 animate-pulse" />
               ) : isUp ? (
@@ -381,168 +451,203 @@ export default function ServiceDetailPage() {
               )}
             </div>
 
-            <div className="space-y-1 min-w-0">
+            <div className="space-y-2 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg sm:text-2xl font-black tracking-tight text-white uppercase truncate">
+                <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)] truncate">
                   {service.name}
                 </h1>
-                <span className="px-2 py-0.5 text-[10px] bg-black/60 border border-zinc-700 text-zinc-300 uppercase font-mono font-bold">
+                <span className="glass-pill px-2.5 py-0.5 text-xs text-[var(--text-secondary)] font-medium">
                   {service.group_name}
                 </span>
-                <span className="px-2 py-0.5 text-[10px] bg-zinc-900 border border-zinc-700 text-emerald-400 uppercase font-mono font-bold">
+                <span className="badge-emerald rounded-full px-2.5 py-0.5 text-xs font-medium">
                   {service.type}
                 </span>
-              </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-400 font-mono">
-                {service.endpoint && (
-                  <span className="truncate max-w-sm sm:max-w-md text-zinc-300">
-                    TARGET: {service.endpoint}
+                {/* HMAC Verification Pill */}
+                {isHmacVerified ? (
+                  <span
+                    className="badge-emerald rounded-full px-2.5 py-0.5 text-xs font-medium inline-flex items-center gap-1"
+                    title={`Last verified ${new Date(Number(service.last_verified_at)).toLocaleString()}`}
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>HMAC-Verified</span>
+                  </span>
+                ) : isSignedMode ? (
+                  <span className="badge-amber rounded-full px-2.5 py-0.5 text-xs font-medium inline-flex items-center gap-1">
+                    <ShieldAlert className="w-3.5 h-3.5" />
+                    <span>HMAC Pending</span>
+                  </span>
+                ) : (
+                  <span className="glass-pill px-2.5 py-0.5 text-xs text-[var(--text-muted)] inline-flex items-center gap-1">
+                    <Shield className="w-3 h-3" />
+                    <span>Standard Probe</span>
                   </span>
                 )}
-                {service.port && <span>PORT: {service.port}</span>}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--text-secondary)]">
+                {service.endpoint && (
+                  <span className="truncate max-w-sm sm:max-w-md font-mono">
+                    {service.endpoint}
+                  </span>
+                )}
+                {service.port && (
+                  <span>
+                    Port <span className="font-mono tabular-nums text-[var(--text-primary)]">{service.port}</span>
+                  </span>
+                )}
                 {service.created_at > 0 && (
-                  <span className="text-zinc-500">
-                    ENROLLED: {new Date(Number(service.created_at)).toLocaleDateString()}
+                  <span className="text-[var(--text-muted)]">
+                    Enrolled{" "}
+                    <span className="font-mono tabular-nums">
+                      {new Date(Number(service.created_at)).toLocaleDateString()}
+                    </span>
                   </span>
                 )}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center space-x-3 shrink-0 self-start md:self-auto">
-            <span className={`px-3 py-1.5 text-xs font-black uppercase border-2 shadow-[2px_2px_0px_#000] tracking-wider ${
-              isMaint
-                ? "bg-sky-950 border-sky-500 text-sky-400"
-                : isUp
-                ? "bg-emerald-950 border-emerald-500 text-emerald-400"
-                : isWarn
-                ? "bg-amber-950 border-amber-500 text-amber-400"
-                : "bg-rose-950 border-rose-500 text-rose-400"
-            }`}>
-              {isMaint ? "[ MAINTENANCE ]" : isUp ? "[ OPERATIONAL ]" : isWarn ? "[ DEGRADED ]" : "[ OUTAGE ]"}
+          <div className="relative flex items-center shrink-0 self-start md:self-center">
+            <span
+              className={`rounded-full px-4 py-1.5 text-xs font-semibold border ${
+                isMaint
+                  ? "bg-sky-500/15 border-sky-500/35 text-sky-700 dark:text-sky-300"
+                  : isUp
+                  ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-700 dark:text-emerald-300 shadow-[0_0_18px_rgba(16,185,129,0.2)]"
+                  : isWarn
+                  ? "bg-amber-500/15 border-amber-500/35 text-amber-700 dark:text-amber-300"
+                  : "bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300"
+              }`}
+            >
+              {isMaint ? "Maintenance" : isUp ? "Operational" : isWarn ? "Degraded" : "Outage"}
             </span>
           </div>
-        </div>
+        </section>
 
-        {/* 4-COLUMN MULTI-WINDOW SLA & METRICS GRID */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="p-4 bg-[#0b0f17] border-2 border-zinc-800 shadow-[3px_3px_0px_#000] space-y-1">
-            <span className="text-[10px] text-zinc-500 uppercase font-mono block">24-Hour SLA</span>
-            <div className="text-lg sm:text-2xl font-black text-white font-mono">
+        {/* 4-Column Multi-Window SLA & Metrics Grid */}
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="glass-card rounded-2xl p-4 sm:p-5 space-y-1.5">
+            <span className="text-xs text-[var(--text-muted)] font-medium block">24-hour SLA</span>
+            <div className="text-2xl sm:text-3xl font-semibold text-[var(--text-primary)] font-mono tabular-nums tracking-tight">
               {service.stats.uptime_24h}%
             </div>
-            <span className="text-[10px] text-emerald-400 font-mono block">Past 24h checks</span>
+            <span className="text-xs text-emerald-600 dark:text-emerald-400 block">Past 24h checks</span>
           </div>
 
-          <div className="p-4 bg-[#0b0f17] border-2 border-zinc-800 shadow-[3px_3px_0px_#000] space-y-1">
-            <span className="text-[10px] text-zinc-500 uppercase font-mono block">7-Day SLA</span>
-            <div className="text-lg sm:text-2xl font-black text-white font-mono">
+          <div className="glass-card rounded-2xl p-4 sm:p-5 space-y-1.5">
+            <span className="text-xs text-[var(--text-muted)] font-medium block">7-day SLA</span>
+            <div className="text-2xl sm:text-3xl font-semibold text-[var(--text-primary)] font-mono tabular-nums tracking-tight">
               {service.stats.uptime_7d}%
             </div>
-            <span className="text-[10px] text-emerald-400 font-mono block">Rolling weekly window</span>
+            <span className="text-xs text-emerald-600 dark:text-emerald-400 block">Rolling weekly window</span>
           </div>
 
-          <div className="p-4 bg-[#0b0f17] border-2 border-zinc-800 shadow-[3px_3px_0px_#000] space-y-1">
-            <span className="text-[10px] text-zinc-500 uppercase font-mono block">30-Day Availability</span>
-            <div className="text-lg sm:text-2xl font-black text-emerald-400 font-mono">
+          <div className="glass-card rounded-2xl p-4 sm:p-5 space-y-1.5">
+            <span className="text-xs text-[var(--text-muted)] font-medium block">30-day availability</span>
+            <div className="text-2xl sm:text-3xl font-semibold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums tracking-tight">
               {service.stats.uptime_30d}%
             </div>
-            <span className="text-[10px] text-zinc-500 font-mono block">30-day telemetry ledger</span>
+            <span className="text-xs text-[var(--text-muted)] block">30-day telemetry ledger</span>
           </div>
 
-          <div className="p-4 bg-[#0b0f17] border-2 border-zinc-800 shadow-[3px_3px_0px_#000] space-y-1">
-            <span className="text-[10px] text-zinc-500 uppercase font-mono block">Response Time (Avg)</span>
-            <div className="text-lg sm:text-2xl font-black text-cyan-400 font-mono">
+          <div className="glass-card rounded-2xl p-4 sm:p-5 space-y-1.5">
+            <span className="text-xs text-[var(--text-muted)] font-medium block">Response time (avg)</span>
+            <div className="text-2xl sm:text-3xl font-semibold text-cyan-600 dark:text-cyan-400 font-mono tabular-nums tracking-tight">
               {service.latency_ms > 0 ? `${service.latency_ms}ms` : "0ms"}
             </div>
-            <span className="text-[10px] text-zinc-500 font-mono block">
-              P95: {service.stats.p95_latency}ms
+            <span className="text-xs text-[var(--text-muted)] block">
+              P95 <span className="font-mono tabular-nums text-[var(--text-secondary)]">{service.stats.p95_latency}ms</span>
             </span>
           </div>
-        </div>
+        </section>
 
-        {/* 30-DAY HEARTBEAT STRIP CARD */}
-        <div className="p-5 bg-[#0b0f17] border-2 border-zinc-800 shadow-[4px_4px_0px_#000] space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-black text-white uppercase flex items-center gap-2">
-              <Clock className="w-4 h-4 text-emerald-400" />
-              <span>30-Day Heartbeat Availability History</span>
-            </span>
-            <span className="text-[10px] text-zinc-500 uppercase font-mono">
-              {service.stats.total_checks_30d} Total Probes
+        {/* 30-Day Heartbeat Strip Card */}
+        <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
+              <Clock className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
+              <span>30-day heartbeat availability</span>
+            </h2>
+            <span className="glass-pill px-2.5 py-0.5 text-xs text-[var(--text-muted)]">
+              <span className="font-mono tabular-nums text-[var(--text-primary)] font-medium">
+                {service.stats.total_checks_30d}
+              </span>{" "}
+              probes
             </span>
           </div>
 
           <HeartbeatBars blocks={service.historyBlocks} compact={false} />
 
-          <div className="flex items-center justify-between pt-1 text-[10px] text-zinc-500 font-mono">
-            <span>30 DAYS AGO</span>
-            <span className="text-zinc-400 font-bold">100% OPERATIONAL OBJECTIVE</span>
-            <span>TODAY</span>
+          <div className="flex items-center justify-between pt-1 text-xs text-[var(--text-muted)]">
+            <span>30 days ago</span>
+            <span className="text-[var(--text-secondary)] font-medium">100% operational objective</span>
+            <span>Today</span>
           </div>
-        </div>
+        </section>
 
-        {/* API RESPONSE TIME GRAPH CARD */}
-        <div className="p-5 bg-[#0b0f17] border-2 border-zinc-800 shadow-[4px_4px_0px_#000] space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-800 pb-3">
-            <div className="flex items-center space-x-2">
-              <Activity className="w-4 h-4 text-cyan-400" />
-              <h2 className="text-xs font-black text-white uppercase tracking-wider">
-                API Response Time Telemetry
+        {/* API Response Time Graph Card */}
+        <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--glass-border)] pb-4">
+            <div className="flex items-center gap-2">
+              <Activity className="w-4 h-4 text-cyan-500 dark:text-cyan-400" />
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                API response time telemetry
               </h2>
             </div>
 
-            {/* Time-Range Selector Rocker & Metrics Badges */}
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex border border-zinc-700 bg-black p-0.5 text-[10px] font-mono">
+              <div className="glass-pill p-0.5 flex items-center text-xs">
                 {(["6h", "12h", "24h"] as const).map((range) => (
                   <button
                     key={range}
                     type="button"
                     onClick={() => setLatencyRange(range)}
-                    className={`px-2 py-0.5 uppercase font-bold transition ${
+                    className={`rounded-full px-3 py-1 font-mono tabular-nums text-xs font-medium transition ${
                       latencyRange === range
-                        ? "bg-cyan-400 text-black shadow-sm font-black"
-                        : "text-zinc-400 hover:text-white"
+                        ? "bg-cyan-500 text-white dark:text-slate-950 font-semibold shadow-sm"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
-                    {range.toUpperCase()}
+                    {range}
                   </button>
                 ))}
               </div>
 
-              {/* Latency Stats Badges */}
-              <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
-                <span className="px-2 py-0.5 bg-black border border-zinc-800 text-zinc-400">
-                  MIN: <strong className="text-white">{currentMinLatency}ms</strong>
+              {/* Rounded Latency Pills */}
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="glass-pill px-2.5 py-1 text-[var(--text-muted)]">
+                  Min <strong className="font-mono tabular-nums text-[var(--text-primary)] ml-1">{currentMinLatency}ms</strong>
                 </span>
-                <span className="px-2 py-0.5 bg-black border border-zinc-800 text-zinc-400">
-                  AVG: <strong className="text-cyan-300">{currentAvgLatency}ms</strong>
+                <span className="glass-pill px-2.5 py-1 text-[var(--text-muted)]">
+                  Avg <strong className="font-mono tabular-nums text-cyan-600 dark:text-cyan-300 ml-1">{currentAvgLatency}ms</strong>
                 </span>
-                <span className="px-2 py-0.5 bg-black border border-zinc-800 text-zinc-400">
-                  P95: <strong className="text-amber-300">{currentP95Latency}ms</strong>
+                <span className="glass-pill px-2.5 py-1 text-[var(--text-muted)]">
+                  P95 <strong className="font-mono tabular-nums text-amber-600 dark:text-amber-300 ml-1">{currentP95Latency}ms</strong>
                 </span>
-                <span className="px-2 py-0.5 bg-black border border-zinc-800 text-zinc-400">
-                  PEAK: <strong className="text-rose-400">{currentPeakLatency}ms</strong>
+                <span className="glass-pill px-2.5 py-1 text-[var(--text-muted)]">
+                  Peak <strong className="font-mono tabular-nums text-rose-600 dark:text-rose-400 ml-1">{currentPeakLatency}ms</strong>
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Interactive Responsive SVG Graph */}
-          <div className="relative bg-black border border-zinc-800/80 p-2 overflow-hidden">
+          <div className="relative rounded-2xl bg-[var(--glass-input-bg)] border border-[var(--glass-border)] p-3 sm:p-4 overflow-hidden">
             {hoveredPoint && (
-              <div className="absolute top-3 right-3 px-3 py-1.5 bg-zinc-900 border border-cyan-500 text-xs text-white font-mono shadow-lg flex items-center space-x-3 pointer-events-none z-10">
-                <span className="text-zinc-400">
+              <div className="glass-panel rounded-full absolute top-3 right-3 px-3.5 py-1.5 text-xs flex items-center gap-3 pointer-events-none z-10">
+                <span className="text-[var(--text-muted)] font-mono tabular-nums">
                   {new Date(hoveredPoint.timestamp).toLocaleTimeString()}
                 </span>
-                <span className="text-cyan-300 font-bold">
+                <span className="text-cyan-600 dark:text-cyan-300 font-semibold font-mono tabular-nums">
                   {hoveredPoint.latency_ms}ms
                 </span>
-                <span className={`px-1.5 py-0.2 text-[9px] font-bold ${
-                  hoveredPoint.status_code >= 400 ? "bg-rose-950 text-rose-300" : "bg-emerald-950 text-emerald-300"
-                }`}>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium ${
+                    hoveredPoint.status_code >= 400
+                      ? "bg-rose-500/20 text-rose-600 dark:text-rose-300"
+                      : "bg-emerald-500/20 text-emerald-600 dark:text-emerald-300"
+                  }`}
+                >
                   HTTP {hoveredPoint.status_code}
                 </span>
               </div>
@@ -554,12 +659,11 @@ export default function ServiceDetailPage() {
             >
               <defs>
                 <linearGradient id="latencyAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.35" />
+                  <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.32" />
                   <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.0" />
                 </linearGradient>
               </defs>
 
-              {/* Horizontal Grid lines and labels */}
               {[0, 0.25, 0.5, 0.75, 1].map((ratio, idx) => {
                 const y = padTop + graphH - ratio * graphH;
                 const val = Math.round(ratio * yCeil);
@@ -570,15 +674,15 @@ export default function ServiceDetailPage() {
                       y1={y}
                       x2={svgWidth - padRight}
                       y2={y}
-                      stroke="#27272a"
-                      strokeDasharray="2 3"
+                      stroke={gridLineColor}
+                      strokeDasharray="3 4"
                     />
                     <text
-                      x={padLeft - 8}
+                      x={padLeft - 10}
                       y={y + 3}
-                      fill="#71717a"
-                      fontSize="9"
-                      fontFamily="monospace"
+                      fill={axisTextColor}
+                      fontSize="10"
+                      fontFamily="JetBrains Mono, monospace"
                       textAnchor="end"
                     >
                       {val}ms
@@ -587,24 +691,19 @@ export default function ServiceDetailPage() {
                 );
               })}
 
-              {/* Area fill */}
-              {areaPathD && (
-                <path d={areaPathD} fill="url(#latencyAreaGrad)" />
-              )}
+              {areaPathD && <path d={areaPathD} fill="url(#latencyAreaGrad)" />}
 
-              {/* Main Line */}
               {linePathD && (
                 <path
                   d={linePathD}
                   fill="none"
                   stroke="#06b6d4"
-                  strokeWidth="2"
+                  strokeWidth="2.25"
                   strokeLinejoin="round"
                   strokeLinecap="round"
                 />
               )}
 
-              {/* Data points */}
               {coordinates.map((pt, idx) => {
                 const isFail = pt.status_code >= 400 || pt.status_code === 0;
                 return (
@@ -612,10 +711,10 @@ export default function ServiceDetailPage() {
                     key={idx}
                     cx={pt.x}
                     cy={pt.y}
-                    r={hoveredPoint?.timestamp === pt.timestamp ? 5 : 3}
+                    r={hoveredPoint?.timestamp === pt.timestamp ? 5.5 : 3.25}
                     fill={isFail ? "#f43f5e" : "#06b6d4"}
-                    stroke="#000"
-                    strokeWidth="1.5"
+                    stroke={pointStroke}
+                    strokeWidth="1.75"
                     className="cursor-pointer transition-all duration-150"
                     onMouseEnter={() => setHoveredPoint(pt)}
                     onMouseLeave={() => setHoveredPoint(null)}
@@ -624,109 +723,166 @@ export default function ServiceDetailPage() {
               })}
             </svg>
 
-            {/* Time Scale Footer */}
-            <div className="flex items-center justify-between px-2 pt-2 text-[10px] text-zinc-500 font-mono border-t border-zinc-900">
-              <span>{latencyRange === "6h" ? "6 HOURS AGO" : latencyRange === "12h" ? "12 HOURS AGO" : "24 HOURS AGO"}</span>
-              <span className="text-zinc-600">LIVE LATENCY PROBES ({activeLatencyHistory.length})</span>
-              <span>NOW</span>
+            <div className="flex items-center justify-between px-1 pt-3 text-xs text-[var(--text-muted)] border-t border-[var(--glass-border)]">
+              <span>{latencyRange === "6h" ? "6 hours ago" : latencyRange === "12h" ? "12 hours ago" : "24 hours ago"}</span>
+              <span>
+                Live latency probes (<span className="font-mono tabular-nums">{activeLatencyHistory.length}</span>)
+              </span>
+              <span>Now</span>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* HOURLY LATENCY PERCENTILE MATRIX & 24H HEATMAP */}
-        <LatencyHeatmap telemetry={telemetry} serviceName={service.name} />
+        {/* Hourly Latency Percentile Matrix & 24h Heatmap */}
+        <LatencyHeatmap telemetry={latencyHistory} serviceName={service.name} />
 
-        {/* PROJECT INCIDENT HISTORY CARD */}
-        <div className="p-5 bg-[#0b0f17] border-2 border-zinc-800 shadow-[4px_4px_0px_#000] space-y-4">
-          <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-            <span className="text-xs font-black text-white uppercase flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-amber-400" />
-              <span>Project Incident History &amp; Postmortems</span>
-            </span>
-            <span className="text-[10px] text-zinc-500 uppercase font-mono">
-              {incidents.length} Recorded
+        {/* Signed Health Payload JSON Container */}
+        {formattedPayload && (
+          <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--glass-border)] pb-3">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <FileJson className="w-4 h-4 text-cyan-500 dark:text-cyan-400" />
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                  Last verified health payload
+                </h2>
+                {isHmacVerified ? (
+                  <span className="badge-emerald rounded-full px-2.5 py-0.5 text-[11px] font-medium inline-flex items-center gap-1">
+                    <ShieldCheck className="w-3 h-3" />
+                    <span>HMAC-SHA256 verified</span>
+                  </span>
+                ) : (
+                  <span className="glass-pill px-2.5 py-0.5 text-[11px] text-[var(--text-muted)]">
+                    Unsigned payload
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                {service.last_verified_at ? (
+                  <span className="text-xs text-[var(--text-muted)] font-mono tabular-nums">
+                    {new Date(Number(service.last_verified_at)).toLocaleString()}
+                  </span>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => handleCopy("payload", formattedPayload, "Health payload JSON copied!")}
+                  className="glass-pill px-3 py-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 transition"
+                >
+                  {copiedKey === "payload" ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-500" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <pre className="rounded-2xl bg-[var(--glass-input-bg)] border border-[var(--glass-border)] p-4 overflow-x-auto text-xs font-mono leading-relaxed text-[var(--text-primary)]">
+              <code>{formattedPayload}</code>
+            </pre>
+          </section>
+        )}
+
+        {/* Project Incident History Card */}
+        <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-[var(--glass-border)] pb-3">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+              <span>Incident history &amp; postmortems</span>
+            </h2>
+            <span className="glass-pill px-2.5 py-0.5 text-xs text-[var(--text-muted)]">
+              <span className="font-mono tabular-nums text-[var(--text-primary)] font-medium">
+                {incidents.length}
+              </span>{" "}
+              recorded
             </span>
           </div>
 
-          {/* Active Incidents Alert */}
           {activeIncidents.length > 0 && (
-            <div className="p-4 bg-rose-950/70 border-2 border-rose-600 space-y-3">
-              <div className="flex items-center space-x-2 text-rose-400 font-black text-xs uppercase">
+            <div className="rounded-2xl p-4 bg-rose-500/10 border border-rose-500/35 space-y-3">
+              <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300 font-semibold text-sm">
                 <AlertCircle className="w-4 h-4 animate-pulse shrink-0" />
-                <span>ACTIVE OUTAGE IN PROGRESS FOR THIS TARGET</span>
+                <span>Active outage in progress for this target</span>
               </div>
               {activeIncidents.map((inc) => (
-                <div key={inc.id} className="p-3 bg-black border border-rose-800 space-y-2 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-white uppercase">{inc.title}</span>
-                    <span className="text-[10px] text-zinc-400 font-mono">
-                      Started: {new Date(inc.first_seen_at).toLocaleTimeString()}
+                <div key={inc.id} className="glass-card rounded-2xl p-3.5 space-y-2 border-rose-500/25">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[var(--text-primary)] text-sm">{inc.title}</span>
+                    <span className="text-xs text-[var(--text-muted)] font-mono tabular-nums">
+                      {new Date(inc.first_seen_at).toLocaleTimeString()}
                     </span>
                   </div>
-                  {inc.message && <p className="text-zinc-300 font-sans text-xs">{inc.message}</p>}
+                  {inc.message && <p className="text-[var(--text-secondary)] text-sm">{inc.message}</p>}
                   <Link
                     to={`/incidents/${inc.id}`}
-                    className="inline-block text-[10px] text-cyan-400 hover:text-cyan-300 uppercase font-bold"
+                    className="inline-block text-xs text-cyan-600 dark:text-cyan-400 hover:underline font-medium"
                   >
-                    View Live Incident Timeline &rarr;
+                    View live incident timeline &rarr;
                   </Link>
                 </div>
               ))}
             </div>
           )}
 
-          {/* Past Incidents List */}
           {resolvedIncidents.length === 0 && activeIncidents.length === 0 ? (
-            <div className="p-6 bg-black border border-zinc-800 text-center space-y-1.5">
-              <p className="text-xs text-emerald-400 font-bold uppercase flex items-center justify-center gap-1.5">
+            <div className="rounded-2xl p-6 bg-[var(--glass-input-bg)] border border-[var(--glass-border)] text-center space-y-1.5">
+              <p className="text-sm text-emerald-600 dark:text-emerald-400 font-medium flex items-center justify-center gap-2">
                 <CheckCircle2 className="w-4 h-4" />
-                <span>No incidents reported for this target in the past 30 days.</span>
+                <span>No incidents reported for this target in the past 30 days</span>
               </p>
-              <p className="text-[11px] text-zinc-500 font-sans">
+              <p className="text-xs text-[var(--text-muted)]">
                 Continuous synthetic health checks operated with 100% nominal availability.
               </p>
             </div>
           ) : (
             <div className="space-y-3">
               {resolvedIncidents.map((inc) => (
-                <div
-                  key={inc.id}
-                  className="p-4 bg-black border border-zinc-800 hover:border-zinc-700 transition space-y-2 text-xs"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                    <div className="flex items-center space-x-2">
-                      <span className="px-1.5 py-0.5 text-[9px] font-black uppercase bg-emerald-950 border border-emerald-500 text-emerald-400 shrink-0">
-                        [RESOLVED]
+                <div key={inc.id} className="glass-card rounded-2xl p-4 space-y-2.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="badge-emerald rounded-full px-2.5 py-0.5 text-[11px] font-medium shrink-0">
+                        Resolved
                       </span>
-                      <h3 className="font-bold text-white uppercase">{inc.title}</h3>
+                      <h3 className="font-semibold text-[var(--text-primary)] text-sm truncate">
+                        {inc.title}
+                      </h3>
                     </div>
-                    <span className="text-[10px] text-zinc-500 font-mono">
-                      {new Date(inc.last_seen_at).toLocaleDateString()} at {new Date(inc.last_seen_at).toLocaleTimeString()}
+                    <span className="text-xs text-[var(--text-muted)] font-mono tabular-nums shrink-0">
+                      {new Date(inc.last_seen_at).toLocaleDateString()} •{" "}
+                      {new Date(inc.last_seen_at).toLocaleTimeString()}
                     </span>
                   </div>
 
                   {inc.message && (
-                    <p className="text-zinc-400 text-xs font-sans leading-relaxed">
+                    <p className="text-[var(--text-secondary)] text-sm leading-relaxed">
                       {inc.message}
                     </p>
                   )}
 
                   {inc.updates && inc.updates.length > 0 && (
-                    <div className="pt-2 pl-3 border-l-2 border-zinc-800 space-y-1.5 mt-2">
-                      <span className="text-[9px] text-zinc-500 font-bold uppercase block">
-                        Chronological Updates:
+                    <div className="pt-2 pl-3.5 border-l border-[var(--glass-border)] space-y-2">
+                      <span className="text-xs text-[var(--text-muted)] font-medium block">
+                        Chronological updates
                       </span>
                       {inc.updates.map((u) => (
-                        <div key={u.id} className="text-[11px] space-y-0.5">
-                          <div className="flex items-center space-x-1.5">
-                            <span className="text-[9px] text-cyan-400 font-mono uppercase font-bold">
-                              [{u.status}]
+                        <div key={u.id} className="space-y-0.5">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-cyan-600 dark:text-cyan-400 font-medium capitalize">
+                              {u.status}
                             </span>
-                            <span className="text-[9px] text-zinc-500 font-mono">
+                            <span className="text-[11px] text-[var(--text-muted)] font-mono tabular-nums">
                               {new Date(u.created_at).toLocaleTimeString()}
                             </span>
                           </div>
-                          <p className="text-zinc-300 font-sans">{u.message}</p>
+                          <p className="text-[var(--text-secondary)] text-xs leading-relaxed">
+                            {u.message}
+                          </p>
                         </div>
                       ))}
                     </div>
@@ -735,32 +891,34 @@ export default function ServiceDetailPage() {
                   <div className="pt-1">
                     <Link
                       to={`/incidents/${inc.id}`}
-                      className="text-[10px] text-cyan-400 hover:text-cyan-300 uppercase font-bold"
+                      className="text-xs text-cyan-600 dark:text-cyan-400 hover:underline font-medium"
                     >
-                      Inspect Postmortem Incident Report &rarr;
+                      Inspect postmortem report &rarr;
                     </Link>
                   </div>
                 </div>
               ))}
             </div>
           )}
-        </div>
+        </section>
 
-        {/* PROJECT DYNAMIC SVG BADGE & MARKDOWN EMBED */}
-        <div className="p-5 bg-[#0b0f17] border-2 border-zinc-800 shadow-[4px_4px_0px_#000] space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-black text-white uppercase flex items-center gap-2">
-              <Shield className="w-4 h-4 text-emerald-400" />
-              <span>Project Dynamic Status Badge</span>
+        {/* Project Dynamic SVG Badge & Markdown Embed */}
+        <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
+              <Shield className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
+              <span>Dynamic status badge</span>
+            </h2>
+            <span className="glass-pill px-2.5 py-0.5 text-xs text-[var(--text-muted)]">
+              Shields.io compatible
             </span>
-            <span className="text-[10px] text-zinc-500 font-mono">Shields.io Compatible</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 py-1">
-            <img 
-              src={badgeUrl} 
-              alt={`${service.name} Status`} 
-              className="h-5 w-auto block max-w-full"
+            <img
+              src={badgeUrl}
+              alt={`${service.name} Status`}
+              className="h-5 w-auto block max-w-full rounded-md"
               onError={(e) => {
                 const target = e.currentTarget as HTMLImageElement;
                 const fallbackUrl = `https://crystal-heimdall.vercel.app/api/v1/badges/service/${service.id}/status.svg`;
@@ -769,43 +927,53 @@ export default function ServiceDetailPage() {
                 }
               }}
             />
-            <span className="text-[10px] text-zinc-500 font-mono">
-              Dynamic SVG renders live operational state and links to this page.
+            <span className="text-xs text-[var(--text-muted)]">
+              Renders live operational state and links to this page.
             </span>
           </div>
 
-          <div className="space-y-1">
-            <span className="text-[10px] text-zinc-400 uppercase font-bold">
-              README Markdown Embed:
+          <div className="space-y-1.5">
+            <span className="text-xs text-[var(--text-secondary)] font-medium block">
+              README Markdown embed
             </span>
             <div className="flex items-center gap-2">
               <input
                 readOnly
                 value={markdownEmbed}
-                className="w-full p-2 bg-black border border-zinc-700 text-[11px] text-cyan-300 font-mono outline-none"
+                className="glass-input rounded-full w-full px-4 py-2.5 text-xs text-cyan-600 dark:text-cyan-300 font-mono"
               />
               <button
-                onClick={() => handleCopy("badge", markdownEmbed)}
-                className="px-3 py-2 bg-zinc-900 border border-zinc-700 hover:border-emerald-400 text-zinc-300 hover:text-white text-xs font-bold uppercase shrink-0 transition"
+                type="button"
+                onClick={() => handleCopy("badge", markdownEmbed, "Markdown embed snippet copied!")}
+                className="btn-secondary rounded-full px-4 py-2.5 text-xs font-medium shrink-0 inline-flex items-center gap-1.5"
               >
-                {copiedKey === "badge" ? "COPIED" : "COPY"}
+                {copiedKey === "badge" ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Copy</span>
+                  </>
+                )}
               </button>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* BRUTALIST FOOTER (DESKTOP ONLY — HIDDEN ON MOBILE) */}
-        <footer className="hidden md:flex mt-12 border-t-2 border-zinc-800 pt-8 pb-4 text-xs font-mono text-zinc-500 flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center space-x-3">
-            <span className="text-white font-bold uppercase">
-              Crystal Studio Labs • Autonomous Sentinel
-            </span>
-          </div>
-          <div className="flex items-center space-x-4">
-            <Link to="/" className="text-zinc-400 hover:text-white transition">
-              STATUS PAGE
-            </Link>
-          </div>
+        {/* Desktop Footer */}
+        <footer className="hidden md:flex mt-12 border-t border-[var(--glass-border)] pt-6 pb-4 text-xs text-[var(--text-muted)] flex-col sm:flex-row items-center justify-between gap-4">
+          <span className="text-[var(--text-primary)] font-medium">
+            Crystal Studio Labs • Autonomous Sentinel
+          </span>
+          <Link
+            to="/"
+            className="glass-pill px-3.5 py-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition font-medium"
+          >
+            Status Page
+          </Link>
         </footer>
       </main>
     </div>

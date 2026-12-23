@@ -2,19 +2,14 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import SEO from "../components/SEO";
-import { 
-  Code2, 
-  Terminal, 
-  Copy, 
-  Check, 
-  ExternalLink, 
-  Zap, 
-  Shield, 
-  Radio, 
-  Clock, 
-  Database,
-  Layers,
-  ArrowRight
+import {
+  Code2,
+  Terminal,
+  Copy,
+  Check,
+  Shield,
+  Clock,
+  ArrowRight,
 } from "lucide-react";
 import { useToast } from "../lib/ToastContext";
 
@@ -131,7 +126,7 @@ func ReportToSentinel(apiKey, title, msg, severity string) error {
 	client := &http.Client{Timeout: 5 * time.Second}
 	_, err := client.Do(req)
 	return err
-}`
+}`,
   };
 
   const endpoints = [
@@ -186,63 +181,71 @@ func ReportToSentinel(apiKey, title, msg, severity string) error {
   ];
 
   return (
-    <div className="min-h-screen bg-[#070a0f] text-zinc-100 flex flex-col font-mono relative overflow-hidden pb-24">
-      <SEO 
+    <div className="min-h-screen text-[var(--text-primary)] flex flex-col relative pb-28">
+      <SEO
         title="Developer API & Ingestion Guide // Crystal Heimdall"
         description="Comprehensive technical reference for integrating synthetic health checks, exception telemetry webhooks, dead-man cron switches, and Sentry crash sinks."
         canonicalPath="/docs"
-        keywords={["API Documentation", "Dead-Man Switch", "Sentry Sink", "Webhooks", "Telemetry Ingestion", "Crystal Heimdall API"]}
+        keywords={[
+          "API Documentation",
+          "Dead-Man Switch",
+          "Sentry Sink",
+          "Webhooks",
+          "Telemetry Ingestion",
+          "Crystal Heimdall API",
+        ]}
       />
 
       <Navbar />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b-2 border-zinc-800">
-          <div className="space-y-1">
-            <div className="flex items-center space-x-2 text-xs text-cyan-400 font-bold">
+        <header className="glass-panel p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-600 dark:text-cyan-400">
               <Code2 className="w-3.5 h-3.5" />
-              <span>[DEVELOPER SPECIFICATION & TELEMETRY PROTOCOLS]</span>
+              <span>Developer Specification &amp; Telemetry Protocols</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black uppercase text-white tracking-tight">
-              API & Telemetry Guide
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+              API &amp; Telemetry Guide
             </h1>
-            <p className="text-xs text-zinc-400 font-sans">
+            <p className="text-sm text-[var(--text-secondary)] max-w-2xl">
               Connect external services, cron jobs, and application exception hooks into the Crystal Heimdall sentinel network.
             </p>
           </div>
 
           <Link
             to="/overview"
-            className="px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border-2 border-zinc-700 text-xs font-bold uppercase transition flex items-center gap-1.5 self-start sm:self-auto shadow-[2px_2px_0px_#000]"
+            className="btn-secondary px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-2 self-start sm:self-auto"
           >
-            <span>[ SYSTEM OVERVIEW ]</span>
+            <span>System Overview</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
-        </div>
+        </header>
 
-        {/* CODE INTEGRATION PLAYBOOK */}
-        <section className="bg-[#0b0f17] border-2 border-zinc-700 shadow-[4px_4px_0px_#000] p-6 sm:p-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-zinc-800 pb-4">
+        {/* Code Integration Playbook */}
+        <section className="glass-panel p-6 sm:p-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--glass-border)]">
             <div className="space-y-1">
-              <h2 className="text-base sm:text-lg font-black text-white uppercase">
-                Inbound Crash & Exception Ingestion
+              <h2 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+                Inbound Crash &amp; Exception Ingestion
               </h2>
-              <p className="text-xs text-zinc-400 font-sans">
+              <p className="text-sm text-[var(--text-secondary)]">
                 Relay unhandled promise rejections, database errors, and worker panics directly to Heimdall.
               </p>
             </div>
 
-            {/* Language Selector */}
-            <div className="flex border border-zinc-700 bg-black p-0.5 text-xs font-mono">
+            {/* Language Selector Pills */}
+            <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--glass-input-bg)] border border-[var(--glass-border)] overflow-x-auto max-w-full">
               {(["node", "python", "curl", "bash", "go"] as const).map((lang) => (
                 <button
                   key={lang}
+                  type="button"
                   onClick={() => setActiveLang(lang)}
-                  className={`px-3 py-1 uppercase text-[10px] font-bold transition ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wide transition ${
                     activeLang === lang
-                      ? "bg-zinc-800 text-cyan-300 border border-zinc-600"
-                      : "text-zinc-500 hover:text-white"
+                      ? "bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/35 shadow-sm"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent"
                   }`}
                 >
                   {lang}
@@ -251,80 +254,99 @@ func ReportToSentinel(apiKey, title, msg, severity string) error {
             </div>
           </div>
 
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono text-zinc-400 flex items-center gap-2">
-                <Terminal className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Integration Example: {activeLang.toUpperCase()}</span>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[var(--text-secondary)] inline-flex items-center gap-2">
+                <Terminal className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+                <span>
+                  Integration Example:{" "}
+                  <span className="font-mono font-semibold text-[var(--text-primary)] uppercase">
+                    {activeLang}
+                  </span>
+                </span>
               </span>
 
               <button
+                type="button"
                 onClick={() => handleCopy(activeLang, codeSnippets[activeLang])}
-                className="px-3 py-1 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-700 text-xs font-mono flex items-center gap-1.5 shadow-[2px_2px_0px_#000]"
+                className="btn-secondary px-3.5 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 {copiedKey === activeLang ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <Check className="w-3.5 h-3.5 text-emerald-500" />
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
-                <span>{copiedKey === activeLang ? "COPIED" : "COPY SNIPPET"}</span>
+                <span>{copiedKey === activeLang ? "Copied" : "Copy Snippet"}</span>
               </button>
             </div>
 
-            <pre className="p-4 bg-black border-2 border-zinc-800 text-cyan-300 font-mono text-xs overflow-x-auto leading-relaxed shadow-inner">
+            <pre className="p-5 rounded-2xl bg-slate-950/90 dark:bg-black/55 border border-slate-800/80 dark:border-white/10 text-cyan-200 dark:text-cyan-300 font-mono text-xs overflow-x-auto leading-relaxed">
               {codeSnippets[activeLang]}
             </pre>
           </div>
         </section>
 
-        {/* REST API ENDPOINTS MATRIX */}
-        <section className="bg-[#0b0f17] border-2 border-zinc-700 shadow-[4px_4px_0px_#000] p-6 sm:p-8 space-y-6">
-          <div className="border-b-2 border-zinc-800 pb-4">
-            <h2 className="text-base sm:text-lg font-black text-white uppercase">
+        {/* REST API Endpoints Matrix */}
+        <section className="glass-panel p-6 sm:p-8 space-y-6">
+          <div className="pb-4 border-b border-[var(--glass-border)] space-y-1">
+            <h2 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
               Core REST Endpoints Reference
             </h2>
-            <p className="text-xs text-zinc-400 font-sans">
-              All REST API routes are mounted under the <code className="text-cyan-400">/api/v1</code> prefix.
+            <p className="text-sm text-[var(--text-secondary)]">
+              All REST API routes are mounted under the{" "}
+              <code className="font-mono text-xs px-1.5 py-0.5 rounded-md bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20">
+                /api/v1
+              </code>{" "}
+              prefix.
             </p>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono border-collapse">
+          <div className="overflow-x-auto rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-input-bg)]/50">
+            <table className="w-full text-left text-sm border-collapse">
               <thead>
-                <tr className="border-b-2 border-zinc-700 text-zinc-400 uppercase text-[11px]">
-                  <th className="py-2.5 px-3">METHOD</th>
-                  <th className="py-2.5 px-3">ENDPOINT ROUTE</th>
-                  <th className="py-2.5 px-3">ACCESS LEVEL</th>
-                  <th className="py-2.5 px-3">PURPOSE & CONTRACT</th>
+                <tr className="border-b border-[var(--glass-border)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  <th className="py-3 px-4">Method</th>
+                  <th className="py-3 px-4">Endpoint Route</th>
+                  <th className="py-3 px-4">Access Level</th>
+                  <th className="py-3 px-4">Purpose &amp; Contract</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/80">
+              <tbody className="divide-y divide-[var(--glass-border)]">
                 {endpoints.map((ep, idx) => (
-                  <tr key={idx} className="hover:bg-zinc-900/50 transition">
-                    <td className="py-3 px-3">
-                      <span className={`px-2 py-0.5 text-[10px] font-bold uppercase border ${
-                        ep.method === "GET"
-                          ? "bg-cyan-950/60 text-cyan-400 border-cyan-600"
-                          : ep.method === "POST"
-                          ? "bg-emerald-950/60 text-emerald-400 border-emerald-600"
-                          : "bg-amber-950/60 text-amber-400 border-amber-600"
-                      }`}>
+                  <tr
+                    key={idx}
+                    className="hover:bg-[var(--glass-surface-hover)] transition-colors"
+                  >
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold border ${
+                          ep.method === "GET"
+                            ? "badge-sky"
+                            : ep.method === "POST"
+                            ? "badge-emerald"
+                            : "badge-amber"
+                        }`}
+                      >
                         {ep.method}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-white font-bold">
+                    <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap">
                       {ep.path}
                     </td>
-                    <td className="py-3 px-3">
-                      <span className={`px-2 py-0.5 text-[10px] font-bold uppercase border ${
-                        ep.access === "Public" || ep.access === "Public / Cron" || ep.access === "Public DSN"
-                          ? "bg-zinc-900 text-zinc-300 border-zinc-700"
-                          : "bg-emerald-950 text-emerald-300 border-emerald-600"
-                      }`}>
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
+                          ep.access === "Public" ||
+                          ep.access === "Public / Cron" ||
+                          ep.access === "Public DSN"
+                            ? "glass-pill text-[var(--text-secondary)] border-[var(--glass-border)]"
+                            : "badge-emerald"
+                        }`}
+                      >
                         {ep.access}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-zinc-400 font-sans text-xs">
+                    <td className="py-3.5 px-4 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
                       {ep.desc}
                     </td>
                   </tr>
@@ -334,24 +356,40 @@ func ReportToSentinel(apiKey, title, msg, severity string) error {
           </div>
         </section>
 
-        {/* DEAD-MAN'S SWITCH WORKFLOW */}
+        {/* Dead-Man's Switch & Storm Suppression */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-[#0b0f17] border-2 border-zinc-700 shadow-[4px_4px_0px_#000] p-6 space-y-4">
-            <div className="flex items-center space-x-2 text-xs font-bold text-amber-400 uppercase">
-              <Clock className="w-4 h-4" />
-              <span>Dead-Man's Switch Protocol</span>
+          <div className="glass-card p-6 space-y-3">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-amber-600 dark:text-amber-400">
+              <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center">
+                <Clock className="w-4 h-4" />
+              </div>
+              <span className="text-sm font-semibold text-[var(--text-primary)]">
+                Dead-Man&apos;s Switch Protocol
+              </span>
             </div>
-            <p className="text-xs text-zinc-300 font-sans leading-relaxed">
-              When a cron job or scheduled worker must run periodically (e.g. nightly backups), configure a <code className="text-amber-400">deadman-cron</code> monitor. Append a <code className="text-emerald-400">curl</code> ping at the end of your script. If Sentinel does not receive a heartbeat ping within the configured window, a P0 critical incident is automatically triggered.
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              When a cron job or scheduled worker must run periodically (e.g. nightly backups), configure a{" "}
+              <code className="font-mono text-xs px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300">
+                deadman-cron
+              </code>{" "}
+              monitor. Append a{" "}
+              <code className="font-mono text-xs px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                curl
+              </code>{" "}
+              ping at the end of your script. If Sentinel does not receive a heartbeat ping within the configured window, a P0 critical incident is automatically triggered.
             </p>
           </div>
 
-          <div className="bg-[#0b0f17] border-2 border-zinc-700 shadow-[4px_4px_0px_#000] p-6 space-y-4">
-            <div className="flex items-center space-x-2 text-xs font-bold text-rose-400 uppercase">
-              <Shield className="w-4 h-4" />
-              <span>Storm Suppression Filter</span>
+          <div className="glass-card p-6 space-y-3">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-rose-600 dark:text-rose-400">
+              <div className="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/25 flex items-center justify-center">
+                <Shield className="w-4 h-4" />
+              </div>
+              <span className="text-sm font-semibold text-[var(--text-primary)]">
+                Storm Suppression Filter
+              </span>
             </div>
-            <p className="text-xs text-zinc-300 font-sans leading-relaxed">
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
               To prevent alerting cascades during cascading service failures, Crystal Heimdall enforces a 15-minute sliding deduplication cache. Identical errors within this timeframe are suppressed from repeated Discord/Telegram dispatches, incrementing the incident counter silently.
             </p>
           </div>

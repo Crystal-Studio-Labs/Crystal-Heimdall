@@ -3,18 +3,11 @@ import { useParams, Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import SEO from "../components/SEO";
 import IncidentStepper from "../components/IncidentStepper";
-import { 
-  ArrowLeft, 
-  Flame, 
-  AlertTriangle, 
-  CheckCircle2, 
-  Clock, 
-  Calendar, 
-  Server, 
-  ShieldAlert, 
-  Activity,
+import {
+  ArrowLeft,
+  AlertTriangle,
+  Clock,
   Terminal,
-  Layers,
   Share2,
   Send,
   Plus,
@@ -22,7 +15,7 @@ import {
   Download,
   Copy,
   Check,
-  X
+  X,
 } from "lucide-react";
 import { useToast } from "../lib/ToastContext";
 import { isOperatorAuthenticated } from "../lib/api";
@@ -61,9 +54,10 @@ export default function IncidentDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Authenticated operator composer state
   const [isAuthenticated] = useState(() => isOperatorAuthenticated());
-  const [postStatus, setPostStatus] = useState<"investigating" | "identified" | "monitoring" | "resolved">("investigating");
+  const [postStatus, setPostStatus] = useState<
+    "investigating" | "identified" | "monitoring" | "resolved"
+  >("investigating");
   const [postMessage, setPostMessage] = useState("");
   const [isPosting, setIsPosting] = useState(false);
 
@@ -94,7 +88,11 @@ export default function IncidentDetailPage() {
   };
 
   const [showPostmortemModal, setShowPostmortemModal] = useState(false);
-  const [postmortemData, setPostmortemData] = useState<{ markdown: string; mttr: string; durationMinutes: number } | null>(null);
+  const [postmortemData, setPostmortemData] = useState<{
+    markdown: string;
+    mttr: string;
+    durationMinutes: number;
+  } | null>(null);
   const [isGeneratingPostmortem, setIsGeneratingPostmortem] = useState(false);
   const [copiedPostmortem, setCopiedPostmortem] = useState(false);
 
@@ -112,8 +110,9 @@ export default function IncidentDetailPage() {
       });
       setShowPostmortemModal(true);
       toast.success("RCA postmortem generated from telemetry!");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to generate postmortem");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to generate postmortem";
+      toast.error(message);
     } finally {
       setIsGeneratingPostmortem(false);
     }
@@ -131,7 +130,7 @@ export default function IncidentDetailPage() {
   const handleAppendUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!postMessage.trim() || !id) {
-      toast.warning("Please enter an update message");
+      toast.info("Please enter an update message");
       return;
     }
 
@@ -164,9 +163,10 @@ export default function IncidentDetailPage() {
       });
 
       setPostMessage("");
-      toast.success(`Timeline update recorded: [${postStatus.toUpperCase()}]`);
-    } catch (err: any) {
-      toast.error(err.message || "Failed to append update");
+      toast.success(`Timeline update recorded: ${postStatus}`);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to append update";
+      toast.error(message);
     } finally {
       setIsPosting(false);
     }
@@ -182,143 +182,193 @@ export default function IncidentDetailPage() {
   const getStatusBadgeClass = (status: string) => {
     switch (status) {
       case "resolved":
-        return "bg-emerald-950 text-emerald-300 border-emerald-500";
+        return "badge-emerald";
       case "monitoring":
-        return "bg-sky-950 text-sky-300 border-sky-500";
+        return "badge-sky";
       case "identified":
-        return "bg-amber-950 text-amber-300 border-amber-500";
+        return "badge-amber";
       case "investigating":
       default:
-        return "bg-rose-950 text-rose-300 border-rose-500";
+        return "badge-rose";
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#070a0f] text-zinc-100 flex flex-col font-mono relative overflow-hidden pb-24">
-      <SEO 
-        title={incident ? `${incident.title} // Incident Postmortem` : "Incident Postmortem // Crystal Heimdall"}
-        description={incident ? incident.message : "Detailed incident timeline, MTTR audit, and postmortem telemetry."}
+    <div className="min-h-screen text-[var(--text-primary)] flex flex-col relative pb-28">
+      <SEO
+        title={
+          incident
+            ? `${incident.title} // Incident Postmortem`
+            : "Incident Postmortem // Crystal Heimdall"
+        }
+        description={
+          incident
+            ? incident.message
+            : "Detailed incident timeline, MTTR audit, and postmortem telemetry."
+        }
         canonicalPath={`/incidents/${id || ""}`}
-        keywords={["Incident Postmortem", "Outage Timeline", "Root Cause Analysis", "Crystal Heimdall"]}
+        keywords={[
+          "Incident Postmortem",
+          "Outage Timeline",
+          "Root Cause Analysis",
+          "Crystal Heimdall",
+        ]}
       />
 
       <Navbar />
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
         {/* Navigation Breadcrumb */}
-        <div className="flex items-center justify-between border-b-2 border-zinc-800 pb-4">
+        <div className="glass-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/incidents"
-            className="text-xs text-zinc-400 hover:text-white flex items-center gap-2 font-bold uppercase transition"
+            className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-2 transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>[ BACK TO INCIDENT LEDGER ]</span>
+            <span>Back to Incident Ledger</span>
           </Link>
 
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={handleGeneratePostmortem}
               disabled={isGeneratingPostmortem}
-              className="px-3 py-1 bg-cyan-950 hover:bg-cyan-900 text-cyan-300 hover:text-white border border-cyan-600 text-xs font-bold uppercase transition flex items-center gap-1.5 shadow-[2px_2px_0px_#000]"
+              className="btn-cyan px-3.5 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>{isGeneratingPostmortem ? "GENERATING..." : "RCA POSTMORTEM"}</span>
+              <span>{isGeneratingPostmortem ? "Generating…" : "RCA Postmortem"}</span>
             </button>
 
             <button
+              type="button"
               onClick={handleShare}
-              className="px-3 py-1 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-700 text-xs font-bold uppercase transition flex items-center gap-1.5 shadow-[2px_2px_0px_#000]"
+              className="btn-secondary px-3.5 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5"
             >
-              <Share2 className="w-3 h-3" />
-              <span>SHARE REPORT</span>
+              <Share2 className="w-3.5 h-3.5" />
+              <span>Share Report</span>
             </button>
           </div>
         </div>
 
         {isLoading ? (
-          <div className="p-16 text-center text-xs text-zinc-500 bg-[#0b0f17] border-2 border-zinc-800">
-            [ DECODING INCIDENT TIMELINE & TELEMETRY LEDGER... ]
+          <div className="glass-panel p-16 text-center text-sm text-[var(--text-secondary)]">
+            Decoding incident timeline &amp; telemetry ledger…
           </div>
         ) : error || !incident ? (
-          <div className="p-12 text-center text-xs text-rose-400 bg-rose-950/20 border-2 border-rose-600 space-y-3">
-            <AlertTriangle className="w-8 h-8 mx-auto text-rose-400" />
-            <div className="font-bold uppercase text-white">INCIDENT RECORD NOT FOUND</div>
-            <p className="text-zinc-400 font-sans text-xs">
-              The requested incident reference <code className="text-rose-300">{id}</code> does not exist or has been pruned from the ledger.
+          <div className="glass-panel p-12 text-center border-rose-500/40 bg-rose-500/5 space-y-3">
+            <AlertTriangle className="w-8 h-8 mx-auto text-rose-500" />
+            <div className="font-semibold text-base text-[var(--text-primary)]">
+              Incident record not found
+            </div>
+            <p className="text-sm text-[var(--text-secondary)]">
+              The requested incident reference{" "}
+              <code className="font-mono text-xs text-rose-600 dark:text-rose-300">{id}</code>{" "}
+              does not exist or has been pruned from the ledger.
             </p>
           </div>
         ) : (
           <div className="space-y-6">
             {/* Header Card */}
-            <div className={`p-6 sm:p-8 bg-[#0b0f17] border-2 shadow-[4px_4px_0px_#000] space-y-6 ${
-              isResolved ? "border-zinc-700" : "border-rose-500/80 bg-rose-950/10"
-            }`}>
+            <section
+              className={`glass-panel p-6 sm:p-8 space-y-6 ${
+                isResolved ? "" : "border-rose-500/40 bg-rose-500/5"
+              }`}
+            >
               <div className="flex flex-wrap items-center gap-2">
-                <span className={`px-2.5 py-1 text-xs font-bold uppercase border ${
-                  incident.severity === "critical"
-                    ? "bg-rose-950 text-rose-300 border-rose-600"
-                    : incident.severity === "warning"
-                    ? "bg-amber-950 text-amber-300 border-amber-600"
-                    : "bg-cyan-950 text-cyan-300 border-cyan-600"
-                }`}>
-                  [{incident.severity.toUpperCase()}]
+                <span
+                  className={`px-3 py-1 rounded-full text-xs font-semibold capitalize ${
+                    incident.severity === "critical"
+                      ? "badge-rose"
+                      : incident.severity === "warning"
+                      ? "badge-amber"
+                      : "badge-sky"
+                  }`}
+                >
+                  {incident.severity}
                 </span>
 
-                <span className={`px-2.5 py-1 text-xs font-bold uppercase border ${
-                  isResolved
-                    ? "bg-emerald-950 text-emerald-300 border-emerald-500"
-                    : "bg-rose-950 text-rose-300 border-rose-500 animate-pulse"
-                }`}>
-                  STATUS: {isResolved ? "RESOLVED" : incident.status.toUpperCase()}
+                <span
+                  className={`px-3 py-1 rounded-full text-xs font-semibold capitalize ${
+                    isResolved ? "badge-emerald" : "badge-rose animate-pulse"
+                  }`}
+                >
+                  Status: {isResolved ? "Resolved" : incident.status}
                 </span>
 
-                <span className="px-2.5 py-1 bg-zinc-900 border border-zinc-700 text-zinc-400 text-xs font-bold uppercase">
+                <span className="glass-pill px-3 py-1 text-xs font-mono tabular-nums text-[var(--text-secondary)] border border-[var(--glass-border)]">
                   ID: {incident.id}
                 </span>
               </div>
 
               <div className="space-y-2">
-                <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">
+                <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tracking-tight">
                   {incident.title}
                 </h1>
-                <p className="text-xs text-zinc-400 font-sans">
-                  Target Service: <span className="text-white font-mono font-bold">{incident.service_name || "Infrastructure"}</span>
-                  {incident.service_type && ` • Type: [${incident.service_type}]`}
+                <p className="text-sm text-[var(--text-secondary)]">
+                  Target Service:{" "}
+                  <span className="text-[var(--text-primary)] font-semibold">
+                    {incident.service_name || "Infrastructure"}
+                  </span>
+                  {incident.service_type && (
+                    <span className="ml-2 glass-pill px-2 py-0.5 text-[11px] font-mono uppercase border border-[var(--glass-border)]">
+                      {incident.service_type}
+                    </span>
+                  )}
                 </p>
               </div>
 
               {/* Quick Telemetry Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                <div className="p-3 bg-black border border-zinc-800 space-y-1">
-                  <span className="text-[10px] text-zinc-500 block">STARTED AT</span>
-                  <span className="text-xs text-white font-bold">{new Date(startedAt).toLocaleTimeString()}</span>
-                  <span className="text-[9px] text-zinc-500 block">{new Date(startedAt).toLocaleDateString()}</span>
-                </div>
-
-                <div className="p-3 bg-black border border-zinc-800 space-y-1">
-                  <span className="text-[10px] text-zinc-500 block">RESOLVED AT</span>
-                  <span className="text-xs text-emerald-400 font-bold">
-                    {incident.resolved_at ? new Date(incident.resolved_at).toLocaleTimeString() : "PENDING"}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                <div className="glass-card p-3.5 space-y-1">
+                  <span className="text-[11px] font-medium text-[var(--text-muted)] block">
+                    Started At
                   </span>
-                  <span className="text-[9px] text-zinc-500 block">
-                    {incident.resolved_at ? new Date(incident.resolved_at).toLocaleDateString() : "ACTIVE MONITOR"}
+                  <span className="text-sm font-mono tabular-nums font-semibold text-[var(--text-primary)] block">
+                    {new Date(startedAt).toLocaleTimeString()}
+                  </span>
+                  <span className="text-[11px] font-mono tabular-nums text-[var(--text-muted)] block">
+                    {new Date(startedAt).toLocaleDateString()}
                   </span>
                 </div>
 
-                <div className="p-3 bg-black border border-zinc-800 space-y-1">
-                  <span className="text-[10px] text-zinc-500 block">OUTAGE DURATION</span>
-                  <span className="text-xs text-cyan-400 font-bold">{durationMin} MINUTES</span>
-                  <span className="text-[9px] text-zinc-500 block">MTTR Metric</span>
+                <div className="glass-card p-3.5 space-y-1">
+                  <span className="text-[11px] font-medium text-[var(--text-muted)] block">
+                    Resolved At
+                  </span>
+                  <span className="text-sm font-mono tabular-nums font-semibold text-emerald-600 dark:text-emerald-400 block">
+                    {incident.resolved_at
+                      ? new Date(incident.resolved_at).toLocaleTimeString()
+                      : "Pending"}
+                  </span>
+                  <span className="text-[11px] font-mono tabular-nums text-[var(--text-muted)] block">
+                    {incident.resolved_at
+                      ? new Date(incident.resolved_at).toLocaleDateString()
+                      : "Active monitor"}
+                  </span>
                 </div>
 
-                <div className="p-3 bg-black border border-zinc-800 space-y-1">
-                  <span className="text-[10px] text-zinc-500 block">OCCURRENCES</span>
-                  <span className="text-xs text-white font-bold">× {eventCount}</span>
-                  <span className="text-[9px] text-zinc-500 block">Deduplicated</span>
+                <div className="glass-card p-3.5 space-y-1">
+                  <span className="text-[11px] font-medium text-[var(--text-muted)] block">
+                    Outage Duration
+                  </span>
+                  <span className="text-sm font-mono tabular-nums font-semibold text-cyan-600 dark:text-cyan-400 block">
+                    {durationMin} min
+                  </span>
+                  <span className="text-[11px] text-[var(--text-muted)] block">MTTR metric</span>
+                </div>
+
+                <div className="glass-card p-3.5 space-y-1">
+                  <span className="text-[11px] font-medium text-[var(--text-muted)] block">
+                    Occurrences
+                  </span>
+                  <span className="text-sm font-mono tabular-nums font-semibold text-[var(--text-primary)] block">
+                    ×{eventCount}
+                  </span>
+                  <span className="text-[11px] text-[var(--text-muted)] block">Deduplicated</span>
                 </div>
               </div>
 
-              {/* Canonical 4-Stage Lifecycle Stepper */}
+              {/* 4-Stage Lifecycle Stepper */}
               <div className="pt-2">
                 <IncidentStepper
                   currentStatus={incident.status}
@@ -327,213 +377,235 @@ export default function IncidentDetailPage() {
                   resolvedAt={incident.resolved_at}
                 />
               </div>
-            </div>
+            </section>
 
-            {/* TIMELINE OF EVENTS (AUTHENTIC DATABASE LEDGER) */}
-            <div className="p-6 sm:p-8 bg-[#0b0f17] border-2 border-zinc-800 shadow-[4px_4px_0px_#000] space-y-6">
-              <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-                <div className="flex items-center space-x-2 text-xs font-bold text-cyan-400 uppercase">
-                  <Clock className="w-4 h-4" />
-                  <span>[INCIDENT LIFECYCLE & RESOLUTION TIMELINE]</span>
+            {/* Timeline of Events */}
+            <section className="glass-panel p-6 sm:p-8 space-y-6">
+              <div className="flex items-center justify-between pb-3 border-b border-[var(--glass-border)]">
+                <div className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+                  <Clock className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+                  <span>Incident Lifecycle &amp; Resolution Timeline</span>
                 </div>
-                <span className="text-[11px] text-zinc-500 font-bold">
-                  {incident.updates?.length || 1} CHRONOLOGICAL ENTRIES
+                <span className="glass-pill px-2.5 py-0.5 text-[11px] font-mono tabular-nums text-[var(--text-secondary)] border border-[var(--glass-border)]">
+                  {incident.updates?.length || 1} entries
                 </span>
               </div>
 
-              <div className="relative pl-6 space-y-8 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-zinc-800">
+              <div className="relative pl-6 space-y-7 before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-px before:bg-[var(--glass-border)]">
                 {incident.updates && incident.updates.length > 0 ? (
                   incident.updates.map((upd, idx) => {
                     const isResolvedStep = upd.status === "resolved";
                     const isMonitoringStep = upd.status === "monitoring";
                     const isIdentifiedStep = upd.status === "identified";
                     const dotColor = isResolvedStep
-                      ? "bg-emerald-400"
+                      ? "bg-emerald-500 ring-emerald-500/25"
                       : isMonitoringStep
-                      ? "bg-sky-400"
+                      ? "bg-sky-500 ring-sky-500/25"
                       : isIdentifiedStep
-                      ? "bg-amber-400"
-                      : "bg-rose-500";
+                      ? "bg-amber-500 ring-amber-500/25"
+                      : "bg-rose-500 ring-rose-500/25";
 
                     const textColor = isResolvedStep
-                      ? "text-emerald-400"
+                      ? "text-emerald-600 dark:text-emerald-400"
                       : isMonitoringStep
-                      ? "text-sky-400"
+                      ? "text-sky-600 dark:text-sky-400"
                       : isIdentifiedStep
-                      ? "text-amber-300"
-                      : "text-rose-400";
+                      ? "text-amber-600 dark:text-amber-300"
+                      : "text-rose-600 dark:text-rose-400";
 
                     return (
-                      <div key={upd.id || idx} className="relative space-y-1">
-                        <span className={`absolute -left-6 top-1 w-3 h-3 ${dotColor} border-2 border-black`} />
-                        <div className="flex items-center gap-2 text-xs font-bold uppercase">
-                          <span className={textColor}>
-                            {idx + 1}. [{upd.status.toUpperCase()}]
+                      <div key={upd.id || idx} className="relative space-y-1.5">
+                        <span
+                          className={`absolute -left-6 top-1.5 w-3 h-3 rounded-full ring-4 ${dotColor}`}
+                        />
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className={`font-semibold capitalize ${textColor}`}>
+                            {idx + 1}. {upd.status}
                           </span>
-                          <span className="text-zinc-600">•</span>
-                          <span className="text-zinc-500 text-[11px]">
+                          <span className="text-[var(--text-muted)]">•</span>
+                          <span className="font-mono tabular-nums text-[var(--text-muted)] text-[11px]">
                             {new Date(upd.created_at).toLocaleString()}
                           </span>
                         </div>
-                        <p className="text-xs text-zinc-300 font-sans leading-relaxed pt-1">
+                        <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
                           {upd.message}
                         </p>
                       </div>
                     );
                   })
                 ) : (
-                  <div className="relative space-y-1">
-                    <span className="absolute -left-6 top-1 w-3 h-3 bg-rose-500 border-2 border-black" />
-                    <div className="flex items-center gap-2 text-xs font-bold text-rose-400 uppercase">
-                      <span>1. [INVESTIGATING] INITIAL SYSTEM DISRUPTION DETECTED</span>
-                      <span className="text-zinc-600">•</span>
-                      <span className="text-zinc-500 text-[11px]">{new Date(startedAt).toLocaleString()}</span>
+                  <div className="relative space-y-1.5">
+                    <span className="absolute -left-6 top-1.5 w-3 h-3 rounded-full bg-rose-500 ring-4 ring-rose-500/25" />
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-semibold text-rose-600 dark:text-rose-400">
+                        1. Investigating — Initial system disruption detected
+                      </span>
+                      <span className="text-[var(--text-muted)]">•</span>
+                      <span className="font-mono tabular-nums text-[var(--text-muted)] text-[11px]">
+                        {new Date(startedAt).toLocaleString()}
+                      </span>
                     </div>
-                    <p className="text-xs text-zinc-300 font-sans leading-relaxed pt-1">
-                      {incident.message || "Automated telemetry probe recorded threshold violation. Outage logged to sentinel ledger."}
+                    <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                      {incident.message ||
+                        "Automated telemetry probe recorded threshold violation. Outage logged to sentinel ledger."}
                     </p>
                   </div>
                 )}
               </div>
-            </div>
+            </section>
 
-            {/* OPERATOR TIMELINE NOTE COMPOSER (WHEN OPERATOR IS LOGGED IN) */}
+            {/* Operator Timeline Note Composer */}
             {isAuthenticated && (
-              <div className="p-6 bg-[#0b0f17] border-2 border-zinc-700 shadow-[4px_4px_0px_#000] space-y-4">
-                <div className="flex items-center space-x-2 text-xs font-bold text-cyan-400 uppercase border-b border-zinc-800 pb-2">
+              <section className="glass-panel p-6 sm:p-8 space-y-5">
+                <div className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-600 dark:text-cyan-400 pb-3 border-b border-[var(--glass-border)] w-full">
                   <Plus className="w-4 h-4" />
-                  <span>// OPERATOR COMMAND // APPEND POSTMORTEM TIMELINE UPDATE</span>
+                  <span>Append Postmortem Timeline Update</span>
                 </div>
 
                 <form onSubmit={handleAppendUpdate} className="space-y-4">
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] text-zinc-400 uppercase font-bold block">
-                      INCIDENT PROGRESSION STAGE
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                      Incident Progression Stage
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {(["investigating", "identified", "monitoring", "resolved"] as const).map((st) => (
-                        <button
-                          type="button"
-                          key={st}
-                          onClick={() => setPostStatus(st)}
-                          className={`py-2 text-xs font-bold uppercase border transition ${
-                            postStatus === st
-                              ? getStatusBadgeClass(st)
-                              : "bg-black border-zinc-800 text-zinc-500 hover:text-zinc-300"
-                          }`}
-                        >
-                          [{st.toUpperCase()}]
-                        </button>
-                      ))}
+                      {(["investigating", "identified", "monitoring", "resolved"] as const).map(
+                        (st) => (
+                          <button
+                            type="button"
+                            key={st}
+                            onClick={() => setPostStatus(st)}
+                            className={`py-2 px-3 rounded-full text-xs font-semibold capitalize border transition ${
+                              postStatus === st
+                                ? getStatusBadgeClass(st)
+                                : "bg-[var(--glass-input-bg)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                            }`}
+                          >
+                            {st}
+                          </button>
+                        )
+                      )}
                     </div>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] text-zinc-400 uppercase font-bold block">
-                      OPERATOR POSTMORTEM NOTE / MITIGATION ACTION
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-[var(--text-secondary)] block">
+                      Operator Postmortem Note / Mitigation Action
                     </label>
                     <textarea
                       value={postMessage}
                       onChange={(e) => setPostMessage(e.target.value)}
                       placeholder="e.g. Applied cache connection pool patch. Error rate dropped below 0.1% across all ingress endpoints."
                       rows={3}
-                      className="w-full bg-black border border-zinc-700 text-white p-3 text-xs focus:border-cyan-500 focus:outline-none resize-none font-sans"
+                      className="glass-input w-full p-3.5 text-sm resize-none"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={isPosting || !postMessage.trim()}
-                    className="w-full sm:w-auto px-6 py-2.5 bg-cyan-950 border border-cyan-500 text-cyan-300 hover:bg-cyan-900 disabled:opacity-40 font-bold uppercase text-xs flex items-center justify-center gap-2 transition"
+                    className="btn-cyan px-6 py-2.5 text-xs font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-40"
                   >
                     <Send className="w-3.5 h-3.5" />
-                    <span>{isPosting ? "[ RECORDING TO AUDIT LEDGER... ]" : "[ APPEND TO AUDIT LEDGER ]"}</span>
+                    <span>
+                      {isPosting ? "Recording Update…" : "Append to Audit Ledger"}
+                    </span>
                   </button>
                 </form>
-              </div>
+              </section>
             )}
 
-            {/* RAW TELEMETRY LOGS */}
-            <div className="p-6 bg-[#0b0f17] border-2 border-zinc-800 shadow-[4px_4px_0px_#000] space-y-3">
-              <div className="flex items-center space-x-2 text-xs font-bold text-zinc-400 uppercase">
-                <Terminal className="w-3.5 h-3.5 text-emerald-400" />
-                <span>SENTINEL TELEMETRY PAYLOAD</span>
+            {/* Raw Telemetry Logs */}
+            <section className="glass-panel p-6 space-y-3">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
+                <Terminal className="w-4 h-4 text-emerald-500" />
+                <span>Sentinel Telemetry Payload</span>
               </div>
-              <pre className="p-4 bg-black border border-zinc-800 text-emerald-300 text-xs overflow-x-auto leading-relaxed">
-{JSON.stringify({
-  incident_id: incident.id,
-  target_service_id: incident.service_id,
-  target_service_name: incident.service_name,
-  severity_level: incident.severity,
-  triaged_status: incident.status,
-  deduplicated_count: eventCount,
-  timestamp_start: startedAt,
-  timestamp_resolved: incident.resolved_at || null,
-  outage_duration_minutes: durationMin,
-  timeline_updates_count: incident.updates?.length || 0,
-  diagnostic_message: incident.message
-}, null, 2)}
+              <pre className="p-4 rounded-2xl bg-slate-950/90 dark:bg-black/55 border border-slate-800/80 dark:border-white/10 text-emerald-300 font-mono text-xs overflow-x-auto leading-relaxed">
+                {JSON.stringify(
+                  {
+                    incident_id: incident.id,
+                    target_service_id: incident.service_id,
+                    target_service_name: incident.service_name,
+                    severity_level: incident.severity,
+                    triaged_status: incident.status,
+                    deduplicated_count: eventCount,
+                    timestamp_start: startedAt,
+                    timestamp_resolved: incident.resolved_at || null,
+                    outage_duration_minutes: durationMin,
+                    timeline_updates_count: incident.updates?.length || 0,
+                    diagnostic_message: incident.message,
+                  },
+                  null,
+                  2
+                )}
               </pre>
-            </div>
+            </section>
           </div>
         )}
 
         {/* RCA Postmortem Modal */}
         {showPostmortemModal && postmortemData && (
           <div
-            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
             onClick={() => setShowPostmortemModal(false)}
           >
             <div
-              className="w-full max-w-3xl brutal-panel border-2 border-cyan-500 shadow-[8px_8px_0px_#000000] bg-[#070a0f] max-h-[85vh] flex flex-col overflow-hidden"
+              className="w-full max-w-3xl glass-modal max-h-[85vh] flex flex-col overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
-              <div className="flex items-center justify-between px-5 py-3.5 border-b-2 border-zinc-800 bg-[#030712]">
-                <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-cyan-400" />
-                  <span className="text-xs font-mono font-bold tracking-wider text-white uppercase">
-                    [ AUTOMATED ROOT CAUSE ANALYSIS POSTMORTEM ]
+              <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--glass-border)]">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <FileText className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+                  <span className="text-sm font-semibold text-[var(--text-primary)]">
+                    Automated Root Cause Analysis Postmortem
                   </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 bg-emerald-950 border border-emerald-500 text-emerald-400 uppercase font-bold">
+                  <span className="badge-emerald px-2.5 py-0.5 rounded-full text-[11px] font-mono tabular-nums font-semibold">
                     MTTR: {postmortemData.mttr}
                   </span>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setShowPostmortemModal(false)}
-                  className="text-zinc-500 hover:text-white p-1"
+                  className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)] transition"
+                  aria-label="Close modal"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* Modal Body / Markdown View */}
-              <div className="flex-1 overflow-y-auto p-5 bg-[#0b0f17]">
-                <pre className="font-mono text-xs text-zinc-300 whitespace-pre-wrap leading-relaxed select-all">
+              {/* Modal Body */}
+              <div className="flex-1 overflow-y-auto p-6">
+                <pre className="p-5 rounded-2xl bg-slate-950/90 dark:bg-black/55 border border-slate-800/80 dark:border-white/10 font-mono text-xs text-slate-200 whitespace-pre-wrap leading-relaxed select-all">
                   {postmortemData.markdown}
                 </pre>
               </div>
 
               {/* Modal Footer */}
-              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-t-2 border-zinc-800 bg-[#030712]">
-                <div className="text-[10px] font-mono text-zinc-500">
-                  EXPORT FORMAT: GITHUB FLAVORED MARKDOWN (.MD)
+              <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-[var(--glass-border)]">
+                <div className="text-xs text-[var(--text-muted)]">
+                  Export format: GitHub Flavored Markdown (.md)
                 </div>
                 <div className="flex items-center gap-2">
                   <button
+                    type="button"
                     onClick={handleCopyPostmortem}
-                    className="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 hover:text-white text-xs font-mono font-bold uppercase flex items-center gap-1.5"
+                    className="btn-secondary px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5"
                   >
-                    {copiedPostmortem ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedPostmortem ? "COPIED" : "COPY MD"}</span>
+                    {copiedPostmortem ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-500" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>{copiedPostmortem ? "Copied" : "Copy MD"}</span>
                   </button>
                   <a
                     href={`/api/v1/incidents/${id}/postmortem?download=1`}
                     download={`postmortem-${id}.md`}
-                    className="px-3 py-1.5 bg-cyan-950 hover:bg-cyan-900 border border-cyan-500 text-cyan-300 hover:text-white text-xs font-mono font-bold uppercase flex items-center gap-1.5"
+                    className="btn-cyan px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>DOWNLOAD .MD</span>
+                    <span>Download .md</span>
                   </a>
                 </div>
               </div>
