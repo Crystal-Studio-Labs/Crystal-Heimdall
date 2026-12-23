@@ -5,7 +5,7 @@
   "lang": "en",
   "dir": "ltr",
   "start_url": "/?pwa=1",
-  "id": "/?v=6",
+  "id": "/?v=9",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
   "scope": "/",
@@ -14,37 +14,37 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "/icon-192.png?v=6",
+      "src": "/icon-192.png?v=9",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-192-maskable.png?v=6",
+      "src": "/icon-192-maskable.png?v=9",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/icon-512.png?v=6",
+      "src": "/icon-512.png?v=9",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512-maskable.png?v=6",
+      "src": "/icon-512-maskable.png?v=9",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/icon-192.svg?v=6",
+      "src": "/icon-192.svg?v=9",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/icon-512.svg?v=6",
+      "src": "/icon-512.svg?v=9",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any"
@@ -55,19 +55,19 @@
       "name": "Live Status Board",
       "short_name": "Status",
       "url": "/",
-      "icons": [{ "src": "/icon-192.png?v=6", "sizes": "192x192" }]
+      "icons": [{ "src": "/icon-192.png?v=9", "sizes": "192x192" }]
     },
     {
       "name": "Operator Command Deck",
       "short_name": "Deck",
       "url": "/dashboard",
-      "icons": [{ "src": "/icon-192.png?v=6", "sizes": "192x192" }]
+      "icons": [{ "src": "/icon-192.png?v=9", "sizes": "192x192" }]
     },
     {
       "name": "Telemetry Analytics",
       "short_name": "Analytics",
       "url": "/dashboard/analytics",
-      "icons": [{ "src": "/icon-192.png?v=6", "sizes": "192x192" }]
+      "icons": [{ "src": "/icon-192.png?v=9", "sizes": "192x192" }]
     }
   ],
   "categories": ["utilities", "developer tools", "productivity"],
