@@ -95,9 +95,9 @@ graph TD
 
 ## 3. Database Schema (Turso LibSQL Edge / SQLite)
 
-The embedded LibSQL database stores configuration and state in seven optimized tables with composite performance indexing:
+The embedded LibSQL database stores configuration and state across optimized tables with composite performance indexing:
 
-1. **`services`**: Monitored endpoints, check types (`http-poll`, `tcp-socket`, `heartbeat`), poll intervals, port numbers, keyword assertions, status (`healthy`, `degraded`, `critical`, `maintenance`), project tags (`group_name`), and isolated API keys.
+1. **`services`**: Monitored endpoints, check types (`http-poll`, `tcp-socket`, `heartbeat`), poll intervals, port numbers, keyword assertions, status (`healthy`, `degraded`, `critical`, `maintenance`), project tags (`group_name`), isolated API keys, `health_check_mode` (`standard` | `signed`), `last_verified_at`, and `last_health_payload`.
 2. **`incidents`**: Identified outages, severity (`info`, `warning`, `critical`), triage state (`investigating`, `acknowledged`, `resolved`), and resolution timestamps.
 3. **`incident_updates`**: Chronological multi-stage operational updates (`investigating`, `identified`, `monitoring`, `resolved`) with composite index `idx_incident_updates_inc_time`.
 4. **`telemetry_points`**: Time-series log of all synthetic probes and response times for SLA graphing, backed by composite index `idx_telemetry_svc_time (service_id, recorded_at)`.
@@ -105,6 +105,7 @@ The embedded LibSQL database stores configuration and state in seven optimized t
 6. **`error_issues`**: Passive crash reports with stack traces, environment tags, and triage status.
 7. **`subscribers`**: Email, webhook, and W3C Web Push push endpoints with AES-256-GCM encrypted persistence.
 8. **`operator_auth`**: RFC 8292 VAPID keypairs and operator authentication records encrypted at rest.
+9. **`rate_limit_buckets`**: Distributed sliding-window counters shared across Vercel serverless instances for `/api/v1/auth` and `/api/v1/ping/:key`.
 
 ---
 

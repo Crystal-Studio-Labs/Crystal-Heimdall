@@ -107,27 +107,45 @@ Dispatches an immediate high-priority test notification to all registered push d
 
 ---
 
-## 4. Inbound Telemetry & Dead-Man Heartbeats
+## 4. Inbound Telemetry & Signed Bidirectional Health Kit
 
 ### `POST /api/v1/ping/:key`
-Dead-man cron heartbeat receiver. Call at the start or completion of background jobs, database dumps, and ML training pipelines.
-* **Access:** Service API Key in path
+Two-way lifecycle & dead-man cron heartbeat receiver. Call on boot (`online`), interval (`heartbeat`), or graceful shutdown (`offline`).
+* **Access:** Service API Key in path (rate limited: 120 req/min, distributed Turso bucket)
+* **Optional / Strict HMAC-SHA256 Headers:**
+  * `X-Heimdall-Timestamp`: Epoch milliseconds or seconds (max ±5 min skew)
+  * `X-Heimdall-Signature`: `sha256=<hmac(api_key, "${timestamp}.${rawBody}")>`
+* **Mode Behavior:**
+  * `standard` (default): Unsigned pings are accepted (`verified: false`); invalid signatures return `401 Unauthorized`.
+  * `signed` (strict): Unsigned or invalid pings are rejected with `401 Unauthorized`.
 * **Request Body (Optional):**
   ```json
   {
-    "status": "healthy",
-    "job": "nightly-backup",
-    "memoryUsageMb": 128
+    "event": "heartbeat",
+    "uptime": 3600,
+    "memoryMB": 128,
+    "version": "1.2.0",
+    "checks": { "database": "ok" }
   }
   ```
 * **Response Body (`200 OK`):**
   ```json
   {
-    "status": "recorded",
+    "status": "ok",
     "service": "Nightly Database Backup Cron",
-    "pingRecordedAt": "2026-11-08T22:30:00.000Z"
+    "acknowledged": "heartbeat",
+    "verified": true,
+    "maintenance": false,
+    "pingRecordedAt": "2026-12-23T16:30:00.000Z"
   }
   ```
+
+### Outbound Signed Reverse-Ping (Heimdall → Project `/health`)
+When polling HTTP(S) services with an `api_key`, Heimdall attaches:
+* `X-Heimdall-Timestamp`: Current epoch milliseconds
+* `X-Heimdall-Signature`: `sha256=<hmac(api_key, "${timestamp}.")>`
+
+Projects can respond with JSON (`{ status, uptime, memoryMB, version, checks }`) and sign the raw response body using `X-Heimdall-Response-Signature`. Heimdall verifies the signature and persists `last_verified_at` and `last_health_payload` on the service record.
 
 ### `POST /api/v1/telemetry/errors`
 Passive Sentry-compatible crash telemetry sink for runtime exceptions.

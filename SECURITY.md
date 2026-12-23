@@ -2,7 +2,7 @@
 
 <div align="center">
 
-[![Pentest Status](https://img.shields.io/badge/Pentest-43%20%2F%2043%20HARDENED-06b6d4?style=for-the-badge&logo=shieldsdotio&logoColor=06b6d4&labelColor=070a0f)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/blob/main/test-pentest.mjs)
+[![Pentest Status](https://img.shields.io/badge/Pentest-44%20%2F%2044%20HARDENED-06b6d4?style=for-the-badge&logo=shieldsdotio&logoColor=06b6d4&labelColor=070a0f)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/blob/main/test-pentest.mjs)
 [![2FA Auth](https://img.shields.io/badge/2FA%20Auth-RFC%206238%20TOTP-10b981?style=for-the-badge&logo=auth0&logoColor=10b981&labelColor=070a0f)](https://crystal-heimdall.vercel.app/login)
 [![Cipher](https://img.shields.io/badge/Cipher-AES--256--GCM-f59e0b?style=for-the-badge&labelColor=070a0f)](./ARCHITECTURE.md)
 [![Zero Passwords](https://img.shields.io/badge/Passwords-ZERO%20DB%20PASSWORDS-10b981?style=for-the-badge&labelColor=070a0f)](https://crystal-heimdall.vercel.app)
@@ -58,17 +58,20 @@ Crystal Heimdall enforces a **Strict 2FA-Only Authentication Gate** (`/login`):
 
 ---
 
-## 4. Threat Mitigation & Hardening Matrix (43-Point Pentest Verified)
+## 4. Threat Mitigation & Hardening Matrix (44-Point Pentest Verified)
 
 | Threat Vector | Mitigation Strategy | Verification |
 |---|---|---|
-| **SQL Injection (SQLi)** | Parameterized queries exclusively via `@libsql/client` and `better-sqlite3`. Zero raw string concatenation. | 43/43 Pentest Suite |
-| **Cross-Site Scripting (XSS)** | React JSX auto-escaping, HTML sanitization on incident descriptions, strict CSP headers. | 43/43 Pentest Suite |
-| **Alert Storms & Cascades** | 15-minute sliding window deduplication suppresses duplicate alerts while silently tracking event frequencies. | Test #33 Smoke Suite |
-| **Search Engine Scraping** | Private operator routes (`/dashboard`, `/dashboard/*`, `/api/`) are strictly disallowed in `robots.txt` and flagged with `<meta name="robots" content="noindex, nofollow" />`. | Test #24 Smoke Suite |
-| **Man-In-The-Middle (MitM)** | Enforces strict TLS/SSL certificate validation. Configurable expiration window (default: 30 days) triggers early warnings before cert expirations. | Test #14 Smoke Suite |
-| **Brute Force & DoS** | Rate-limiting middleware on auth gate, payload size caps (`100kb`), and sliding window request caps. | 43/43 Pentest Suite |
-| **Web Push Spoofing** | RFC 8292 VAPID cryptographic signatures and claims (`mailto:` contact URI verification). | Test #39 Smoke Suite |
+| **SQL Injection (SQLi)** | Parameterized queries exclusively via `@libsql/client`. Zero raw string concatenation. | 44/44 Pentest Suite |
+| **Cross-Site Scripting (XSS)** | React JSX auto-escaping, RSS XML escaping, enforced `Content-Security-Policy` (`default-src 'self'`), legacy `X-XSS-Protection` removed. | 44/44 Pentest Suite |
+| **Replay & Spoofed Heartbeats** | HMAC-SHA256 signed bidirectional handshake (`x-heimdall-signature`, `x-heimdall-timestamp`, `x-heimdall-response-signature`) with 5-minute skew window and `crypto.timingSafeEqual()`. Per-service `signed` strict mode returns `401`. | `server/signature.ts` |
+| **Cross-Origin Abuse (CORS)** | Split CORS policy: open (`*`) for public status/badges/RSS/ping; strict `ALLOWED_ORIGINS` + same-origin allowlist (`403` for foreign origins) for auth/admin routes. | Verified Live |
+| **Brute Force & Serverless DoS** | Hybrid in-memory + Turso-backed distributed sliding-window rate limiter (`rate_limit_buckets`) on `/api/v1/auth` (30/min) and `/api/v1/ping/:key` (120/min) with trusted proxy IP extraction. | 44/44 Pentest Suite |
+| **Cron Header Spoofing** | `x-vercel-cron` is only trusted when `Boolean(process.env.VERCEL)` is true; unauthenticated triggers hit a 15-second debounce cooldown. | `server/app.ts` |
+| **Alert Storms & Cascades** | 15-minute sliding window deduplication suppresses duplicate alerts while silently tracking event frequencies. | Smoke Suite |
+| **Search Engine Scraping** | Private operator routes (`/dashboard`, `/dashboard/*`, `/api/`) are disallowed in `robots.txt` and flagged with `<meta name="robots" content="noindex, nofollow" />`. | Smoke Suite |
+| **Man-In-The-Middle (MitM)** | Enforces TLS/SSL certificate inspection with configurable expiration warnings before certs lapse. | Smoke Suite |
+| **Web Push Spoofing** | RFC 8292 VAPID cryptographic signatures and claims (`mailto:` contact URI verification). | Smoke Suite |
 
 ---
 
