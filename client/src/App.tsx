@@ -46,8 +46,8 @@ export default function App() {
   return (
     <ToastProvider>
       <BrowserRouter>
-        <div className="liquid-aurora" aria-hidden="true">
-          <span className="liquid-aurora-orb" />
+        <div className="liquid-plasma" aria-hidden="true">
+          <span className="liquid-plasma-orb" />
         </div>
         <div className="relative z-10 min-h-screen flex flex-col pb-14 md:pb-0">
           <Suspense fallback={<RouteLoader />}>

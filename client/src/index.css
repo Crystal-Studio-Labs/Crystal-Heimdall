@@ -30,9 +30,9 @@
   --accent-amber: #fbbf24;
   --accent-rose: #fb7185;
 
-  --aurora-1: rgba(56, 189, 248, 0.19);
-  --aurora-2: rgba(16, 185, 129, 0.15);
-  --aurora-3: rgba(99, 102, 241, 0.18);
+  --plasma-1: rgba(56, 189, 248, 0.22);
+  --plasma-2: rgba(16, 185, 129, 0.16);
+  --plasma-3: rgba(129, 140, 248, 0.2);
 
   --scrollbar-thumb: rgba(255, 255, 255, 0.18);
   --scrollbar-thumb-hover: rgba(255, 255, 255, 0.34);
@@ -62,9 +62,9 @@
   --accent-amber: #d97706;
   --accent-rose: #e11d48;
 
-  --aurora-1: rgba(56, 189, 248, 0.25);
-  --aurora-2: rgba(52, 211, 153, 0.21);
-  --aurora-3: rgba(129, 140, 248, 0.22);
+  --plasma-1: rgba(56, 189, 248, 0.26);
+  --plasma-2: rgba(52, 211, 153, 0.22);
+  --plasma-3: rgba(129, 140, 248, 0.24);
 
   --scrollbar-thumb: rgba(15, 23, 42, 0.18);
   --scrollbar-thumb-hover: rgba(15, 23, 42, 0.34);
@@ -82,10 +82,10 @@ body {
 }
 
 /* ==========================================================================
-   AMBIENT LIQUID AURORA BACKDROP
+   AMBIENT LIQUID PLASMA BACKDROP
    ========================================================================== */
 
-@keyframes auroraDriftA {
+@keyframes plasmaDriftA {
   0%, 100% {
     transform: translate3d(0, 0, 0) scale(1);
   }
@@ -94,7 +94,7 @@ body {
   }
 }
 
-@keyframes auroraDriftB {
+@keyframes plasmaDriftB {
   0%, 100% {
     transform: translate3d(0, 0, 0) scale(1);
   }
@@ -103,7 +103,7 @@ body {
   }
 }
 
-@keyframes auroraDriftC {
+@keyframes plasmaDriftC {
   0%, 100% {
     transform: translate3d(0, 0, 0) scale(1);
   }
@@ -112,7 +112,7 @@ body {
   }
 }
 
-.liquid-aurora {
+.liquid-plasma {
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -121,9 +121,9 @@ body {
   background-color: var(--canvas-bg);
 }
 
-.liquid-aurora::before,
-.liquid-aurora::after,
-.liquid-aurora-orb {
+.liquid-plasma::before,
+.liquid-plasma::after,
+.liquid-plasma-orb {
   content: "";
   position: absolute;
   border-radius: 9999px;
@@ -131,43 +131,43 @@ body {
   will-change: transform;
 }
 
-.liquid-aurora::before {
+.liquid-plasma::before {
   top: -18vh;
   left: -12vw;
   width: 62vw;
   height: 62vw;
   max-width: 780px;
   max-height: 780px;
-  background: radial-gradient(circle, var(--aurora-1) 0%, transparent 68%);
-  animation: auroraDriftA 24s ease-in-out infinite;
+  background: radial-gradient(circle, var(--plasma-1) 0%, transparent 68%);
+  animation: plasmaDriftA 22s ease-in-out infinite;
 }
 
-.liquid-aurora::after {
+.liquid-plasma::after {
   top: -10vh;
   right: -14vw;
   width: 58vw;
   height: 58vw;
   max-width: 720px;
   max-height: 720px;
-  background: radial-gradient(circle, var(--aurora-3) 0%, transparent 68%);
-  animation: auroraDriftB 24s ease-in-out infinite;
+  background: radial-gradient(circle, var(--plasma-3) 0%, transparent 68%);
+  animation: plasmaDriftB 24s ease-in-out infinite;
 }
 
-.liquid-aurora-orb {
+.liquid-plasma-orb {
   bottom: -24vh;
   left: 24vw;
   width: 64vw;
   height: 64vw;
   max-width: 820px;
   max-height: 820px;
-  background: radial-gradient(circle, var(--aurora-2) 0%, transparent 68%);
-  animation: auroraDriftC 24s ease-in-out infinite;
+  background: radial-gradient(circle, var(--plasma-2) 0%, transparent 68%);
+  animation: plasmaDriftC 26s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .liquid-aurora::before,
-  .liquid-aurora::after,
-  .liquid-aurora-orb {
+  .liquid-plasma::before,
+  .liquid-plasma::after,
+  .liquid-plasma-orb {
     animation: none !important;
   }
 }

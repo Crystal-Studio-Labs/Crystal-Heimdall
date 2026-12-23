@@ -1288,11 +1288,11 @@ async function runSmokeTests() {
   const cssContent = fs.readFileSync(path.join(assetsDir, cssFile), "utf8");
   if (!cssContent.includes("data-theme=light") ||
       !cssContent.includes(".glass-panel") ||
-      !cssContent.includes(".liquid-aurora") ||
+      !cssContent.includes(".liquid-plasma") ||
       !cssContent.includes("--glass-surface")) {
     throw new Error("Production CSS bundle missing Apple Liquid Frost Glass theme tokens!");
   }
-  console.log("   ✅ Apple Liquid Frost Glass theme tokens (data-theme=light, .glass-panel, .liquid-aurora, --glass-surface) verified in stylesheet.");
+  console.log("   ✅ Apple Liquid Frost Glass theme tokens (data-theme=light, .glass-panel, .liquid-plasma, --glass-surface) verified in stylesheet.");
 
   // 39. TEST CLOSED-BROWSER W3C WEB PUSH NOTIFICATIONS & VAPID GATE (/api/v1/push)
   console.log("\n39. TEST CLOSED-BROWSER W3C WEB PUSH NOTIFICATIONS & VAPID GATE (/api/v1/push)");
