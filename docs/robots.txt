@@ -1,7 +1,10 @@
 # Robots.txt for Crystal Heimdall Showcase
 User-agent: *
 Allow: /
-Allow: /index.html
-Allow: /sitemap.xml
+Allow: /Crystal-Heimdall/
+Allow: /Crystal-Heimdall/index.html
+Allow: /Crystal-Heimdall/sitemap.xml
+Allow: /Crystal-Heimdall/llms.txt
+Allow: ./llms.txt
 
 Sitemap: https://crystal-studio-labs.github.io/Crystal-Heimdall/sitemap.xml

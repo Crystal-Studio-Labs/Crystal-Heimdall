@@ -1,18 +1,24 @@
-// Crystal Heimdall Sentinel Service Worker (v6 Instant Sync)
-const CACHE_NAME = "crystal-uptime-v6-instant-sync";
+// Crystal Heimdall Showcase Service Worker (v9 Liquid Glass)
+const CACHE_NAME = "crystal-heimdall-docs-v9-liquid-glass";
 const STATIC_ASSETS = [
-  "/",
-  "/index.html",
-  "/manifest.webmanifest",
-  "/favicon.svg",
-  "/favicon.ico",
-  "/icon-192.png",
-  "/icon-192.svg",
-  "/icon-192-maskable.png",
-  "/icon-512.png",
-  "/icon-512.svg",
-  "/icon-512-maskable.png",
-  "/apple-touch-icon.png"
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./favicon.svg",
+  "./favicon.ico",
+  "./logo.svg",
+  "./icon-192.png",
+  "./icon-192.svg",
+  "./icon-192-maskable.png",
+  "./icon-192-maskable.svg",
+  "./icon-512.png",
+  "./icon-512.svg",
+  "./icon-512-maskable.png",
+  "./icon-512-maskable.svg",
+  "./apple-touch-icon.png",
+  "./og-image.png",
+  "./splash-screen.png",
+  "./llms.txt"
 ];
 
 self.addEventListener("install", (event) => {
@@ -40,6 +46,10 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") {
+    return;
+  }
+
   // Never cache API routes or telemetry conduits - always live network
   if (event.request.url.includes("/api/")) {
     return;
@@ -47,8 +57,14 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(event.request.url);
 
-  // Cache-First for static bundles, hashed Vite assets, fonts & SVGs
-  if (url.pathname.startsWith("/assets/") || url.hostname.includes("fonts.g") || url.pathname.endsWith(".svg") || url.pathname.endsWith(".png")) {
+  // Cache-First for static assets, fonts, icons, SVGs & PNGs
+  if (
+    url.pathname.includes("/assets/") ||
+    url.hostname.includes("fonts.g") ||
+    url.pathname.endsWith(".svg") ||
+    url.pathname.endsWith(".png") ||
+    url.pathname.endsWith(".ico")
+  ) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
         if (cached) return cached;
@@ -68,7 +84,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200 && event.request.method === "GET") {
+        if (networkResponse && networkResponse.status === 200) {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseToCache);
@@ -80,14 +96,14 @@ self.addEventListener("fetch", (event) => {
         return caches.match(event.request).then((cachedResponse) => {
           if (cachedResponse) return cachedResponse;
           if (event.request.headers.get("accept")?.includes("text/html")) {
-            return caches.match("/index.html");
+            return caches.match("./index.html");
           }
         });
       })
   );
 });
 
-// Push & In-App Notification Handler for Mobile & Desktop Sentinel
+// Push & In-App Notification Handler for Showcase Sentinel Preview
 self.addEventListener("push", (event) => {
   let data = { title: "Telemetry Alert", body: "Service outage detected" };
   if (event.data) {
@@ -100,13 +116,13 @@ self.addEventListener("push", (event) => {
 
   const options = {
     body: data.body || "A monitored system dropped offline. Tap to triage.",
-    icon: "/icon-192.png",
-    badge: "/icon-192.png",
+    icon: "./icon-192.png",
+    badge: "./icon-192.png",
     vibrate: [600, 200, 600, 200, 1000, 300, 800],
     tag: data.tag || "heimdall-outage-alert",
     renotify: true,
     requireInteraction: true,
-    data: { url: data.url || "/dashboard", timestamp: Date.now() },
+    data: { url: data.url || "./", timestamp: Date.now() },
     actions: [
       { action: "explore", title: "[VIEW SENTINEL]" },
       { action: "silence", title: "[SILENCE ALARM]" }
@@ -118,19 +134,18 @@ self.addEventListener("push", (event) => {
   );
 });
 
-// In-app message receiver from Dashboard / Status page to trigger native mobile system notification
 self.addEventListener("message", (event) => {
   if (event.data && (event.data.type === "TRIGGER_OUTAGE_NOTIFICATION" || event.data.type === "TEST_NOTIFICATION")) {
     const data = event.data;
     const options = {
       body: data.body || "A monitored service dropped offline. Tap to triage.",
-      icon: "/icon-192.png",
-      badge: "/icon-192.png",
+      icon: "./icon-192.png",
+      badge: "./icon-192.png",
       vibrate: data.vibrate || [600, 200, 600, 200, 1000, 300, 800],
       tag: data.tag || "heimdall-outage-alert",
       renotify: true,
       requireInteraction: true,
-      data: { url: data.url || "/dashboard", timestamp: Date.now() },
+      data: { url: data.url || "./", timestamp: Date.now() },
       actions: [
         { action: "explore", title: "[VIEW SENTINEL]" },
         { action: "silence", title: "[SILENCE ALARM]" }
@@ -145,10 +160,9 @@ self.addEventListener("message", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const urlToOpen = event.notification.data?.url || "/dashboard";
+  const urlToOpen = event.notification.data?.url || "./";
 
   if (event.action === "silence") {
-    // Notify all open clients to silence audio alarm
     event.waitUntil(
       self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
         windowClients.forEach((client) => {
@@ -162,7 +176,7 @@ self.addEventListener("notificationclick", (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
       for (const client of windowClients) {
-        if (client.url.includes("/dashboard") && "focus" in client) {
+        if (client.url.startsWith(self.registration.scope) && "focus" in client) {
           return client.focus();
         }
       }

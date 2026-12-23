@@ -1,0 +1,24 @@
+# Crystal Heimdall
+
+> Open-source autonomous uptime monitoring, HMAC-SHA256 signed bidirectional health checks, real-time public status board, and 2FA-protected operator command deck by Crystal Studio Labs.
+
+## Key Facts
+- Live Status Page: https://crystal-heimdall.vercel.app
+- Showcase Website: https://crystal-studio-labs.github.io/Crystal-Heimdall/
+- Source Code (MIT): https://github.com/Crystal-Studio-Labs/Crystal-Heimdall
+- Organization: Crystal Studio Labs (https://github.com/Crystal-Studio-Labs)
+- Region / Origin: India (Global Edge CDN via Vercel)
+- License: MIT
+
+## Core Capabilities
+- **Multi-Protocol Synthetic Probing:** HTTP/HTTPS endpoint monitoring, raw TCP socket checks, TLS/SSL expiry inspection, and dead-man's cron heartbeats.
+- **Signed Bidirectional Health Kit (HMAC-SHA256):** Projects push signed `online` / `heartbeat` / `offline` updates to `/api/v1/ping/:key`, and Heimdall sends signed probes to each project's `/health` endpoint with replay protection (±5 min skew).
+- **Serverless Security:** Hybrid in-memory + Turso LibSQL distributed rate limiting, split CORS (`*` public, `ALLOWED_ORIGINS` allowlist for auth/admin), strict `Content-Security-Policy`, and 2FA-only RFC 6238 TOTP login.
+- **Notifications & Feeds:** Closed-browser W3C Web Push (RFC 8292 VAPID), Discord/Telegram/generic webhooks, email alerts, RSS 2.0 feed, and dynamic SVG status badges (`flat`, `flat-square`, `pill`).
+- **PWA & Interface:** Installable Progressive Web App with Apple Liquid Frost Glass design (OLED black dark mode with pulsating monochrome plasma + Light Frost Glass mode).
+
+## Public Endpoints
+- Status JSON API: https://crystal-heimdall.vercel.app/api/v1/status
+- RSS 2.0 Incident Feed: https://crystal-heimdall.vercel.app/api/v1/rss
+- Fleet SVG Badge: https://crystal-heimdall.vercel.app/api/v1/badges/fleet/status.svg
+- Maintenance Windows: https://crystal-heimdall.vercel.app/api/v1/maintenance

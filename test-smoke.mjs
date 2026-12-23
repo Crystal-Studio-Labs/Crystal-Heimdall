@@ -242,7 +242,7 @@ async function runSmokeTests() {
 
   const swRes = await fetch(`${BASE_URL}/sw.js`);
   const swText = await swRes.text();
-  if (swText.includes("crystal-uptime") && swText.includes("addEventListener")) {
+  if ((swText.includes("crystal-heimdall") || swText.includes("crystal-uptime")) && swText.includes("addEventListener")) {
     console.log("   ✅ PWA Service Worker verified: active cache & notification listeners present");
   } else {
     throw new Error("PWA Service Worker failed to load");
