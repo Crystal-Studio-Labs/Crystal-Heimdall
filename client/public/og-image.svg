@@ -1,41 +1,210 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
-    <radialGradient id="p1" cx="18%" cy="18%" r="55%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16"/>
-      <stop offset="50%" stop-color="#52525b" stop-opacity="0.14"/>
+    <!-- Deep OLED Plasma Fields -->
+    <radialGradient id="plasmaSilver" cx="14%" cy="14%" r="58%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="38%" stop-color="#71717a" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="p2" cx="84%" cy="80%" r="52%">
+    <radialGradient id="plasmaMid" cx="56%" cy="88%" r="55%">
+      <stop offset="0%" stop-color="#d4d4d8" stop-opacity="0.16"/>
+      <stop offset="48%" stop-color="#3f3f46" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="plasmaEmerald" cx="84%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.28"/>
+      <stop offset="46%" stop-color="#059669" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ringGlow" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#34d399" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="#10b981" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="card" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.09"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02"/>
+
+    <!-- Frosted Liquid Glass Gradients -->
+    <linearGradient id="outerGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.13"/>
+      <stop offset="42%" stop-color="#18181b" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0.72"/>
     </linearGradient>
-    <linearGradient id="pulse" x1="0%" y1="0%" x2="100%" y2="0%">
+    <linearGradient id="outerRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.48"/>
+      <stop offset="35%" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="70%" stop-color="#34d399" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="miniGlass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.15"/>
+      <stop offset="45%" stop-color="#18181b" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#0a0a0c" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="miniRim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.50"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.30"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="28%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pulseStroke" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#fafafa"/>
-      <stop offset="60%" stop-color="#6ee7b7"/>
+      <stop offset="55%" stop-color="#6ee7b7"/>
       <stop offset="100%" stop-color="#10b981"/>
     </linearGradient>
+    <linearGradient id="areaFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="heavyBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="48"/>
+    </filter>
+    <clipPath id="cardClip">
+      <rect x="48" y="48" width="1104" height="534" rx="40"/>
+    </clipPath>
+    <clipPath id="miniClip">
+      <rect x="708" y="112" width="388" height="404" rx="28"/>
+    </clipPath>
   </defs>
+
+  <!-- True OLED Black Canvas -->
   <rect width="1200" height="630" fill="#000000"/>
-  <rect width="1200" height="630" fill="url(#p1)"/>
-  <rect width="1200" height="630" fill="url(#p2)"/>
-  <rect x="64" y="64" width="1072" height="502" rx="40" fill="url(#card)" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
-  <rect x="116" y="132" width="96" height="96" rx="24" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
-  <path d="M134 182 H150 L160 156 L174 206 L186 168 L194 182 H204" fill="none" stroke="url(#pulse)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="236" y="152" width="248" height="38" rx="19" fill="rgba(16,185,129,0.16)" stroke="rgba(52,211,153,0.4)" stroke-width="1.5"/>
-  <circle cx="260" cy="171" r="6" fill="#34d399"/>
-  <text x="278" y="177" fill="#6ee7b7" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600">All Systems Operational</text>
-  <text x="116" y="308" fill="#fafafa" font-family="Inter, Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="-2">Crystal Heimdall</text>
-  <text x="116" y="368" fill="#d4d4d8" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="400">Autonomous Reliability Sentinel &amp; Real-Time Status Platform</text>
-  <g transform="translate(116,428)" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="600">
-    <rect x="0" y="0" width="210" height="44" rx="22" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.16)"/><text x="105" y="28" fill="#fafafa" text-anchor="middle">HMAC-SHA256 Sync</text>
-    <rect x="226" y="0" width="196" height="44" rx="22" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.16)"/><text x="324" y="28" fill="#fafafa" text-anchor="middle">W3C Web Push</text>
-    <rect x="438" y="0" width="196" height="44" rx="22" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.16)"/><text x="536" y="28" fill="#fafafa" text-anchor="middle">2FA-Only TOTP</text>
-    <rect x="650" y="0" width="196" height="44" rx="22" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.16)"/><text x="748" y="28" fill="#fafafa" text-anchor="middle">Turso LibSQL</text>
+  <rect width="1200" height="630" fill="url(#plasmaSilver)"/>
+  <rect width="1200" height="630" fill="url(#plasmaMid)"/>
+  <rect width="1200" height="630" fill="url(#plasmaEmerald)"/>
+
+  <!-- Flowing Plasma Ribbons Behind Glass -->
+  <g filter="url(#heavyBlur)" opacity="0.65">
+    <ellipse cx="240" cy="120" rx="240" ry="90" transform="rotate(-18 240 120)" fill="#e4e4e7" opacity="0.22"/>
+    <ellipse cx="940" cy="210" rx="230" ry="120" transform="rotate(24 940 210)" fill="#34d399" opacity="0.28"/>
+    <ellipse cx="620" cy="560" rx="340" ry="95" transform="rotate(-8 620 560)" fill="#71717a" opacity="0.34"/>
   </g>
-  <text x="116" y="528" fill="#a1a1aa" font-family="Inter, Arial, sans-serif" font-size="18">crystal-heimdall.vercel.app  •  Crystal Studio Labs</text>
+
+  <!-- Subtle Dot Matrix Texture -->
+  <g opacity="0.16" fill="#ffffff">
+    <circle cx="96" cy="96" r="1"/><circle cx="144" cy="96" r="1"/><circle cx="192" cy="96" r="1"/>
+    <circle cx="1056" cy="540" r="1"/><circle cx="1104" cy="540" r="1"/><circle cx="1056" cy="492" r="1"/>
+    <circle cx="1104" cy="96" r="1"/><circle cx="1056" cy="96" r="1"/><circle cx="96" cy="540" r="1"/>
+  </g>
+
+  <!-- Main Outer Frosted Glass Container -->
+  <rect x="48" y="48" width="1104" height="534" rx="40" fill="url(#outerGlass)" stroke="url(#outerRim)" stroke-width="1.8"/>
+  <g clip-path="url(#cardClip)">
+    <polygon points="48,48 640,48 340,582 48,582" fill="url(#sheen)"/>
+    <ellipse cx="910" cy="315" rx="260" ry="220" fill="url(#ringGlow)"/>
+  </g>
+
+  <!-- Top-Left Header Row: App Icon + Status Capsule -->
+  <g transform="translate(104, 114)">
+    <rect x="0" y="0" width="84" height="84" rx="22" fill="rgba(0,0,0,0.68)" stroke="rgba(255,255,255,0.28)" stroke-width="1.6"/>
+    <rect x="8" y="8" width="68" height="68" rx="16" fill="rgba(255,255,255,0.06)"/>
+    <path d="M18 44 H32 L40 22 L51 64 L60 32 L66 44 H74" fill="none" stroke="url(#pulseStroke)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#softGlow)"/>
+    <circle cx="74" cy="44" r="3.2" fill="#34d399"/>
+  </g>
+
+  <g transform="translate(208, 134)">
+    <rect x="0" y="0" width="248" height="40" rx="20" fill="rgba(16,185,129,0.16)" stroke="rgba(52,211,153,0.45)" stroke-width="1.4"/>
+    <circle cx="24" cy="20" r="8" fill="rgba(52,211,153,0.24)"/>
+    <circle cx="24" cy="20" r="4.5" fill="#34d399"/>
+    <text x="42" y="26" fill="#a7f3d0" font-family="Inter, Arial, sans-serif" font-size="15.5" font-weight="600">All Systems Operational</text>
+  </g>
+
+  <!-- Main Headline & Subtitle -->
+  <text x="104" y="286" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="-2.4">Crystal Heimdall</text>
+  <text x="104" y="336" fill="#d4d4d8" font-family="Inter, Arial, sans-serif" font-size="22.5" font-weight="400">Autonomous reliability sentinel with signed</text>
+  <text x="104" y="366" fill="#d4d4d8" font-family="Inter, Arial, sans-serif" font-size="22.5" font-weight="400">two-way health checks &amp; real-time status.</text>
+
+  <!-- Feature Glass Pills (2x2 clean grid) -->
+  <g transform="translate(104, 408)" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="600">
+    <rect x="0" y="0" width="208" height="42" rx="21" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)"/>
+    <circle cx="22" cy="21" r="4" fill="#34d399"/>
+    <text x="36" y="26" fill="#fafafa">HMAC-SHA256 Sync</text>
+
+    <rect x="224" y="0" width="186" height="42" rx="21" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)"/>
+    <circle cx="246" cy="21" r="4" fill="#e4e4e7"/>
+    <text x="260" y="26" fill="#fafafa">W3C Web Push</text>
+
+    <rect x="0" y="54" width="184" height="42" rx="21" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)"/>
+    <circle cx="22" cy="75" r="4" fill="#e4e4e7"/>
+    <text x="36" y="80" fill="#fafafa">Turso LibSQL</text>
+
+    <rect x="200" y="54" width="210" height="42" rx="21" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)"/>
+    <circle cx="222" cy="75" r="4" fill="#34d399"/>
+    <text x="236" y="80" fill="#fafafa">2FA-Only TOTP Gate</text>
+  </g>
+
+  <!-- Subtle Footer Signature -->
+  <text x="104" y="542" fill="#a1a1aa" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="500">crystal-heimdall.vercel.app</text>
+  <circle cx="322" cy="536" r="2.2" fill="#52525b"/>
+  <text x="336" y="542" fill="#a1a1aa" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="500">Crystal Studio Labs  •  MIT Open Source</text>
+
+  <!-- RIGHT COLUMN: Floating Miniature Live Telemetry Glass Widget -->
+  <!-- Subtle back depth card -->
+  <rect x="726" y="96" width="388" height="404" rx="28" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.10)" stroke-width="1.2"/>
+  <!-- Foreground frosted widget -->
+  <rect x="708" y="112" width="388" height="404" rx="28" fill="url(#miniGlass)" stroke="url(#miniRim)" stroke-width="1.6"/>
+  <g clip-path="url(#miniClip)">
+    <polygon points="708,112 960,112 780,516 708,516" fill="url(#sheen)"/>
+  </g>
+
+  <!-- Mini Widget Header -->
+  <g transform="translate(740, 146)">
+    <text x="0" y="14" fill="#a1a1aa" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="600" letter-spacing="1.2">LIVE TELEMETRY</text>
+    <rect x="242" y="-3" width="84" height="26" rx="13" fill="rgba(16,185,129,0.16)" stroke="rgba(52,211,153,0.42)"/>
+    <circle cx="258" cy="10" r="3.5" fill="#34d399"/>
+    <text x="268" y="14.5" fill="#a7f3d0" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600">Healthy</text>
+  </g>
+
+  <!-- Mini Hero KPIs -->
+  <g transform="translate(740, 188)">
+    <rect x="0" y="0" width="156" height="82" rx="18" fill="rgba(255,255,255,0.055)" stroke="rgba(255,255,255,0.11)"/>
+    <text x="18" y="26" fill="#a1a1aa" font-family="Inter, Arial, sans-serif" font-size="12.5">30-day uptime</text>
+    <text x="18" y="62" fill="#fafafa" font-family="Inter, Arial, sans-serif" font-size="31" font-weight="700" letter-spacing="-1">99.98%</text>
+
+    <rect x="168" y="0" width="156" height="82" rx="18" fill="rgba(255,255,255,0.055)" stroke="rgba(255,255,255,0.11)"/>
+    <text x="186" y="26" fill="#a1a1aa" font-family="Inter, Arial, sans-serif" font-size="12.5">Avg latency</text>
+    <text x="186" y="62" fill="#6ee7b7" font-family="Inter, Arial, sans-serif" font-size="31" font-weight="700" letter-spacing="-1">27ms</text>
+  </g>
+
+  <!-- Mini Smooth Latency Curve -->
+  <g transform="translate(740, 294)">
+    <text x="0" y="12" fill="#a1a1aa" font-family="Inter, Arial, sans-serif" font-size="12.5">Response time (24h)</text>
+    <line x1="0" y1="68" x2="324" y2="68" stroke="rgba(255,255,255,0.07)" stroke-dasharray="4 4"/>
+    <line x1="0" y1="100" x2="324" y2="100" stroke="rgba(255,255,255,0.07)"/>
+    <path d="M0,78 C32,74 44,54 78,62 C110,70 128,44 162,52 C196,60 218,34 252,46 C284,56 302,38 324,32 L324,104 L0,104 Z" fill="url(#areaFill)"/>
+    <path d="M0,78 C32,74 44,54 78,62 C110,70 128,44 162,52 C196,60 218,34 252,46 C284,56 302,38 324,32" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" filter="url(#softGlow)"/>
+    <circle cx="324" cy="32" r="5" fill="#ffffff" stroke="#34d399" stroke-width="2.5"/>
+  </g>
+
+  <!-- Mini 20-bar Heartbeat Strip -->
+  <g transform="translate(740, 424)">
+    <text x="0" y="12" fill="#a1a1aa" font-family="Inter, Arial, sans-serif" font-size="12.5">Availability strip</text>
+    <text x="272" y="12" fill="#6ee7b7" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600">HMAC ✓</text>
+    <g transform="translate(0, 24)">
+      <rect x="0"   y="0" width="12" height="32" rx="4" fill="#10b981"/>
+      <rect x="16"  y="0" width="12" height="32" rx="4" fill="#10b981"/>
+      <rect x="32"  y="0" width="12" height="32" rx="4" fill="#34d399"/>
+      <rect x="48"  y="0" width="12" height="32" rx="4" fill="#10b981"/>
+      <rect x="64"  y="0" width="12" height="32" rx="4" fill="#10b981"/>
+      <rect x="80"  y="0" width="12" height="32" rx="4" fill="#34d399"/>
+      <rect x="96"  y="0" width="12" height="32" rx="4" fill="#10b981"/>
+      <rect x="112" y="0" width="12" height="32" rx="4" fill="#10b981"/>
+      <rect x="128" y="0" width="12" height="32" rx="4" fill="#fbbf24" opacity="0.9"/>
+      <rect x="144" y="0" width="12" height="32" rx="4" fill="#10b981"/>
+      <rect x="160" y="0" width="12" height="32" rx="4" fill="#34d399"/>
+      <rect x="176" y="0" width="12" height="32" rx="4" fill="#10b981"/>
+      <rect x="192" y="0" width="12" height="32" rx="4" fill="#10b981"/>
+      <rect x="208" y="0" width="12" height="32" rx="4" fill="#34d399"/>
+      <rect x="224" y="0" width="12" height="32" rx="4" fill="#10b981"/>
+      <rect x="240" y="0" width="12" height="32" rx="4" fill="#10b981"/>
+      <rect x="256" y="0" width="12" height="32" rx="4" fill="#34d399"/>
+      <rect x="272" y="0" width="12" height="32" rx="4" fill="#10b981"/>
+      <rect x="288" y="0" width="12" height="32" rx="4" fill="#34d399"/>
+      <rect x="304" y="0" width="12" height="32" rx="4" fill="#34d399"/>
+    </g>
+  </g>
 </svg>
