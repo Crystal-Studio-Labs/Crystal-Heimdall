@@ -1,0 +1,48 @@
+name: CI Verification Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build, Smoke & Pentest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      NODE_ENV: test
+      PORT: "3030"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build client and server
+        run: npm run build
+
+      - name: Run smoke test suite
+        run: |
+          JWT_SECRET="$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')" npm test
+
+      - name: Run security pentest suite
+        run: |
+          JWT_SECRET="$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')" npm run test:pentest
