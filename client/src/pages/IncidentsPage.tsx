@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import Navbar from "../components/Navbar";
+import AdminShell from "../components/AdminShell";
 import SEO from "../components/SEO";
 import IncidentStepper from "../components/IncidentStepper";
 import {
   CheckCircle2,
   Clock,
-  ShieldAlert,
   Search,
-  Filter,
   ChevronRight,
   ArrowLeft,
   Calendar,
@@ -77,10 +75,10 @@ export default function IncidentsPage() {
   const criticalCount = incidents.filter((i) => i.severity === "critical").length;
 
   return (
-    <div className="min-h-screen text-[var(--text-primary)] flex flex-col relative pb-28">
+    <>
       <SEO
-        title="Incident Ledger & Postmortems // Crystal Heimdall"
-        description="Public historical record of service incidents, system anomalies, resolution timelines, and postmortem telemetry for Crystal Studio Labs infrastructure."
+        title="Incidents // Crystal Heimdall"
+        description="Historical record of service incidents, system anomalies, resolution timelines, and postmortem telemetry for Crystal Studio Labs infrastructure."
         canonicalPath="/incidents"
         keywords={[
           "Incidents",
@@ -91,49 +89,35 @@ export default function IncidentsPage() {
         ]}
       />
 
-      <Navbar />
-
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
-        {/* Top Header */}
-        <header className="glass-panel p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-rose-600 dark:text-rose-400">
-              <ShieldAlert className="w-3.5 h-3.5" />
-              <span>Incident Repository &amp; Postmortem Ledger</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-              System Incident Ledger
-            </h1>
-            <p className="text-sm text-[var(--text-secondary)] max-w-2xl">
-              Historical documentation of infrastructure outages, triaged anomalies, and mean-time-to-resolution (MTTR) audits.
-            </p>
-          </div>
-
+      <AdminShell
+        title="Incidents"
+        subtitle="Outage archive, resolution timelines, and postmortems"
+        actions={
           <Link
             to="/"
-            className="btn-secondary px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-2 self-start sm:self-auto"
+            className="btn-secondary h-9 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Return to Live Status</span>
+            <span>Status Page</span>
           </Link>
-        </header>
-
+        }
+      >
         {/* Metrics Summary */}
-        <section className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="glass-card p-5 space-y-1.5">
+        <section className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div className="glass-card p-4 sm:p-5 space-y-1">
             <span className="text-xs font-medium text-[var(--text-secondary)] block">
-              Total Incidents
+              Total
             </span>
-            <span className="text-3xl font-bold font-mono tabular-nums text-[var(--text-primary)] block">
+            <span className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[var(--text-primary)] block">
               {incidents.length}
             </span>
             <span className="text-[11px] text-[var(--text-muted)] block">
-              Historical log count
+              Logged events
             </span>
           </div>
 
           <div
-            className={`glass-card p-5 space-y-1.5 ${
+            className={`glass-card p-4 sm:p-5 space-y-1 ${
               activeCount > 0 ? "border-rose-500/40 bg-rose-500/5" : ""
             }`}
           >
@@ -143,50 +127,50 @@ export default function IncidentsPage() {
                   activeCount > 0 ? "bg-rose-500 animate-pulse" : "bg-emerald-500"
                 }`}
               />
-              Currently Active
+              Active
             </span>
             <span
-              className={`text-3xl font-bold font-mono tabular-nums block ${
+              className={`text-2xl sm:text-3xl font-bold font-mono tabular-nums block ${
                 activeCount > 0 ? "text-rose-600 dark:text-rose-400" : "text-[var(--text-primary)]"
               }`}
             >
               {activeCount}
             </span>
             <span className="text-[11px] text-[var(--text-muted)] block">
-              Unresolved disruptions
+              Unresolved
             </span>
           </div>
 
-          <div className="glass-card p-5 space-y-1.5">
+          <div className="glass-card p-4 sm:p-5 space-y-1">
             <span className="text-xs font-medium text-[var(--text-secondary)] block">
-              Resolved &amp; Audited
+              Resolved
             </span>
-            <span className="text-3xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 block">
+            <span className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 block">
               {resolvedCount}
             </span>
             <span className="text-[11px] text-[var(--text-muted)] block">
-              Closed with nominal state
+              Closed nominally
             </span>
           </div>
 
-          <div className="glass-card p-5 space-y-1.5">
+          <div className="glass-card p-4 sm:p-5 space-y-1">
             <span className="text-xs font-medium text-[var(--text-secondary)] block">
-              Critical Events
+              Critical
             </span>
-            <span className="text-3xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400 block">
+            <span className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400 block">
               {criticalCount}
             </span>
             <span className="text-[11px] text-[var(--text-muted)] block">
-              Priority P0 disruptions
+              P0 disruptions
             </span>
           </div>
         </section>
 
         {/* Controls & Filter Row */}
-        <section className="glass-card p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <section className="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center justify-between">
           {/* Search Input */}
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none z-10" />
             <input
               type="text"
               value={searchQuery}
@@ -194,47 +178,47 @@ export default function IncidentsPage() {
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              placeholder="Search by title, message, or monitored target…"
-              className="glass-input w-full pl-10 pr-4 py-2.5 text-sm placeholder:text-[var(--text-muted)]"
+              placeholder="Search incidents or services…"
+              className="glass-input rounded-full w-full pl-10 pr-4 py-2 text-sm placeholder:text-[var(--text-muted)]"
             />
           </div>
 
-          {/* Status Segmented Control */}
-          <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--glass-input-bg)] border border-[var(--glass-border)] self-start md:self-auto">
-            {(["all", "active", "resolved"] as const).map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => {
-                  setStatusFilter(s);
-                  setCurrentPage(1);
-                }}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize transition ${
-                  statusFilter === s
-                    ? "bg-[var(--glass-surface-elevated)] text-[var(--text-primary)] shadow-sm border border-[var(--glass-border)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent"
-                }`}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Status Segmented Control */}
+            <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--glass-input-bg)] border border-[var(--glass-border)]">
+              {(["all", "active", "resolved"] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter(s);
+                    setCurrentPage(1);
+                  }}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold capitalize transition ${
+                    statusFilter === s
+                      ? "glass-pill-active text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent"
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
 
-          {/* Severity Dropdown */}
-          <div className="flex items-center gap-2">
-            <Filter className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
+            {/* Severity Dropdown */}
             <select
               value={severityFilter}
               onChange={(e) => {
                 setSeverityFilter(e.target.value as "all" | "critical" | "warning" | "info");
                 setCurrentPage(1);
               }}
-              className="glass-input px-3.5 py-2.5 text-xs font-semibold text-[var(--text-primary)]"
+              aria-label="Filter by severity"
+              className="glass-input rounded-full px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)]"
             >
               <option value="all">All Severities</option>
-              <option value="critical">Critical Only</option>
-              <option value="warning">Warning Only</option>
-              <option value="info">Info Only</option>
+              <option value="critical">Critical</option>
+              <option value="warning">Warning</option>
+              <option value="info">Info</option>
             </select>
           </div>
         </section>
@@ -384,7 +368,7 @@ export default function IncidentsPage() {
             </div>
           </div>
         )}
-      </main>
-    </div>
+      </AdminShell>
+    </>
   );
 }

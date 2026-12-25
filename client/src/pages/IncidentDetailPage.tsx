@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import Navbar from "../components/Navbar";
+import AdminShell from "../components/AdminShell";
 import SEO from "../components/SEO";
 import IncidentStepper from "../components/IncidentStepper";
 import {
@@ -194,7 +194,7 @@ export default function IncidentDetailPage() {
   };
 
   return (
-    <div className="min-h-screen text-[var(--text-primary)] flex flex-col relative pb-28">
+    <>
       <SEO
         title={
           incident
@@ -215,40 +215,38 @@ export default function IncidentDetailPage() {
         ]}
       />
 
-      <Navbar />
-
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
-        {/* Navigation Breadcrumb */}
-        <div className="glass-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <Link
-            to="/incidents"
-            className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-2 transition"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Incident Ledger</span>
-          </Link>
-
-          <div className="flex items-center gap-2">
+      <AdminShell
+        title="Incident Detail"
+        subtitle={incident ? incident.service_name || "Postmortem timeline" : "Loading record"}
+        actions={
+          <>
+            <Link
+              to="/incidents"
+              className="btn-secondary h-9 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>All Incidents</span>
+            </Link>
             <button
               type="button"
               onClick={handleGeneratePostmortem}
-              disabled={isGeneratingPostmortem}
-              className="btn-cyan px-3.5 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5"
+              disabled={isGeneratingPostmortem || !incident}
+              className="btn-cyan h-9 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>{isGeneratingPostmortem ? "Generating…" : "RCA Postmortem"}</span>
+              <span>{isGeneratingPostmortem ? "Generating…" : "RCA Report"}</span>
             </button>
-
             <button
               type="button"
               onClick={handleShare}
-              className="btn-secondary px-3.5 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5"
+              className="btn-secondary h-9 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <Share2 className="w-3.5 h-3.5" />
-              <span>Share Report</span>
+              <span>Share</span>
             </button>
-          </div>
-        </div>
+          </>
+        }
+      >
 
         {isLoading ? (
           <div className="glass-panel p-16 text-center text-sm text-[var(--text-secondary)]">
@@ -612,7 +610,7 @@ export default function IncidentDetailPage() {
             </div>
           </div>
         )}
-      </main>
-    </div>
+      </AdminShell>
+    </>
   );
 }

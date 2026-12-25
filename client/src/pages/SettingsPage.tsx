@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import Navbar from "../components/Navbar";
+import AdminShell from "../components/AdminShell";
 import SEO from "../components/SEO";
 import {
   Send,
@@ -945,65 +945,71 @@ export default function SettingsPage() {
     if (activeTab === "maintenance") fetchMaintenance();
   }, [activeTab]);
 
-  const tabItems: { id: SettingsTab; label: string }[] = [
-    { id: "status", label: "Status" },
-    { id: "groups", label: "Groups" },
-    { id: "badges", label: "Badges" },
-    { id: "advanced", label: "Engine" },
-    { id: "alerts", label: "Dispatch" },
-    { id: "subscribers", label: "Subscribers" },
-    { id: "maintenance", label: "Maintenance" },
-    { id: "security", label: "Security" },
+  const settingsGroups: {
+    heading: string;
+    items: { id: SettingsTab; label: string; icon: React.ComponentType<{ className?: string }> }[];
+  }[] = [
+    {
+      heading: "General",
+      items: [
+        { id: "status", label: "Status Page", icon: Sliders },
+        { id: "groups", label: "Project Groups", icon: Layers },
+      ],
+    },
+    {
+      heading: "Alerting",
+      items: [
+        { id: "alerts", label: "Dispatch Channels", icon: Send },
+        { id: "subscribers", label: "Subscribers", icon: Mail },
+        { id: "maintenance", label: "Maintenance", icon: Wrench },
+      ],
+    },
+    {
+      heading: "System",
+      items: [
+        { id: "badges", label: "Badges & RSS", icon: Rss },
+        { id: "advanced", label: "Engine Defaults", icon: Cpu },
+        { id: "security", label: "Security & 2FA", icon: Lock },
+      ],
+    },
   ];
 
+  const allTabItems = settingsGroups.flatMap((g) => g.items);
+
   return (
-    <div className="min-h-screen text-[var(--text-primary)] flex flex-col relative pb-28">
+    <>
       <SEO
-        title="Control Deck Settings // Crystal Heimdall"
+        title="Settings // Crystal Heimdall"
         description="Configure public status customization, poller defaults, TLS/SSL matrices, notification relays, and telemetry lifecycle."
         canonicalPath="/dashboard/settings"
         noIndex={true}
       />
-      <Navbar />
-
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
-        {/* Top Header */}
-        <header className="glass-panel p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-700 dark:text-cyan-300">
-              <Sliders className="w-3.5 h-3.5" />
-              <span>Configuration &amp; Status Page Settings</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-              Control Deck Settings
-            </h1>
-            <p className="text-sm text-[var(--text-secondary)]">
-              Manage appearance, public status customization, project groups, embeddable badges, engine defaults, and notification relays.
-            </p>
-          </div>
-
+      <AdminShell
+        title="Settings"
+        subtitle="Appearance, alerting channels, engine defaults, and security"
+        actions={
           <button
             type="button"
             onClick={handleOperatorSignOut}
-            className="px-4 py-2.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-600/35 dark:border-rose-400/40 text-rose-800 dark:text-rose-200 font-semibold text-xs inline-flex items-center gap-2 transition self-start sm:self-auto"
-            title="Terminate authenticated operator session and return to public status deck"
+            className="h-9 px-3.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-600/35 dark:border-rose-400/40 text-rose-800 dark:text-rose-200 font-semibold text-xs inline-flex items-center gap-1.5 transition"
+            title="Terminate authenticated operator session and return to public status page"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>
           </button>
-        </header>
-
-        {/* Segmented Tab Controls */}
-        <nav className="overflow-x-auto pb-1">
-          <div className="inline-flex items-center gap-1 p-1.5 rounded-full bg-[var(--glass-input-bg)] border border-[var(--glass-border)] backdrop-blur-xl min-w-max">
-            {tabItems.map((tab) => (
+        }
+      >
+        {/* Mobile Horizontal Tabs */}
+        <nav className="lg:hidden overflow-x-auto pb-1">
+          <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--glass-input-bg)] border border-[var(--glass-border)] backdrop-blur-xl min-w-max">
+            {allTabItems.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap ${
                   activeTab === tab.id
-                    ? "glass-pill-active text-emerald-800 dark:text-emerald-300 border-emerald-600/35 dark:border-emerald-400/40"
+                    ? "glass-pill-active text-[var(--text-primary)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent"
                 }`}
               >
@@ -1012,6 +1018,45 @@ export default function SettingsPage() {
             ))}
           </div>
         </nav>
+
+        {/* Desktop Grouped Vertical Sidebar + Content Panel */}
+        <div className="flex flex-col lg:flex-row gap-5 items-start">
+          <aside className="hidden lg:block w-56 shrink-0 sticky top-20">
+            <div className="glass-card rounded-2xl p-3 space-y-4">
+              {settingsGroups.map((group) => (
+                <div key={group.heading} className="space-y-1">
+                  <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    {group.heading}
+                  </div>
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = activeTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setActiveTab(item.id)}
+                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-left transition ${
+                          isActive
+                            ? "glass-pill-active rounded-xl text-[var(--text-primary)]"
+                            : "text-[var(--text-secondary)] border border-transparent hover:text-[var(--text-primary)] hover:bg-[var(--glass-surface-hover)]"
+                        }`}
+                      >
+                        <Icon
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            isActive ? "text-[var(--accent-cyan)]" : "text-[var(--text-muted)]"
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </aside>
+
+          <div className="flex-1 min-w-0 w-full space-y-5">
 
         {/* TAB 1: STATUS PAGE & APPEARANCE */}
         {activeTab === "status" && (
@@ -3421,7 +3466,9 @@ export default function SettingsPage() {
             </div>
           </div>
         )}
-      </main>
-    </div>
+          </div>
+        </div>
+      </AdminShell>
+    </>
   );
 }

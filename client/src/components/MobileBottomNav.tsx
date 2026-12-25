@@ -33,23 +33,11 @@ export const MobileBottomNav: React.FC = () => {
   // Operator-only items when 2FA session is active
   const operatorNavItems = [
     {
-      label: "Deck",
+      label: "Overview",
       path: "/dashboard",
       icon: Terminal,
       match: ["/dashboard"],
       exactDashboard: true,
-    },
-    {
-      label: "Status",
-      path: "/",
-      icon: Activity,
-      match: ["/", "/status"],
-    },
-    {
-      label: "Incidents",
-      path: "/incidents",
-      icon: AlertTriangle,
-      match: ["/incidents"],
     },
     {
       label: "Metrics",
@@ -58,10 +46,22 @@ export const MobileBottomNav: React.FC = () => {
       match: ["/dashboard/analytics"],
     },
     {
+      label: "Incidents",
+      path: "/incidents",
+      icon: AlertTriangle,
+      match: ["/incidents"],
+    },
+    {
       label: "Settings",
       path: "/dashboard/settings",
       icon: Sliders,
       match: ["/dashboard/settings", "/settings"],
+    },
+    {
+      label: "Status",
+      path: "/",
+      icon: Activity,
+      match: ["/", "/status"],
     },
   ];
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import Navbar from "../components/Navbar";
+import AdminShell from "../components/AdminShell";
 import ServiceCard, { ServiceItem } from "../components/ServiceCard";
 import AddServiceModal from "../components/AddServiceModal";
 import EditServiceModal from "../components/EditServiceModal";
@@ -95,6 +95,7 @@ export default function DashboardPage() {
   const [isAlarmActive, setIsAlarmActive] = useState<boolean>(() => isAlarmSounding());
   const [wakeLockActive, setWakeLockActive] = useState<boolean>(() => isScreenWakeLockActive());
   const [isTestingAlarm, setIsTestingAlarm] = useState<boolean>(false);
+  const [showAlarmPopover, setShowAlarmPopover] = useState<boolean>(false);
   const [notifPermission, setNotifPermission] = useState<NotificationPermission>(() =>
     typeof window !== "undefined" && "Notification" in window ? Notification.permission : "default"
   );
@@ -440,37 +441,36 @@ export default function DashboardPage() {
   );
 
   return (
-    <div className="min-h-screen text-[var(--text-primary)] flex flex-col relative pb-28">
+    <>
       <SEO
-        title="Operator Command Deck // Crystal Heimdall"
+        title="Fleet Overview // Crystal Heimdall"
         description="Operator control console for managing synthetic fleet monitors, triggering instant probes, toggling maintenance modes, and triaging Sentry crashes."
         canonicalPath="/dashboard"
         noIndex={true}
       />
-      <Navbar />
+      <AdminShell
+        title="Fleet Overview"
+        subtitle="Monitors, incidents, and exception sinks"
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                setConnectService(null);
+                setIsConnectModalOpen(true);
+              }}
+              className="btn-secondary h-9 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5"
+              title="Open bidirectional Health Kit & SDK snippets"
+            >
+              <Code2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+              <span>SDK</span>
+            </button>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
-        {/* Top Header */}
-        <header className="glass-panel p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Operator Command Deck • Real-Time</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-              Sentinel Telemetry Operations
-            </h1>
-            <p className="text-sm text-[var(--text-secondary)]">
-              Synthetic HTTP monitoring, dead-man cron watchers, and crash exception sinks.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleTriggerGlobalPoll}
               disabled={isTriggeringPoll}
-              className="btn-secondary px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-2"
+              className="btn-secondary h-9 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5"
               title="Run synthetic polling cycle on all registered targets"
             >
               <Play
@@ -483,46 +483,46 @@ export default function DashboardPage() {
               type="button"
               onClick={handleManualRefresh}
               disabled={isRefreshing}
-              className="btn-secondary p-2.5 text-xs"
+              className="btn-secondary w-9 h-9 text-xs"
               title="Refresh telemetry"
               aria-label="Refresh telemetry"
             >
               <RefreshCw
-                className={`w-4 h-4 ${isRefreshing ? "animate-spin text-emerald-700 dark:text-emerald-400" : ""}`}
+                className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-emerald-700 dark:text-emerald-400" : ""}`}
               />
             </button>
 
             <button
               type="button"
               onClick={() => setIsAddModalOpen(true)}
-              className="btn-primary px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-2"
+              className="btn-primary h-9 px-4 text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
-              <span>Register Target</span>
+              <span>Add Target</span>
             </button>
-          </div>
-        </header>
-
+          </>
+        }
+      >
         {/* Active Critical Outage Banner */}
         {isAlarmActive && (
-          <div className="glass-panel glass-notice-critical p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="glass-panel glass-notice-critical p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-600/35 dark:border-rose-400/40 flex items-center justify-center text-rose-800 dark:text-rose-200 shrink-0 animate-pulse">
-                <AlertTriangle className="w-6 h-6" />
+              <div className="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-600/35 dark:border-rose-400/40 flex items-center justify-center text-rose-800 dark:text-rose-200 shrink-0 animate-pulse">
+                <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-sm font-bold text-rose-900 dark:text-rose-100">
                   Active Critical Outage — Alarm Sounding
                 </h2>
                 <p className="text-xs text-rose-800 dark:text-rose-200/90 mt-0.5">
-                  One or more monitored targets dropped offline. Persistent alarm siren &amp; mobile notification active.
+                  One or more monitored targets dropped offline. Persistent siren &amp; notification active.
                 </p>
               </div>
             </div>
             <button
               type="button"
               onClick={handleSilenceAlarm}
-              className="px-5 py-2.5 rounded-full bg-rose-700 hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-500 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition shrink-0 shadow-lg shadow-rose-500/25"
+              className="px-4 py-2 rounded-full bg-rose-700 hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-500 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition shrink-0 shadow-lg shadow-rose-500/25"
             >
               <VolumeX className="w-4 h-4" />
               <span>Silence Alarm</span>
@@ -530,235 +530,160 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Mobile Sentinel & Audio Alarm Control Deck */}
-        <section className="glass-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-700 dark:text-cyan-300">
-              <Smartphone className="w-4 h-4" />
-              <span>Mobile Sentinel &amp; Audio Alarm Control</span>
-            </div>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-              Two-tone industrial siren &amp; high-priority mobile push notifications with vibration.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleToggleSound}
-              className={`min-h-[40px] px-4 py-2 rounded-full border text-xs font-semibold inline-flex items-center gap-2 transition ${
-                muted
-                  ? "bg-[var(--glass-input-bg)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  : "bg-emerald-500/15 border-emerald-600/35 dark:border-emerald-400/40 text-emerald-800 dark:text-emerald-200"
-              }`}
-              title={muted ? "Turn Alarm ON" : "Turn Alarm OFF"}
-            >
-              {muted ? (
-                <>
-                  <VolumeX className="w-4 h-4 opacity-70" />
-                  <span>Alarm: Off</span>
-                </>
-              ) : (
-                <>
-                  <Volume2 className="w-4 h-4 animate-pulse" />
-                  <span>Alarm: Armed</span>
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleTestAlarmAndPush}
-              disabled={isTestingAlarm}
-              className="min-h-[40px] px-4 py-2 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-600/35 dark:border-rose-400/40 text-rose-800 dark:text-rose-200 text-xs font-semibold inline-flex items-center gap-2 transition"
-              title="Test siren audio, phone vibration, and notification alert"
-            >
-              <BellRing className={`w-4 h-4 ${isTestingAlarm ? "animate-spin" : ""}`} />
-              <span>{isTestingAlarm ? "Testing…" : "Test Alarm & Push"}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleToggleWakeLock}
-              className={`min-h-[40px] px-4 py-2 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 transition ${
-                wakeLockActive
-                  ? "bg-amber-500/15 border-amber-600/35 dark:border-amber-400/40 text-amber-800 dark:text-amber-200"
-                  : "bg-[var(--glass-input-bg)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              }`}
-              title="Keep mobile phone screen awake while monitoring"
-            >
-              <SmartphoneCharging className="w-3.5 h-3.5" />
-              <span>{wakeLockActive ? "Screen Awake: On" : "Keep Screen Awake"}</span>
-            </button>
-
-            {notifPermission !== "granted" && (
-              <button
-                type="button"
-                onClick={handleRequestNotificationPermission}
-                className="btn-cyan min-h-[40px] px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5"
-                title="Authorize browser to post alerts into mobile notification tray"
-              >
-                <Bell className="w-3.5 h-3.5" />
-                <span>Enable Mobile Push</span>
-              </button>
-            )}
-          </div>
-        </section>
-
-        {/* Fleet Telemetry Stats */}
-        <section className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          {/* Card 1: Availability Hero */}
-          <div className="md:col-span-2 glass-panel p-6 flex flex-col justify-between gap-6">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="text-xs font-medium text-[var(--text-secondary)] block">
-                  Fleet Synthetic Availability
-                </span>
-                <div className="flex flex-wrap items-center gap-3 mt-2">
-                  <span className="text-4xl sm:text-5xl font-bold font-mono tabular-nums tracking-tight text-[var(--text-primary)]">
-                    {avgUptime}%
-                  </span>
-                  <span
-                    className={`px-3 py-1 rounded-full text-[11px] font-semibold ${
-                      criticalCount > 0
-                        ? "badge-rose"
-                        : warningCount > 0
-                        ? "badge-amber"
-                        : "badge-emerald"
-                    }`}
-                  >
-                    {criticalCount > 0
-                      ? "Critical Outage"
-                      : warningCount > 0
-                      ? "Partial Disruption"
-                      : "Nominal SLA"}
-                  </span>
-                </div>
-              </div>
-
-              <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-600/25 dark:border-emerald-400/25 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-            </div>
-
-            <div className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-[var(--glass-border)] text-xs">
-              <div>
-                <span className="text-[var(--text-muted)] text-[11px] block">Healthy</span>
-                <span className="text-emerald-700 dark:text-emerald-300 font-mono tabular-nums font-bold text-base">
-                  {healthyCount} / {totalServices}
-                </span>
-              </div>
-              <div>
-                <span className="text-[var(--text-muted)] text-[11px] block">Outages</span>
-                <span
-                  className={`font-mono tabular-nums font-bold text-base ${
-                    criticalCount > 0
-                      ? "text-rose-700 dark:text-rose-300"
-                      : "text-[var(--text-secondary)]"
-                  }`}
-                >
-                  {criticalCount}
-                </span>
-              </div>
-              <div>
-                <span className="text-[var(--text-muted)] text-[11px] block">Maintenance</span>
-                <span className="text-sky-700 dark:text-sky-300 font-mono tabular-nums font-bold text-base">
-                  {maintCount}
-                </span>
-              </div>
-              <div>
-                <span className="text-[var(--text-muted)] text-[11px] block">Crash Issues</span>
-                <span className="text-purple-700 dark:text-purple-300 font-mono tabular-nums font-bold text-base">
-                  {errorStats.unresolved}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 2: Round-Trip Latency */}
-          <div className="glass-panel p-6 flex flex-col justify-between gap-4">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <span className="text-xs font-medium text-[var(--text-secondary)] block">
-                  Round-Trip Latency
-                </span>
-                <div className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-2">
-                  {avgLatency}
-                  <span className="text-xs font-sans font-medium text-[var(--text-muted)] ml-1">
-                    ms
-                  </span>
-                </div>
-                <span className="badge-emerald inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono tabular-nums mt-2.5">
-                  Median: &lt;50ms
-                </span>
-              </div>
-              <div className="w-10 h-10 rounded-2xl bg-sky-500/15 border border-sky-600/25 dark:border-sky-400/25 flex items-center justify-center text-sky-700 dark:text-sky-400 shrink-0">
-                <Zap className="w-5 h-5" />
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-[var(--glass-border)] flex items-center justify-between text-xs">
-              <span className="font-mono tabular-nums text-[var(--text-muted)]">
-                p95: ~{Math.round(avgLatency * 1.45)}ms
+        {/* Compact 4-Card KPI Strip */}
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {/* Availability */}
+          <div className="glass-card p-4 sm:p-5 flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
+                Availability
               </span>
-              <Link
-                to="/dashboard/analytics"
-                className="text-cyan-700 dark:text-cyan-300 hover:text-cyan-800 dark:hover:text-cyan-200 hover:underline font-semibold"
-              >
-                Analytics →
-              </Link>
+              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            </div>
+            <div className="space-y-1">
+              <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight text-[var(--text-primary)]">
+                {avgUptime}%
+              </div>
+              <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+                <span className="font-mono tabular-nums text-emerald-700 dark:text-emerald-300 font-medium">
+                  {healthyCount}/{totalServices} online
+                </span>
+                {maintCount > 0 && (
+                  <span className="text-sky-700 dark:text-sky-300 font-mono tabular-nums">
+                    {maintCount} maint
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Card 3: Crash Sentinel */}
-          <div className="glass-panel p-6 flex flex-col justify-between gap-4">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <span className="text-xs font-medium text-[var(--text-secondary)] block">
-                  Sentry Crash Sink
-                </span>
-                <div className="text-xl font-bold text-[var(--text-primary)] mt-2">
-                  <span className="font-mono tabular-nums">{errorStats.unresolved}</span> Active
-                </div>
-                <span
-                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono tabular-nums mt-2.5 ${
-                    errorStats.fatal > 0 ? "badge-rose" : "badge-purple"
-                  }`}
-                >
-                  {errorStats.fatal} fatal unhandled
+          {/* Latency */}
+          <div className="glass-card p-4 sm:p-5 flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
+                Avg Latency
+              </span>
+              <Zap className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+            </div>
+            <div className="space-y-1">
+              <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight text-[var(--text-primary)]">
+                {avgLatency}
+                <span className="text-xs font-sans font-medium text-[var(--text-muted)] ml-1">
+                  ms
                 </span>
               </div>
-              <div className="w-10 h-10 rounded-2xl bg-purple-500/15 border border-purple-600/25 dark:border-purple-400/25 flex items-center justify-center text-purple-700 dark:text-purple-400 shrink-0">
-                <Bug className="w-5 h-5" />
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="font-mono tabular-nums text-[var(--text-muted)]">
+                  p95 ~{Math.round(avgLatency * 1.45)}ms
+                </span>
+                <Link
+                  to="/dashboard/analytics"
+                  className="text-cyan-700 dark:text-cyan-300 hover:underline font-medium"
+                >
+                  Metrics →
+                </Link>
               </div>
             </div>
+          </div>
 
-            <div className="pt-3 border-t border-[var(--glass-border)] flex items-center justify-between text-xs">
-              <span className="text-[var(--text-muted)]">Ingest Active</span>
-              <button
-                type="button"
-                onClick={() => setActiveTab("sentry")}
-                className="text-purple-700 dark:text-purple-300 hover:text-purple-800 dark:hover:text-purple-200 hover:underline font-semibold"
+          {/* Active Incidents */}
+          <div
+            className={`glass-card p-4 sm:p-5 flex flex-col justify-between gap-3 ${
+              activeIncidents.length > 0 ? "border-rose-500/40 bg-rose-500/5" : ""
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
+                Active Incidents
+              </span>
+              <AlertTriangle
+                className={`w-4 h-4 shrink-0 ${
+                  activeIncidents.length > 0
+                    ? "text-rose-600 dark:text-rose-400 animate-pulse"
+                    : "text-[var(--text-muted)]"
+                }`}
+              />
+            </div>
+            <div className="space-y-1">
+              <div
+                className={`text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight ${
+                  activeIncidents.length > 0
+                    ? "text-rose-700 dark:text-rose-300"
+                    : "text-[var(--text-primary)]"
+                }`}
               >
-                Inspect Sink →
-              </button>
+                {activeIncidents.length}
+              </div>
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span
+                  className={
+                    criticalCount > 0
+                      ? "text-rose-700 dark:text-rose-300 font-medium"
+                      : "text-emerald-700 dark:text-emerald-300 font-medium"
+                  }
+                >
+                  {criticalCount > 0 ? `${criticalCount} critical` : "All nominal"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("incidents")}
+                  className="text-cyan-700 dark:text-cyan-300 hover:underline font-medium"
+                >
+                  Triage →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Crash Sink */}
+          <div className="glass-card p-4 sm:p-5 flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
+                Crash Sink
+              </span>
+              <Bug className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+            </div>
+            <div className="space-y-1">
+              <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight text-[var(--text-primary)]">
+                {errorStats.unresolved}
+              </div>
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span
+                  className={`font-mono tabular-nums ${
+                    errorStats.fatal > 0
+                      ? "text-rose-700 dark:text-rose-300 font-semibold"
+                      : "text-[var(--text-muted)]"
+                  }`}
+                >
+                  {errorStats.fatal} fatal
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("sentry")}
+                  className="text-purple-700 dark:text-purple-300 hover:underline font-medium"
+                >
+                  Inspect →
+                </button>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Dashboard Segmented Tabs */}
-        <div className="flex items-center overflow-x-auto pb-1">
-          <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--glass-input-bg)] border border-[var(--glass-border)] backdrop-blur-xl">
+        {/* Unified View Switcher + Compact Mobile Sentinel Popover */}
+        <div className="flex flex-wrap items-center justify-between gap-3 relative z-10">
+          <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--glass-input-bg)] border border-[var(--glass-border)] backdrop-blur-xl overflow-x-auto max-w-full">
             {[
-              { id: "fleet" as const, label: `Monitors Fleet (${services.length})`, icon: Layers },
+              { id: "fleet" as const, label: "Monitors", count: services.length, icon: Layers },
               {
                 id: "sentry" as const,
-                label: `Sentry Crash Sentinel (${errorStats.unresolved})`,
+                label: "Crash Sink",
+                count: errorStats.unresolved,
                 icon: Bug,
               },
               {
                 id: "incidents" as const,
-                label: `Active Incidents (${activeIncidents.length})`,
+                label: "Incidents",
+                count: activeIncidents.length,
                 icon: AlertTriangle,
               },
             ].map((tab) => {
@@ -769,7 +694,7 @@ export default function DashboardPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-2 transition whitespace-nowrap ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition whitespace-nowrap ${
                     isActive
                       ? "glass-pill-active text-[var(--text-primary)]"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent"
@@ -781,9 +706,107 @@ export default function DashboardPage() {
                     }`}
                   />
                   <span>{tab.label}</span>
+                  <span className="font-mono tabular-nums text-[10px] px-1.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10">
+                    {tab.count}
+                  </span>
                 </button>
               );
             })}
+          </div>
+
+          {/* Tucked Mobile Sentinel & Audio Controls */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowAlarmPopover((v) => !v)}
+              className={`h-9 px-3.5 rounded-full border text-xs font-medium inline-flex items-center gap-2 transition ${
+                !muted
+                  ? "bg-emerald-500/12 border-emerald-600/35 dark:border-emerald-400/35 text-emerald-700 dark:text-emerald-300"
+                  : "glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              }`}
+              title="Audio siren, push notifications & screen wake lock controls"
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              <span>Sentinel Audio</span>
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  !muted ? "bg-emerald-500 animate-pulse" : "bg-slate-400/60"
+                }`}
+              />
+            </button>
+
+            {showAlarmPopover && (
+              <div className="absolute right-0 mt-2 w-72 glass-modal rounded-2xl p-4 space-y-3 z-40">
+                <div className="flex items-center justify-between border-b border-[var(--glass-border)] pb-2">
+                  <span className="text-xs font-semibold text-[var(--text-primary)]">
+                    Mobile Sentinel &amp; Siren
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowAlarmPopover(false)}
+                    className="p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    aria-label="Close sentinel audio menu"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2">
+                  <button
+                    type="button"
+                    onClick={handleToggleSound}
+                    className={`w-full px-3.5 py-2 rounded-xl border text-xs font-semibold inline-flex items-center justify-between transition ${
+                      muted
+                        ? "bg-[var(--glass-input-bg)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                        : "bg-emerald-500/15 border-emerald-600/35 dark:border-emerald-400/40 text-emerald-800 dark:text-emerald-200"
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+                      <span>Outage Siren</span>
+                    </span>
+                    <span>{muted ? "Off" : "Armed"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleTestAlarmAndPush}
+                    disabled={isTestingAlarm}
+                    className="w-full px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-600/35 dark:border-rose-400/40 text-rose-800 dark:text-rose-200 text-xs font-semibold inline-flex items-center gap-2 transition"
+                  >
+                    <BellRing className={`w-3.5 h-3.5 ${isTestingAlarm ? "animate-spin" : ""}`} />
+                    <span>{isTestingAlarm ? "Testing…" : "Test Siren & Push"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleToggleWakeLock}
+                    className={`w-full px-3.5 py-2 rounded-xl border text-xs font-semibold inline-flex items-center justify-between transition ${
+                      wakeLockActive
+                        ? "bg-amber-500/15 border-amber-600/35 dark:border-amber-400/40 text-amber-800 dark:text-amber-200"
+                        : "bg-[var(--glass-input-bg)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <SmartphoneCharging className="w-3.5 h-3.5" />
+                      <span>Keep Screen Awake</span>
+                    </span>
+                    <span>{wakeLockActive ? "On" : "Off"}</span>
+                  </button>
+
+                  {notifPermission !== "granted" && (
+                    <button
+                      type="button"
+                      onClick={handleRequestNotificationPermission}
+                      className="btn-cyan w-full py-2 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Bell className="w-3.5 h-3.5" />
+                      <span>Enable Push Alerts</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -840,8 +863,8 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Project Filter Strip */}
-            {projectTags.length > 0 && (
+            {/* Project Filter Strip (only shown when multiple groups exist) */}
+            {projectTags.length > 1 && (
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
                 <span className="text-[11px] font-medium text-[var(--text-muted)] mr-1 inline-flex items-center gap-1 shrink-0">
                   <Layers className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400" />
@@ -1264,7 +1287,7 @@ window.onerror = (message, source, lineno, colno, error) => {
             )}
           </section>
         )}
-      </main>
+      </AdminShell>
 
       {/* Sentry Error Inspector Drawer */}
       {inspectingError && (
@@ -1410,6 +1433,6 @@ window.onerror = (message, source, lineno, colno, error) => {
         }}
         onIncidentUpdated={loadData}
       />
-    </div>
+    </>
   );
 }

@@ -42,7 +42,7 @@ export default function HeartbeatBars({
   };
 
   const getDotClass = (status: HistoryBlock["status"]) => {
-    if (status === "none") return "bg-[var(--text-muted)]/50";
+    if (status === "none") return "bg-slate-900/30 dark:bg-white/30";
     if (status === "maintenance") return "bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.6)]";
     if (status === "up") return "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]";
     if (status === "degraded") return "bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.6)]";
@@ -69,7 +69,7 @@ export default function HeartbeatBars({
     <div className={`relative ${compact ? "space-y-1.5 pt-0" : "space-y-2.5 pt-2"}`}>
       {/* 30-Day Rounded Bars */}
       <div
-        className={`grid grid-cols-30 gap-[2px] sm:gap-[3px] py-1 -my-1 ${compact ? "h-7 sm:h-8" : "h-9 sm:h-10"}`}
+        className={`grid grid-cols-30 gap-[2px] sm:gap-[3px] py-1 -my-1 ${compact ? "h-6 sm:h-7" : "h-9 sm:h-10"}`}
         role="region"
         aria-label="30-day availability history"
       >
@@ -99,10 +99,10 @@ export default function HeartbeatBars({
               onFocus={() => setHoveredBlock({ block: b, index: i })}
               onBlur={() => setHoveredBlock(null)}
               className={`rounded-[4px] transition-all duration-150 cursor-pointer outline-none ${
-                compact ? "h-5 sm:h-6" : "h-7 sm:h-8"
+                compact ? "h-4 sm:h-[18px]" : "h-7 sm:h-8"
               } self-center ${
                 isNone
-                  ? "bg-[var(--text-muted)]/20 hover:bg-[var(--text-muted)]/35"
+                  ? "bg-slate-900/[0.08] dark:bg-white/[0.09] hover:bg-slate-900/[0.16] dark:hover:bg-white/[0.18]"
                   : isMaint
                   ? "bg-sky-500/85 hover:bg-sky-400"
                   : isUp
@@ -212,7 +212,7 @@ export default function HeartbeatBars({
                 <span>Outage</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[var(--text-muted)]/35 inline-block" />
+                <span className="w-2 h-2 rounded-full bg-slate-900/25 dark:bg-white/25 inline-block" />
                 <span>No data</span>
               </span>
             </div>
