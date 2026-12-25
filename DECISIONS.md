@@ -2,9 +2,9 @@
 
 <div align="center">
 
-[![ADR Status](https://img.shields.io/badge/ADR%20Records-18%20ACCEPTED-10b981?style=for-the-badge&logo=gitbook&logoColor=10b981&labelColor=070a0f)](https://crystal-heimdall.vercel.app)
-[![Verification](https://img.shields.io/badge/Verification-EVIDENCE%20BACKED-06b6d4?style=for-the-badge&logo=checkmarx&logoColor=06b6d4&labelColor=070a0f)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/blob/main/test-smoke.mjs)
-[![Standard](https://img.shields.io/badge/Standard-GRAVITAS%20RUNTIME-f59e0b?style=for-the-badge&labelColor=070a0f)](./ARCHITECTURE.md)
+[![ADR Status](https://img.shields.io/badge/ADR%20Records-23%20ACCEPTED-10b981?style=for-the-badge&logo=gitbook&logoColor=10b981&labelColor=000000)](https://crystal-heimdall.vercel.app)
+[![Verification](https://img.shields.io/badge/Verification-EVIDENCE%20BACKED-06b6d4?style=for-the-badge&logo=checkmarx&logoColor=06b6d4&labelColor=000000)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/blob/main/test-smoke.mjs)
+[![Standard](https://img.shields.io/badge/Standard-APPLE%20LIQUID%20GLASS-fafafa?style=for-the-badge&labelColor=000000)](./ARCHITECTURE.md)
 
 </div>
 
@@ -75,7 +75,7 @@ decision:
 
 ### ADR-004: Industrial Brutalism Design System & Zero Border Radius Enforcement
 - **Date:** 2026-10-09
-- **Status:** Accepted
+- **Status:** Superseded by ADR-019 (2026-12-23)
 - **Action:** Enforced global `* { border-radius: 0px !important; }`, hard 3D drop-shadows (`shadow-[4px_4px_0_0_#000]`), monospace telemetry counters, and high-voltage contrast palette (`#070a0f`, `#10b981`, `#06b6d4`, `#f59e0b`, `#ef4444`).
 - **Context:** Consumer-grade monitoring tools use generic rounded cards and blurry drop-shadows that look unsuited for high-density defense-grade telemetry infrastructure.
 - **Decision Rationale:** Industrial Brutalism offers high data density, unmistakable status communication, instant visual recognition, and zero visual ambiguity.
@@ -136,3 +136,43 @@ decision:
 - **Decision Rationale:** Hosting in `docs/` enables native GitHub Pages serving directly from the `main` branch with zero build configuration, zero hosting fees, and global CDN delivery.
 - **Evidence:** Verified standalone static loading, valid XML sitemap, and asset resolution.
 - **Risk:** Low.
+
+---
+
+### ADR-019: Apple Liquid Frost Glass & OLED Black Monochrome Plasma UI Overhaul
+- **Date:** 2026-12-23 / 2026-12-24
+- **Status:** Accepted (supersedes ADR-004)
+- **Action:** Overhauled all 24 React UI files in `client/src/` and standalone `docs/index.html` from Industrial Brutalism to **Apple Liquid Frost Glass** (`Dark Liquid Glass` default on true `#000000` OLED black + `Light Frost Glass` toggle on `#eef2f8`). Replaced legacy CRT themes with a 2-option class-based dark mode toggle (`client/postcss.config.js` pointed to root `../tailwind.config.js` so `.dark:` rules follow the toggle). Added pure-CSS flowing monochrome **Plasma** backdrop (`.liquid-plasma`, zero React Aurora / WebGL bloat) and 6-cell segmented frosted OTP input on `/login` with generic authenticator wording.
+- **Evidence:** `tsc --noEmit` 0 errors, `npm run build` PASS, smoke #38 asserts Liquid Glass & `.liquid-plasma` tokens, zero brutalist/aurora/brand-name remnants.
+
+---
+
+### ADR-020: HMAC-SHA256 Signed Bidirectional Health Kit
+- **Date:** 2026-12-23
+- **Status:** Accepted
+- **Action:** Added `server/signature.ts` (`timingSafeEqual`, ±5-min replay window) supporting both signed inbound push heartbeats (`POST /api/v1/ping/:key`) and signed outbound reverse-pings (`X-Heimdall-Signature` / `X-Heimdall-Response-Signature`) in `server/poller.ts`. Added `health_check_mode` (`standard` | `signed`), `last_verified_at`, and `last_health_payload` columns on `services`, plus upgraded copy-paste Health Kit snippets in `ConnectProjectModal.tsx`.
+- **Evidence:** End-to-end mock `/health` verification, valid/tampered/stale/unsigned `/ping` tests, `39/39` smoke PASS.
+
+---
+
+### ADR-021: Hybrid Turso Rate Limiting, Split CORS, CSP & Fail-Closed Secrets
+- **Date:** 2026-12-23
+- **Status:** Accepted
+- **Action:** Upgraded `server/rateLimiter.ts` with trusted proxy IP extraction and optional Turso-backed `rate_limit_buckets`. Split CORS in `server/app.ts` (`*` public read/ingest, `ALLOWED_ORIGINS` + same-origin for auth/admin). Dropped legacy `X-XSS-Protection`, enforced `Content-Security-Policy` (`script-src 'self'`), moved SW registration out of inline `<script>` into `client/src/main.tsx`, gated `x-vercel-cron` on `process.env.VERCEL`, and removed hardcoded fallback secrets in `server/routes/auth.ts` & `server/crypto.ts`.
+- **Evidence:** `44/44` pentest PASS, full 71-commit git history scan clean (`0` leaked real secrets).
+
+---
+
+### ADR-022: Route Code-Splitting, GitHub Actions CI & SEO/GEO/AEO (`llms.txt`)
+- **Date:** 2026-12-23 / 2026-12-24
+- **Status:** Accepted
+- **Action:** Lazy-loaded secondary/operator routes with `React.lazy` + `Suspense` (initial JS bundle cut 74%: `968 KB` → `~259 KB`). Added `.github/workflows/ci.yml` running build, smoke, and pentest on isolated temp SQLite DBs. Added static JSON-LD `@graph`, `geo.region=IN`, Twitter/OG metadata, `client/public/llms.txt`, and preserved `Disallow: /docs` in `robots.txt`.
+- **Evidence:** GitHub Actions CI run `51414116802` green on `main` in 27s.
+
+---
+
+### ADR-023: 3D Liquid Glass Assets, OG Card & `docs/` Showcase Sync
+- **Date:** 2026-12-24
+- **Status:** Accepted
+- **Action:** Generated bespoke 3D smoked-glass shield icons (`?v=9`), `favicon.ico`/`svg`, `apple-touch-icon.png`, `splash-screen.png` (featuring `FROM CRYSTAL STUDIO LABS`), and cinematic 3D Liquid Glass `og-image.png?v=8`, and synced everything byte-for-byte into `docs/` with relative subpath `manifest.webmanifest` and `sw.js`.
+- **Evidence:** Visual review + `cmp` parity check + valid JSON/XML/JS syntax + `pages-build-deployment` green.

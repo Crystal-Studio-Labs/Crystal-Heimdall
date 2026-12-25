@@ -2,9 +2,9 @@
 
 <div align="center">
 
-[![Contributing Guide](https://img.shields.io/badge/Contributing-GUIDELINES-10b981?style=for-the-badge&logo=github&logoColor=10b981&labelColor=070a0f)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall)
-[![Code Style](https://img.shields.io/badge/Code%20Style-INDUSTRIAL%20BRUTALISM-06b6d4?style=for-the-badge&labelColor=070a0f)](./ARCHITECTURE.md)
-[![Verification](https://img.shields.io/badge/Verification-39%20SMOKE%20%2B%2043%20PENTEST-f59e0b?style=for-the-badge&labelColor=070a0f)](./README.md)
+[![Contributing Guide](https://img.shields.io/badge/Contributing-GUIDELINES-10b981?style=for-the-badge&logo=github&logoColor=10b981&labelColor=000000)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall)
+[![Code Style](https://img.shields.io/badge/Design-APPLE%20LIQUID%20GLASS-fafafa?style=for-the-badge&labelColor=000000)](./ARCHITECTURE.md)
+[![Verification](https://img.shields.io/badge/Verification-39%20SMOKE%20%2B%2044%20PENTEST-f59e0b?style=for-the-badge&labelColor=000000)](./README.md)
 
 </div>
 
@@ -15,19 +15,17 @@
 
 ## 🏛️ Engineering Philosophy & Aesthetic Constraints
 
-1. **Strict Industrial Brutalism (Zero Border Radius):**
-   * Every card, button, modal, badge, input, and tooltip must adhere to `border-radius: 0px !important`.
-   * Never use rounded edges (`rounded`, `rounded-md`, `rounded-lg`).
-   * Heavy 3D mechanical offset shadows (`shadow-[4px_4px_0_0_#000]` or `shadow-[6px_6px_0_0_#10b981]`).
-   * Monospace typography (`Space Mono`, `JetBrains Mono`) for all diagnostic meters, counters, and telemetry data.
+1. **Apple Liquid Frost Glass Design System:**
+   * Dark Liquid Glass (default): OLED black (`#000000`), neutral smoked glass surfaces (`.glass-panel`, `.glass-card`, `.glass-modal`, `.glass-pill`), 1px specular highlights, and pure-CSS pulsating monochrome **Plasma** (never use React Aurora).
+   * Light Frost Glass: `#eef2f8` pearl canvas with WCAG AA contrast (`dark:` class utilities following `darkMode: "class"`).
+   * Typography: Apple SF / `Inter` sans-serif for UI copy; `JetBrains Mono` (`tabular-nums`) for telemetry metrics, timestamps, API keys, and code.
 
-2. **Zero Third-Party Telemetry Bloat:**
-   * No third-party analytics trackers, cookies, or remote bloat.
-   * Internal telemetry uses native standard libraries and lightweight LibSQL tables.
+2. **Zero Third-Party Telemetry Bloat & Clean CSP:**
+   * No third-party analytics trackers, cookies, or inline `<script>` tags inside `client/index.html`.
+   * Register browser Service Workers in module code (`client/src/main.tsx`).
 
-3. **Drive D: Storage Enforcement Policy:**
-   * All development tools, package caches, and build artifacts must reside on Drive D: (`D:\npm-cache`, `D:\Projects`).
-   * Never install developer caches into the Windows OS `C:` drive.
+3. **Keep Repo & Secrets Clean:**
+   * Never commit `.env*` (except `.env.example`), `.vercel/`, `node_modules/`, build outputs, or local SQLite DB files.
 
 ---
 
@@ -49,17 +47,17 @@
    ```
    Access the local status page at `http://localhost:3030`.
 
-4. **Run Verification Suites:**
-   Every Pull Request must pass the complete dual automated verification suite before review:
-   ```powershell
-   # 1. Run all 39 subsystem smoke tests
-   node test-smoke.mjs
+4. **Run Verification Suites (matches GitHub Actions CI):**
+   Every Pull Request runs `.github/workflows/ci.yml` automatically. Verify locally with isolated temp DBs:
+   ```bash
+   # 1. Verify zero-error production build & TypeScript checks
+   npm run build && npx tsc --noEmit -p client/tsconfig.json
 
-   # 2. Run all 43 security and penetration tests
-   node test-pentest.mjs
+   # 2. Run all 39 subsystem smoke tests
+   TURSO_DATABASE_URL="file:/tmp/heimdall-smoke.db" JWT_SECRET="$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')" npm test
 
-   # 3. Verify zero-error production build
-   npm run build
+   # 3. Run all 44 security and penetration tests
+   TURSO_DATABASE_URL="file:/tmp/heimdall-pentest.db" JWT_SECRET="$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')" npm run test:pentest
    ```
 
 ---

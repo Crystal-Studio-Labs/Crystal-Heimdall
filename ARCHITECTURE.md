@@ -2,11 +2,11 @@
 
 <div align="center">
 
-[![Vercel Deployment](https://img.shields.io/badge/Vercel-LIVE%20PRODUCTION-000000?style=for-the-badge&logo=vercel&logoColor=white&labelColor=070a0f)](https://crystal-heimdall.vercel.app)
-[![Architecture Spec](https://img.shields.io/badge/Architecture-DEFENSE--GRADE%20SENTINEL-10b981?style=for-the-badge&logo=diagramsdotnet&logoColor=10b981&labelColor=070a0f)](https://crystal-heimdall.vercel.app)
-[![Database](https://img.shields.io/badge/Database-TURSO%20LIBSQL%20EDGE-000?style=for-the-badge&logo=sqlite&logoColor=34d399&labelColor=070a0f)](https://turso.tech)
-[![Push Spec](https://img.shields.io/badge/Push%20Protocol-W3C%20RFC%208292-f59e0b?style=for-the-badge&logo=pwa&logoColor=f59e0b&labelColor=070a0f)](https://datatracker.ietf.org/doc/html/rfc8292)
-[![Cryptography](https://img.shields.io/badge/Cipher-AES--256--GCM-06b6d4?style=for-the-badge&labelColor=070a0f)](./SECURITY.md)
+[![Vercel Deployment](https://img.shields.io/badge/Vercel-LIVE%20PRODUCTION-000000?style=for-the-badge&logo=vercel&logoColor=white&labelColor=000000)](https://crystal-heimdall.vercel.app)
+[![Architecture Spec](https://img.shields.io/badge/Architecture-LIQUID%20GLASS%20SENTINEL-10b981?style=for-the-badge&logo=diagramsdotnet&logoColor=10b981&labelColor=000000)](https://crystal-heimdall.vercel.app)
+[![Database](https://img.shields.io/badge/Database-TURSO%20LIBSQL%20EDGE-000?style=for-the-badge&logo=sqlite&logoColor=34d399&labelColor=000000)](https://turso.tech)
+[![Push Spec](https://img.shields.io/badge/Push%20Protocol-W3C%20RFC%208292-f59e0b?style=for-the-badge&logo=pwa&logoColor=f59e0b&labelColor=000000)](https://datatracker.ietf.org/doc/html/rfc8292)
+[![Cryptography](https://img.shields.io/badge/Cipher-AES--256--GCM-06b6d4?style=for-the-badge&labelColor=000000)](./SECURITY.md)
 
 </div>
 
@@ -80,7 +80,7 @@ graph TD
 * Performs deep TLS handshakes via `tls.connect` to inspect remote peer X.509 certificates and calculate actual days remaining to expiry without depending on external SSL APIs.
 
 ### F. Dynamic SVG Status Shields & Public RSS Syndicate
-* Generates pixel-crisp, Shields.io-compatible Industrial Brutalist SVG status shields directly from server memory (`/api/v1/badge/:id.svg`).
+* Generates pixel-crisp, Shields.io-compatible SVG status shields directly from server memory (`/api/v1/badge/:id.svg`) supporting `flat`, `flat-square`, and `pill` styles with optional pulsating radar beacons.
 * Syndicates public incident updates via standard RSS 2.0 XML (`/api/v1/rss`) for external feed readers, Slack RSS integrations, and enterprise dashboard feeds.
 
 ### G. Mobile Sentinel & Lockscreen Audio Pipeline
@@ -109,14 +109,12 @@ The embedded LibSQL database stores configuration and state across optimized tab
 
 ---
 
-## 4. Industrial Brutalism Design Tokens
+## 4. Apple Liquid Frost Glass & OLED Plasma Design System
 
-The user interface follows strict Industrial Brutalism guidelines:
-* **Geometry:** `border-radius: 0px !important` across all buttons, cards, dialogs, inputs, and badges.
-* **Palette:**
-  * Background: Deep Tactical Void (`#070a0f` / `#08090b`).
-  * Surface Panels: Hard Jet Black (`#000000`) and Obsidian (`#0b0f17`).
-  * Borders: Heavy 2px–4px Slate (`#1e293b` / `#334155`).
-  * Accents: High-voltage Emerald (`#10b981`), Cyber Cyan (`#06b6d4`), Warning Amber (`#f59e0b`), and Critical Crimson (`#ef4444`).
-* **Shadows:** Hard 3D block shadows (`shadow-[4px_4px_0px_#000]` and `shadow-[8px_8px_0px_#000]`).
+The web interface (`client/src/`) and standalone GitHub Pages showcase (`docs/index.html`) share a unified **Apple Liquid Frost Glass** design language:
+* **Dark Liquid Glass (default):** True OLED black canvas (`#000000`), neutral smoked glass surfaces (`rgba(20, 20, 22, 0.58)` / `rgba(14, 14, 16, 0.84)`), `backdrop-filter: blur(22px) saturate(180%)`, 1px specular top-edge highlights (`inset 0 1px 0 rgba(255, 255, 255, 0.18)`), and a pure-CSS flowing monochrome **Plasma** backdrop (`.liquid-plasma` counter-rotating conic ribbons + `plasmaPulse`, zero WebGL/JS bloat, honors `prefers-reduced-motion`).
+* **Light Frost Glass toggle:** Crisp `#eef2f8` pearl canvas, frosted white translucent cards (`rgba(255, 255, 255, 0.68)`), and WCAG AA foreground tokens (`#0f172a` / `#334155` / `#475569`). Powered by Tailwind `darkMode: "class"` (loaded from root `tailwind.config.js` via `client/postcss.config.js`).
+* **Geometry:** Generous rounded corners (`20px` cards, `24px` panels, `28px` modals, `9999px` capsule pills and floating navigation).
+* **Typography:** Apple SF / `Inter` sans-serif for UI copy and headings; `JetBrains Mono` (`tabular-nums`) strictly for telemetry numbers, latency, uptime %, timestamps, API keys, and code blocks.
+* **Bundle & CSP Hygiene:** Route-level `React.lazy` + `Suspense` keeps the initial JS bundle ~259 KB (~78 KB gzipped); Service Worker registration runs cleanly in `client/src/main.tsx` with zero inline `<script>` tags.
 * **Typography:** `Space Grotesk` for display headings and `Space Mono` / `JetBrains Mono` for all diagnostic meters, badges, and telemetry logs.

@@ -2,10 +2,10 @@
 
 <div align="center">
 
-[![Execution Flow](https://img.shields.io/badge/Execution%20Flow-END--TO--END%20VERIFIED-10b981?style=for-the-badge&logo=git&logoColor=10b981&labelColor=070a0f)](https://crystal-heimdall.vercel.app)
-[![Smoke Tests](https://img.shields.io/badge/Smoke%20Suite-39%20%2F%2039%20PASSING-10b981?style=for-the-badge&logo=vitest&logoColor=10b981&labelColor=070a0f)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/blob/main/test-smoke.mjs)
-[![Pentest Hardened](https://img.shields.io/badge/Pentest-43%20%2F%2043%20HARDENED-06b6d4?style=for-the-badge&logo=shieldsdotio&logoColor=06b6d4&labelColor=070a0f)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/blob/main/test-pentest.mjs)
-[![Web Push](https://img.shields.io/badge/Web%20Push-RFC%208292%20VAPID-f59e0b?style=for-the-badge&logo=pwa&logoColor=f59e0b&labelColor=070a0f)](./ARCHITECTURE.md)
+[![Execution Flow](https://img.shields.io/badge/Execution%20Flow-END--TO--END%20VERIFIED-10b981?style=for-the-badge&logo=git&logoColor=10b981&labelColor=000000)](https://crystal-heimdall.vercel.app)
+[![Smoke Tests](https://img.shields.io/badge/Smoke%20Suite-39%20%2F%2039%20PASSING-10b981?style=for-the-badge&logo=vitest&logoColor=10b981&labelColor=000000)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/blob/main/test-smoke.mjs)
+[![Pentest Hardened](https://img.shields.io/badge/Pentest-44%20%2F%2044%20HARDENED-06b6d4?style=for-the-badge&logo=shieldsdotio&logoColor=06b6d4&labelColor=000000)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/blob/main/test-pentest.mjs)
+[![Web Push](https://img.shields.io/badge/Web%20Push-RFC%208292%20VAPID-f59e0b?style=for-the-badge&logo=pwa&logoColor=f59e0b&labelColor=000000)](./ARCHITECTURE.md)
 
 </div>
 
@@ -19,8 +19,8 @@
 
 ```mermaid
 flowchart TD
-    subgraph Client_Layer [Frontend: React 19 + Vite SPA & Showcase]
-        IndexHTML["client/index.html"] --> MainTSX["client/src/main.tsx"]
+    subgraph Client_Layer [Frontend: React 18 + Vite Code-Split SPA & Showcase]
+        IndexHTML["client/index.html (zero inline scripts)"] --> MainTSX["client/src/main.tsx (+ SW registration)"]
         MainTSX --> AppTSX["client/src/App.tsx"]
         AppTSX --> Router["React Router v6"]
         Router --> StatusPage["StatusPage (/)"]
@@ -52,8 +52,10 @@ flowchart TD
     end
 
     subgraph Core_Server [Express Core: server/app.ts]
-        App["server/app.ts (Express Instance)"]
-        ColdStart["initDb() Middleware"]
+        App["server/app.ts (Split CORS, CSP, Signed /ping)"]
+        ColdStart["initDb() Fast-Path + Bypass"]
+        Signature["server/signature.ts (HMAC-SHA256)"]
+        RateLimit["server/rateLimiter.ts (Memory + Turso)"]
         AuthRoutes["server/routes/auth.ts"]
         ServicesRoutes["server/routes/services.ts"]
         StatusRoutes["server/routes/status.ts"]
@@ -113,13 +115,13 @@ flowchart TD
 4. **Wakeup:** Google FCM / Apple APNs pushes payload to device ➔ `client/public/sw.js` `push` event fires in background ➔ renders system lockscreen notification with multi-pulse vibration.
 
 ### 3. Operator 2FA Verification Flow
-1. **Challenge:** Operator visits `/login`, enters 6-digit rolling code from authenticator app.
-2. **Verification:** `server/routes/auth.ts` verifies TOTP using `speakeasy.totp.verify()` with window ±1.
-3. **Session Issuance:** If valid, generates signed HMAC-SHA256 JWT token with 24-hour expiration.
-4. **Client Storage:** Client persists token in `localStorage`, unlocks privileged console routes (`Navbar.tsx` & `MobileBottomNav.tsx`).
+1. **Challenge:** Operator visits `/login`, enters 6-digit rolling code in the 6-cell segmented frosted OTP input from their paired authenticator app.
+2. **Verification:** `server/routes/auth.ts` verifies TOTP using `otplib` `authenticator.check()` with window ±1 (`000000` strictly rejected).
+3. **Session Issuance:** If valid, generates signed HMAC-SHA256 JWT token with 30-day expiration (fail-closed `JWT_SECRET` required in production).
+4. **Client Storage:** Client persists token in `localStorage`, unlocks lazy-loaded operator console routes (`Navbar.tsx` & `MobileBottomNav.tsx`).
 
 ### 4. GitHub Pages Showcase Streaming Flow
-1. **Visitor:** Opens `https://crystal-studio-labs.github.io/Crystal-Heimdall/`.
+1. **Visitor:** Opens `https://crystal-studio-labs.github.io/Crystal-Heimdall/` (standalone OLED Liquid Frost Glass + Plasma showcase in `docs/index.html`).
 2. **Live Telemetry Stream:** In-browser script polls `https://crystal-heimdall.vercel.app/api/v1/status`.
 3. **Fallback Resiliency:** If connection is delayed or restricted, immediately falls back to high-density cached demonstration monitors.
-4. **Interactive Controls:** Visitor can test Web Audio Klaxon siren, open simulated Command Palette (`Ctrl+K`), or copy SDK integration code in 6 runtimes.
+4. **Interactive Controls:** Visitor can test Web Audio alarm tone, open Spotlight Command Palette (`Ctrl+K`), toggle Dark/Light Frost Glass, or copy signed Health Kit code in 5 runtimes.

@@ -2,11 +2,11 @@
 
 <div align="center">
 
-[![Vercel Deployment](https://img.shields.io/badge/Vercel-LIVE%20PRODUCTION-000000?style=for-the-badge&logo=vercel&logoColor=white&labelColor=070a0f)](https://crystal-heimdall.vercel.app)
-[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-SHOWCASE%20DEPLOYED-10b981?style=for-the-badge&logo=githubpages&logoColor=white&labelColor=070a0f)](https://crystal-studio-labs.github.io/Crystal-Heimdall/)
-[![Docker Ready](https://img.shields.io/badge/Docker-CONTAINER%20READY-2496ED?style=for-the-badge&logo=docker&logoColor=white&labelColor=070a0f)](./Dockerfile)
-[![Database](https://img.shields.io/badge/Database-TURSO%20LIBSQL-000?style=for-the-badge&logo=sqlite&logoColor=34d399&labelColor=070a0f)](https://turso.tech)
-[![CI/CD](https://img.shields.io/badge/CI%2FCD-GITHUB%20ACTIONS-2088FF?style=for-the-badge&logo=githubactions&logoColor=white&labelColor=070a0f)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/actions)
+[![Vercel Deployment](https://img.shields.io/badge/Vercel-LIVE%20PRODUCTION-000000?style=for-the-badge&logo=vercel&logoColor=white&labelColor=000000)](https://crystal-heimdall.vercel.app)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-SHOWCASE%20DEPLOYED-10b981?style=for-the-badge&logo=githubpages&logoColor=white&labelColor=000000)](https://crystal-studio-labs.github.io/Crystal-Heimdall/)
+[![Docker Ready](https://img.shields.io/badge/Docker-CONTAINER%20READY-2496ED?style=for-the-badge&logo=docker&logoColor=white&labelColor=000000)](./Dockerfile)
+[![Database](https://img.shields.io/badge/Database-TURSO%20LIBSQL-000?style=for-the-badge&logo=sqlite&logoColor=34d399&labelColor=000000)](https://turso.tech)
+[![CI/CD](https://img.shields.io/badge/CI%2FCD-GITHUB%20ACTIONS-2088FF?style=for-the-badge&logo=githubactions&logoColor=white&labelColor=000000)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/actions)
 
 </div>
 
@@ -64,7 +64,8 @@ Crystal Heimdall is currently deployed and running in production on [Vercel](htt
 |---|---|---|
 | `TURSO_DATABASE_URL` | **Yes** | Remote LibSQL database URL (`libsql://your-db-name.turso.io`). Provides state persistence across serverless executions. |
 | `TURSO_AUTH_TOKEN` | **Yes** | Turso authentication token. |
-| `JWT_SECRET` | **Yes** | High-entropy secret for operator session signing. |
+| `JWT_SECRET` | **Yes** | High-entropy secret for operator session signing (fail-closed: required in production/Vercel, no hardcoded fallback). |
+| `ENCRYPTION_KEY` | Recommended | Dedicated 32-byte key for AES-256-GCM encryption at rest (falls back to `JWT_SECRET`; fail-closed if both missing). |
 | `TOTP_SECRET` | **Yes** | Base32 seed for operator 2FA verification. |
 | `ALLOWED_ORIGINS` | Recommended | Comma-separated origin allowlist for cross-origin auth/admin API calls (e.g., `https://crystal-heimdall.vercel.app`). Same-origin always passes; public status/badges/RSS/ping stay open (`*`). |
 | `CRON_SECRET` | Recommended | Bearer secret for authenticating `/api/v1/cron/poll` outside Vercel Cron. |
@@ -82,7 +83,7 @@ The repository includes a dedicated, zero-dependency static showcase website in 
 
 * **Showcase URL:** [https://crystal-studio-labs.github.io/Crystal-Heimdall/](https://crystal-studio-labs.github.io/Crystal-Heimdall/)
 * **Source:** `docs/index.html` on branch `main`
-* **Features:** Live API telemetry streaming from production, interactive Web Audio klaxon demo, Command Palette simulator (`Ctrl+K`), and multi-language SDK matrix.
+* **Features:** OLED black Apple Liquid Frost Glass + flowing monochrome Plasma, Dark/Light toggle, live API telemetry from production, tabbed HMAC-SHA256 Health Kit code explorer, Web Audio alarm demo, and `Ctrl+K` Spotlight command palette.
 
 ### Setup Instructions on GitHub:
 1. Navigate to repository **Settings** ➔ **Pages**.

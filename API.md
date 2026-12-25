@@ -2,10 +2,10 @@
 
 <div align="center">
 
-[![API Version](https://img.shields.io/badge/API%20Version-v1%20STABLE-10b981?style=for-the-badge&logo=openapiinitiative&logoColor=10b981&labelColor=070a0f)](https://crystal-heimdall.vercel.app/api/v1/status)
-[![Endpoints](https://img.shields.io/badge/Endpoints-REST%20%2B%20VAPID-06b6d4?style=for-the-badge&logo=fastapi&logoColor=06b6d4&labelColor=070a0f)](https://crystal-heimdall.vercel.app)
-[![Format](https://img.shields.io/badge/Format-JSON%20%2F%20SVG%20%2F%20RSS-f59e0b?style=for-the-badge&labelColor=070a0f)](https://crystal-heimdall.vercel.app/api/v1/status)
-[![Security](https://img.shields.io/badge/Auth-HMAC--SHA256%20JWT-white?style=for-the-badge&labelColor=070a0f)](./SECURITY.md)
+[![API Version](https://img.shields.io/badge/API%20Version-v1%20STABLE-10b981?style=for-the-badge&logo=openapiinitiative&logoColor=10b981&labelColor=000000)](https://crystal-heimdall.vercel.app/api/v1/status)
+[![Endpoints](https://img.shields.io/badge/Endpoints-REST%20%2B%20VAPID-06b6d4?style=for-the-badge&logo=fastapi&logoColor=06b6d4&labelColor=000000)](https://crystal-heimdall.vercel.app)
+[![Format](https://img.shields.io/badge/Format-JSON%20%2F%20SVG%20%2F%20RSS-f59e0b?style=for-the-badge&labelColor=000000)](https://crystal-heimdall.vercel.app/api/v1/status)
+[![Security](https://img.shields.io/badge/Auth-HMAC--SHA256%20JWT-white?style=for-the-badge&labelColor=000000)](./SECURITY.md)
 
 </div>
 

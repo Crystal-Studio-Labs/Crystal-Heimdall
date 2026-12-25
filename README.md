@@ -1,23 +1,25 @@
 # ⚡ CRYSTAL HEIMDALL // Autonomous Reliability Sentinel
 
-![Crystal Heimdall Banner](./client/public/banner.svg)
+![Crystal Heimdall Liquid Glass Social Card](./client/public/og-image.png)
 
 <div align="center">
 
-[![Vercel Deployment](https://img.shields.io/badge/Vercel-LIVE%20PRODUCTION-000000?style=for-the-badge&logo=vercel&logoColor=white&labelColor=070a0f)](https://crystal-heimdall.vercel.app)
-[![Showcase Site](https://img.shields.io/badge/Showcase-GITHUB%20PAGES-10b981?style=for-the-badge&logo=githubpages&logoColor=white&labelColor=070a0f)](https://crystal-studio-labs.github.io/Crystal-Heimdall/)
-[![Poller CI](https://img.shields.io/github/actions/workflow/status/Crystal-Studio-Labs/Crystal-Heimdall/poller.yml?branch=main&label=Poller%20CI&logo=github&style=for-the-badge&color=10b981&labelColor=070a0f)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/actions)
-[![Smoke Test Suite](https://img.shields.io/badge/Smoke%20Suite-39%20%2F%2039%20PASSING-10b981?style=for-the-badge&logo=vitest&logoColor=10b981&labelColor=070a0f)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/blob/main/test-smoke.mjs)
-[![Pentest Hardened](https://img.shields.io/badge/Pentest-44%20%2F%2044%20HARDENED-06b6d4?style=for-the-badge&logo=shieldsdotio&logoColor=06b6d4&labelColor=070a0f)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/blob/main/test-pentest.mjs)
-[![Signed Health Kit](https://img.shields.io/badge/Health%20Kit-HMAC--SHA256%20TWO--WAY-10b981?style=for-the-badge&logo=lock&logoColor=10b981&labelColor=070a0f)](./API.md#4-inbound-telemetry--signed-bidirectional-health-kit)
+[![Vercel Deployment](https://img.shields.io/badge/Vercel-LIVE%20PRODUCTION-000000?style=for-the-badge&logo=vercel&logoColor=white&labelColor=000000)](https://crystal-heimdall.vercel.app)
+[![Showcase Site](https://img.shields.io/badge/Showcase-GITHUB%20PAGES-10b981?style=for-the-badge&logo=githubpages&logoColor=white&labelColor=000000)](https://crystal-studio-labs.github.io/Crystal-Heimdall/)
+[![CI Verification](https://img.shields.io/github/actions/workflow/status/Crystal-Studio-Labs/Crystal-Heimdall/ci.yml?branch=main&label=CI%20Suite&logo=githubactions&style=for-the-badge&color=10b981&labelColor=000000)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/actions/workflows/ci.yml)
+[![Poller CI](https://img.shields.io/github/actions/workflow/status/Crystal-Studio-Labs/Crystal-Heimdall/poller.yml?branch=main&label=Poller%20CI&logo=github&style=for-the-badge&color=10b981&labelColor=000000)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/actions/workflows/poller.yml)
+[![Smoke Test Suite](https://img.shields.io/badge/Smoke%20Suite-39%20%2F%2039%20PASSING-10b981?style=for-the-badge&logo=vitest&logoColor=10b981&labelColor=000000)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/blob/main/test-smoke.mjs)
+[![Pentest Hardened](https://img.shields.io/badge/Pentest-44%20%2F%2044%20HARDENED-06b6d4?style=for-the-badge&logo=shieldsdotio&logoColor=06b6d4&labelColor=000000)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/blob/main/test-pentest.mjs)
+[![Signed Health Kit](https://img.shields.io/badge/Health%20Kit-HMAC--SHA256%20TWO--WAY-10b981?style=for-the-badge&logo=lock&logoColor=10b981&labelColor=000000)](./API.md#4-inbound-telemetry--signed-bidirectional-health-kit)
 
-[![Web Push](https://img.shields.io/badge/Web%20Push-RFC%208292%20VAPID-f59e0b?style=for-the-badge&logo=pwa&logoColor=f59e0b&labelColor=070a0f)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall#closed-browser-w3c-web-push-notifications)
-[![2FA Security](https://img.shields.io/badge/2FA%20Auth-RFC%206238%20TOTP-10b981?style=for-the-badge&logo=auth0&logoColor=10b981&labelColor=070a0f)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/blob/main/SECURITY.md)
-[![Database](https://img.shields.io/badge/Database-TURSO%20LIBSQL-000?style=for-the-badge&logo=sqlite&logoColor=34d399&labelColor=070a0f)](https://turso.tech)
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D%2018.0.0-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=070a0f)](https://nodejs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white&labelColor=070a0f)](https://www.typescriptlang.org)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge&labelColor=070a0f)](./LICENSE)
-[![Organization](https://img.shields.io/badge/Organization-Crystal%20Studio%20Labs-000000?style=for-the-badge&logo=crystal&logoColor=06b6d4&labelColor=070a0f)](https://github.com/Crystal-Studio-Labs)
+[![Design System](https://img.shields.io/badge/UI-Apple%20Liquid%20Glass-fafafa?style=for-the-badge&logo=apple&logoColor=white&labelColor=000000)](./ARCHITECTURE.md#4-apple-liquid-frost-glass--oled-plasma-design-system)
+[![Web Push](https://img.shields.io/badge/Web%20Push-RFC%208292%20VAPID-f59e0b?style=for-the-badge&logo=pwa&logoColor=f59e0b&labelColor=000000)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall#closed-browser-w3c-web-push-notifications)
+[![2FA Security](https://img.shields.io/badge/2FA%20Auth-RFC%206238%20TOTP-10b981?style=for-the-badge&logo=auth0&logoColor=10b981&labelColor=000000)](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/blob/main/SECURITY.md)
+[![Database](https://img.shields.io/badge/Database-TURSO%20LIBSQL-000?style=for-the-badge&logo=sqlite&logoColor=34d399&labelColor=000000)](https://turso.tech)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D%2018.0.0-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=000000)](https://nodejs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white&labelColor=000000)](https://www.typescriptlang.org)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge&labelColor=000000)](./LICENSE)
+[![Organization](https://img.shields.io/badge/Organization-Crystal%20Studio%20Labs-000000?style=for-the-badge&logo=crystal&logoColor=06b6d4&labelColor=000000)](https://github.com/Crystal-Studio-Labs)
 
 </div>
 
@@ -38,7 +40,7 @@
 
 ## 🏛️ System Overview
 
-**Crystal Heimdall 2.0** is the central reliability sentinel and telemetry platform engineered exclusively for **Crystal Studio Labs**. Built with an uncompromising **Industrial Brutalism** design system (`border-radius: 0px !important`), pitch-black `#070a0f` aesthetic, heavy mechanical shadows, and zero third-party telemetry bloat, Heimdall delivers continuous multi-protocol health monitoring, TLS certificate inspection, passive Sentry crash collection, two-way sentinel sync, and Web Audio emergency siren alarms.
+**Crystal Heimdall 2.0** is the open-source reliability sentinel and telemetry platform engineered by **Crystal Studio Labs**. Designed with an **Apple Liquid Frost Glass** interface — **true OLED black (`#000000`)** smoked glass with a pure-CSS pulsating monochrome **Plasma** backdrop by default, plus a crisp **Light Frost Glass** toggle (`#eef2f8`) — Heimdall delivers continuous multi-protocol health monitoring, HMAC-SHA256 signed bidirectional health checks, TLS certificate inspection, passive crash collection, W3C Web Push alerts, and zero third-party telemetry bloat.
 
 ```mermaid
 graph TD
@@ -110,10 +112,13 @@ External application integration is 100% **optional** (synthetic health probing 
   * Options: `?style=flat` or `?style=pill`, `?label=Uptime`
 * **Public RSS 2.0 Incident Feed:** Standard XML feed at `/api/v1/rss` for RSS readers, Slack feeds, and automated notification bridges.
 
-### 6. Mobile PWA & Lockscreen Emergency Siren
-* **Progressive Web App:** Fully installable to iOS and Android home screens (`manifest.webmanifest`, service worker caching, and theme color `#070a0f`).
+### 6. Mobile PWA, 3D Liquid Glass Assets & SEO/GEO/AEO
+* **Progressive Web App:** Installable on Android and iOS with bespoke 3D Liquid Glass shield icons (`?v=9`, maskable + `apple-touch-icon.png`), `#000000` OLED black theme color, iOS splash screen (`splash-screen.png` featuring `FROM CRYSTAL STUDIO LABS`), and CSP-clean Service Worker registration in `client/src/main.tsx` (`crystal-heimdall-v9-liquid-glass`).
+* **Performance & Code Splitting:** Route-level `React.lazy` + `Suspense` keeps the initial JS bundle lean (`~259 KB` / `~78 KB` gzipped, down 74% from `968 KB`), lazy-loading heavy operator views (`AnalyticsPage`, `DashboardPage`, `SettingsPage`).
+* **SEO, GEO & AEO Ready:** Static JSON-LD `@graph` (`SoftwareApplication`, `WebSite`, `FAQPage`), bespoke 3D Liquid Glass Open Graph / Twitter card (`og-image.png?v=8`), `geo.region=IN`, RSS 2.0 discovery, and [`llms.txt`](./client/public/llms.txt) for AI search engines.
+* **GitHub Actions CI:** Automated [`ci.yml`](./.github/workflows/ci.yml) runs `npm run build`, smoke (`39/39`), and pentest (`44/44`) with isolated temp SQLite DBs on every push/PR to `main`.
 * **Multi-Oscillator Audio Klaxon:** Synthesized Web Audio klaxon alarm that immediately alerts on-call operators when a monitored target fails.
-* **Responsive Viewport Ratios:** All modals constrained to `max-h-[90vh]` with fixed headers, internal scrollable bodies, collapsible advanced settings, and sticky action buttons.
+* **6-Cell Segmented OTP Login:** Frosted glass 6-cell TOTP gate with paste, auto-advance, backspace, and arrow navigation.
 
 ---
 
@@ -121,7 +126,8 @@ External application integration is 100% **optional** (synthetic health probing 
 
 ### 1. Operator 2FA Enrollment (Zero Master Passwords)
 Crystal Heimdall does not use master passwords or third-party OAuth. Operators log in via **RFC 6238 TOTP**:
-* In production and local environments, each authorized engineer scans their provisioned TOTP QR code into an authenticator app (Google Authenticator, Ente Auth, 1Password). Emergency/dummy codes like `000000` are strictly rejected.
+* In production and local environments, each authorized engineer scans their provisioned TOTP QR code into their paired authenticator app. Emergency/dummy codes like `000000` are strictly rejected.
+* **Fail-Closed Secrets:** `JWT_SECRET` and `ENCRYPTION_KEY` have zero hardcoded fallbacks — production fails fast if unset.
 * **Zero Third-Party OAuth Downtime:** External identity provider outages will never lock you out of your monitoring apparatus.
 
 ### 2. Perimeter Access Segmentation
