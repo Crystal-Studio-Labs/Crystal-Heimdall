@@ -190,7 +190,7 @@ npm run dev
 Execute the dual automated verification suites:
 
 ### 1. Subsystem Smoke Test Suite (39 Tests)
-```powershell
+```bash
 node test-smoke.mjs
 ```
 Validates:
@@ -216,7 +216,35 @@ Validates:
 
 ---
 
-## 📄 License & Attribution
+## 📚 Documentation Index
 
-&copy; 2026 **Crystal Studio Labs**. Released under the [MIT License](./LICENSE).  
-Lead System Architect & Maintainer: **Shuvransu Sekhar Sahoo**.
+| Document | Description |
+| :--- | :--- |
+| [ARCHITECTURE.md](./ARCHITECTURE.md) | System topology, database schema, and Apple Liquid Frost Glass design system. |
+| [API.md](./API.md) | REST API reference, signed bidirectional Health Kit headers, and Web Push routes. |
+| [SECURITY.md](./SECURITY.md) | 2FA-only TOTP access model, fail-closed secrets, CSP, split CORS, and threat matrix. |
+| [DEPLOYMENT.md](./DEPLOYMENT.md) | Vercel, GitHub Pages, Docker, Fly.io, and Render deployment runbook. |
+| [DECISIONS.md](./DECISIONS.md) | Architecture Decision Records (`ADR-001` – `ADR-023`). |
+| [FLOW.md](./FLOW.md) | End-to-end execution flow across probing, push, auth, and showcase streaming. |
+| [SITEMAP.md](./SITEMAP.md) | Public/private route catalog, `robots.txt`, and `llms.txt` AEO/GEO index. |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | Design guidelines, branching workflow, and CI verification commands. |
+
+---
+
+<div align="center">
+
+### 🛡️ Crystal Heimdall — Built by Crystal Studio Labs
+
+*Autonomous uptime monitoring, signed two-way health checks, and real-time status transparency.*
+
+[![Live Status](https://img.shields.io/badge/Live%20Status-crystal--heimdall.vercel.app-10b981?style=for-the-badge&logo=vercel&logoColor=white&labelColor=000000)](https://crystal-heimdall.vercel.app)
+[![Showcase](https://img.shields.io/badge/Showcase-GitHub%20Pages-06b6d4?style=for-the-badge&logo=githubpages&logoColor=white&labelColor=000000)](https://crystal-studio-labs.github.io/Crystal-Heimdall/)
+[![GitHub Org](https://img.shields.io/badge/Crystal%20Studio%20Labs-GitHub-fafafa?style=for-the-badge&logo=github&logoColor=white&labelColor=000000)](https://github.com/Crystal-Studio-Labs)
+[![MIT License](https://img.shields.io/badge/License-MIT-34d399?style=for-the-badge&labelColor=000000)](./LICENSE)
+
+[Live Status](https://crystal-heimdall.vercel.app) • [Showcase](https://crystal-studio-labs.github.io/Crystal-Heimdall/) • [RSS Feed](https://crystal-heimdall.vercel.app/api/v1/rss) • [llms.txt](./client/public/llms.txt) • [Security Policy](./SECURITY.md) • [Report an Issue](https://github.com/Crystal-Studio-Labs/Crystal-Heimdall/issues)
+
+Lead System Architect &amp; Maintainer: **[Shuvransu Sekhar Sahoo](https://github.com/SahooShuvranshu)**  
+&copy; 2026 **Crystal Studio Labs** — Released under the [MIT License](./LICENSE).
+
+</div>
