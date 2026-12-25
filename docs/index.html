@@ -45,8 +45,9 @@
   <meta property="og:url" content="https://crystal-studio-labs.github.io/Crystal-Heimdall/" />
   <meta property="og:title" content="Crystal Heimdall — Autonomous Uptime &amp; Reliability Sentinel" />
   <meta property="og:description" content="Apple Liquid Frost Glass observability sentinel with synthetic HTTP/TCP/SSL probing, HMAC-SHA256 signed two-way heartbeats, W3C Web Push alerts, and a 2FA-only TOTP operator console." />
-  <meta property="og:image" content="https://crystal-studio-labs.github.io/Crystal-Heimdall/og-image.png?v=8" />
-  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image" content="https://crystal-studio-labs.github.io/Crystal-Heimdall/og-image.jpg" />
+  <meta property="og:image:secure_url" content="https://crystal-studio-labs.github.io/Crystal-Heimdall/og-image.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Crystal Heimdall — 3D Liquid Glass Shield &amp; Live Status Telemetry" />
@@ -58,7 +59,7 @@
   <meta name="twitter:url" content="https://crystal-studio-labs.github.io/Crystal-Heimdall/" />
   <meta name="twitter:title" content="Crystal Heimdall — Autonomous Uptime &amp; Reliability Sentinel" />
   <meta name="twitter:description" content="Open-source uptime monitoring with HMAC-SHA256 signed bidirectional health checks, Turso LibSQL edge storage, and W3C Web Push alerts." />
-  <meta name="twitter:image" content="https://crystal-studio-labs.github.io/Crystal-Heimdall/og-image.png?v=8" />
+  <meta name="twitter:image" content="https://crystal-studio-labs.github.io/Crystal-Heimdall/og-image.jpg" />
   <meta name="twitter:image:alt" content="Crystal Heimdall — Autonomous Reliability Sentinel" />
 
   <!-- Structured Data (JSON-LD @graph for SEO, GEO & AEO) -->
@@ -74,8 +75,8 @@
           "operatingSystem": "Web, Android, iOS, Linux, macOS, Windows",
           "url": "https://crystal-heimdall.vercel.app",
           "downloadUrl": "https://github.com/Crystal-Studio-Labs/Crystal-Heimdall",
-          "image": "https://crystal-studio-labs.github.io/Crystal-Heimdall/og-image.png?v=8",
-          "screenshot": "https://crystal-studio-labs.github.io/Crystal-Heimdall/og-image.png?v=8",
+          "image": "https://crystal-studio-labs.github.io/Crystal-Heimdall/og-image.jpg",
+          "screenshot": "https://crystal-studio-labs.github.io/Crystal-Heimdall/og-image.jpg",
           "description": "Open-source autonomous uptime monitoring platform featuring HMAC-SHA256 signed bidirectional health checks, synthetic HTTP/TCP/SSL probing, hybrid Turso rate limiting, W3C Web Push (RFC 8292), and 2FA-only TOTP operator console.",
           "featureList": [
             "Multi-protocol HTTP/HTTPS, TCP socket, TLS/SSL expiry, and dead-man cron probing",
@@ -797,8 +798,8 @@
         </div>
       </a>
 
-      <!-- Center Capsule Links (Desktop) -->
-      <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-1 p-1 rounded-full bg-[var(--glass-input-bg)] border border-[var(--glass-border)]">
+      <!-- Center Capsule Links (Desktop lg+) -->
+      <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-1 p-1 rounded-full bg-[var(--glass-input-bg)] border border-[var(--glass-border)]">
         <a href="#overview" data-nav="overview" class="nav-link glass-pill-active px-3.5 py-1.5 text-xs font-medium whitespace-nowrap">Overview</a>
         <a href="#health-kit" data-nav="health-kit" class="nav-link px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-full transition-colors whitespace-nowrap">Health Kit</a>
         <a href="#security" data-nav="security" class="nav-link px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-full transition-colors whitespace-nowrap">Security</a>
@@ -831,7 +832,7 @@
           type="button"
           aria-label="Toggle Dark or Light Frost Glass theme"
           title="Switch theme"
-          class="glass-pill w-9 h-9 inline-flex items-center justify-center shrink-0"
+          class="glass-pill w-10 h-10 inline-flex items-center justify-center shrink-0"
         >
           <!-- Sun icon (shown in dark mode to switch to light) -->
           <svg id="icon-sun" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -849,7 +850,7 @@
           href="https://crystal-heimdall.vercel.app"
           target="_blank"
           rel="noopener noreferrer"
-          class="btn-primary h-9 px-3.5 sm:px-4 text-xs whitespace-nowrap"
+          class="hidden sm:inline-flex btn-primary h-10 px-3.5 sm:px-4 text-xs whitespace-nowrap"
         >
           <span>Open Live App</span>
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -858,14 +859,14 @@
           </svg>
         </a>
 
-        <!-- Mobile Menu Button -->
+        <!-- Mobile / Tablet Menu Button -->
         <button
           id="mobile-menu-btn"
           type="button"
           aria-label="Toggle navigation menu"
           aria-expanded="false"
           aria-controls="mobile-nav-drawer"
-          class="md:hidden glass-pill w-9 h-9 inline-flex items-center justify-center shrink-0"
+          class="lg:hidden glass-pill w-10 h-10 inline-flex items-center justify-center shrink-0"
         >
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <path d="M4 7h16M4 12h16M4 17h16"></path>
@@ -874,16 +875,17 @@
       </div>
     </div>
 
-    <!-- Mobile Glass Drawer -->
+    <!-- Mobile / Tablet Glass Drawer -->
     <div
       id="mobile-nav-drawer"
-      class="hidden pointer-events-auto md:hidden max-w-6xl mx-auto mt-2 glass-panel rounded-[22px] p-3 flex flex-col gap-1"
+      class="hidden pointer-events-auto lg:hidden max-w-6xl mx-auto mt-2 glass-panel rounded-[22px] p-3 flex flex-col gap-1"
     >
       <a href="#overview" class="mobile-nav-link px-3.5 py-2.5 rounded-2xl text-sm font-medium text-[var(--text-primary)] hover:bg-white/10">Overview</a>
       <a href="#pillars" class="mobile-nav-link px-3.5 py-2.5 rounded-2xl text-sm font-medium text-[var(--text-secondary)] hover:bg-white/10">Core Pillars</a>
       <a href="#health-kit" class="mobile-nav-link px-3.5 py-2.5 rounded-2xl text-sm font-medium text-[var(--text-secondary)] hover:bg-white/10">Health Kit</a>
       <a href="#security" class="mobile-nav-link px-3.5 py-2.5 rounded-2xl text-sm font-medium text-[var(--text-secondary)] hover:bg-white/10">Security &amp; Tests</a>
       <a href="#api" class="mobile-nav-link px-3.5 py-2.5 rounded-2xl text-sm font-medium text-[var(--text-secondary)] hover:bg-white/10">API &amp; Interactive Controls</a>
+      <a href="https://crystal-heimdall.vercel.app" target="_blank" rel="noopener noreferrer" class="sm:hidden btn-primary h-11 mt-1 text-xs w-full justify-center">Open Live App ↗</a>
       <div class="flex items-center gap-2 pt-2 mt-1 border-t border-[var(--glass-border)]">
         <button id="open-palette-mobile" type="button" class="btn-secondary flex-1 h-10 text-xs">Search / Ctrl+K</button>
         <a href="https://github.com/Crystal-Studio-Labs/Crystal-Heimdall" target="_blank" rel="noopener noreferrer" class="btn-secondary flex-1 h-10 text-xs">GitHub</a>
@@ -1195,12 +1197,12 @@
         </div>
 
         <!-- Direction Segmented Switcher -->
-        <div class="inline-flex p-1 rounded-full glass-well self-start md:self-auto" role="tablist" aria-label="Health kit direction">
-          <button type="button" data-dir="sender" role="tab" aria-selected="true" class="dir-tab glass-pill-active px-4 py-2 text-xs whitespace-nowrap transition-all">
-            Push Heartbeat Sender
+        <div class="flex w-full sm:w-auto sm:inline-flex p-1 rounded-full glass-well self-start md:self-auto" role="tablist" aria-label="Health kit direction">
+          <button type="button" data-dir="sender" role="tab" aria-selected="true" class="dir-tab glass-pill-active flex-1 sm:flex-initial px-3 sm:px-4 py-2.5 sm:py-2 text-xs whitespace-nowrap text-center transition-all">
+            <span class="sm:hidden">Push Sender</span><span class="hidden sm:inline">Push Heartbeat Sender</span>
           </button>
-          <button type="button" data-dir="receiver" role="tab" aria-selected="false" class="dir-tab px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-full whitespace-nowrap transition-all">
-            Signed /health Receiver
+          <button type="button" data-dir="receiver" role="tab" aria-selected="false" class="dir-tab flex-1 sm:flex-initial px-3 sm:px-4 py-2.5 sm:py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-full whitespace-nowrap text-center transition-all">
+            <span class="sm:hidden">Signed /health</span><span class="hidden sm:inline">Signed /health Receiver</span>
           </button>
         </div>
       </div>
@@ -1208,12 +1210,12 @@
       <div class="glass-panel rounded-[26px] p-4 sm:p-6 space-y-4">
         <!-- Toolbar: Language Tabs + Strict Mode + Copy -->
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Programming language">
-            <button type="button" data-lang="nodejs" role="tab" aria-selected="true" class="lang-tab glass-pill-active px-3.5 py-1.5 text-xs">Node.js</button>
-            <button type="button" data-lang="nextjs" role="tab" aria-selected="false" class="lang-tab glass-pill px-3.5 py-1.5 text-xs">Next.js</button>
-            <button type="button" data-lang="python" role="tab" aria-selected="false" class="lang-tab glass-pill px-3.5 py-1.5 text-xs">Python</button>
-            <button type="button" data-lang="go" role="tab" aria-selected="false" class="lang-tab glass-pill px-3.5 py-1.5 text-xs">Go</button>
-            <button type="button" data-lang="curl" role="tab" aria-selected="false" class="lang-tab glass-pill px-3.5 py-1.5 text-xs">cURL</button>
+          <div class="flex flex-nowrap overflow-x-auto pb-1 -mb-1 items-center gap-1.5" role="tablist" aria-label="Programming language">
+            <button type="button" data-lang="nodejs" role="tab" aria-selected="true" class="lang-tab glass-pill-active px-3.5 py-2 sm:py-1.5 text-xs shrink-0 whitespace-nowrap">Node.js</button>
+            <button type="button" data-lang="nextjs" role="tab" aria-selected="false" class="lang-tab glass-pill px-3.5 py-2 sm:py-1.5 text-xs shrink-0 whitespace-nowrap">Next.js</button>
+            <button type="button" data-lang="python" role="tab" aria-selected="false" class="lang-tab glass-pill px-3.5 py-2 sm:py-1.5 text-xs shrink-0 whitespace-nowrap">Python</button>
+            <button type="button" data-lang="go" role="tab" aria-selected="false" class="lang-tab glass-pill px-3.5 py-2 sm:py-1.5 text-xs shrink-0 whitespace-nowrap">Go</button>
+            <button type="button" data-lang="curl" role="tab" aria-selected="false" class="lang-tab glass-pill px-3.5 py-2 sm:py-1.5 text-xs shrink-0 whitespace-nowrap">cURL</button>
           </div>
 
           <div class="flex items-center gap-2 self-start lg:self-auto">
@@ -1237,7 +1239,7 @@
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
               <span id="kit-direction-summary" class="ml-2 text-zinc-300">Project → POST /api/v1/ping/:key</span>
             </div>
-            <span class="hidden sm:inline text-zinc-500">HMAC-SHA256 · ±5 min skew</span>
+            <span class="hidden sm:inline text-zinc-300 whitespace-nowrap">HMAC-SHA256 · ±5 min skew</span>
           </div>
           <pre class="p-4 sm:p-5 overflow-x-auto text-xs sm:text-[13px] leading-relaxed font-mono-tabular text-zinc-100"><code id="kit-code-block"></code></pre>
         </div>
@@ -1275,7 +1277,7 @@
       </div>
 
       <!-- 6 Frosted Scorecard Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         <div class="glass-card p-5 sm:p-6 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-medium text-[var(--text-muted)]">Smoke Suite</span>
@@ -1514,10 +1516,10 @@
             <span class="text-[var(--text-muted)] shrink-0">SVG Shield</span>
           </a>
 
-          <a href="https://crystal-heimdall.vercel.app/api/v1/push/vapid-public-key" target="_blank" rel="noopener noreferrer" class="glass-well p-3 flex items-center justify-between gap-3 hover:border-[var(--glass-border-strong)] transition-colors">
+          <a href="https://crystal-heimdall.vercel.app/api/v1/push/vapid-public-key" target="_blank" rel="noopener noreferrer" class="glass-well p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 hover:border-[var(--glass-border-strong)] transition-colors">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="badge-emerald px-2 py-0.5 text-[10px] font-mono-tabular shrink-0">GET</span>
-              <span class="font-mono-tabular text-[var(--text-primary)] truncate">/api/v1/push/vapid-public-key</span>
+              <span class="font-mono-tabular text-[var(--text-primary)] break-all sm:truncate">/api/v1/push/vapid-public-key</span>
             </div>
             <span class="text-[var(--text-muted)] shrink-0">VAPID Key</span>
           </a>
@@ -1525,7 +1527,7 @@
           <div class="glass-well p-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="badge-sky px-2 py-0.5 text-[10px] font-mono-tabular shrink-0">POST</span>
-              <span class="font-mono-tabular text-[var(--text-primary)] truncate">/api/v1/telemetry/errors</span>
+              <span class="font-mono-tabular text-[var(--text-primary)] break-all sm:truncate">/api/v1/telemetry/errors</span>
             </div>
             <span class="text-[var(--text-muted)] shrink-0">Crash Sink</span>
           </div>
@@ -1611,7 +1613,7 @@
           id="palette-input"
           type="text"
           autocomplete="off"
-          placeholder="Jump to a section, toggle theme, or trigger a demo…"
+          placeholder="Search sections, theme, demos…"
           class="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
         />
         <button id="close-palette-btn" type="button" class="kbd-chip hover:text-[var(--text-primary)]">ESC</button>

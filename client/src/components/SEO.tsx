@@ -29,7 +29,7 @@ export default function SEO({
   ],
   canonicalPath = "/",
   ogType = "website",
-  ogImage = "/og-image.png",
+  ogImage = "/og-image.jpg",
   noIndex = false,
   jsonLd
 }: SEOProps) {
