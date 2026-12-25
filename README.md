@@ -55,17 +55,17 @@ Built by **[Crystal Studio Labs](https://github.com/Crystal-Studio-Labs)** with 
 <table align="center">
   <thead>
     <tr>
-      <th width="72%">3D Liquid Glass Social Card (<code>1200×630</code>)</th>
-      <th width="28%">iOS / PWA Splash Screen</th>
+      <th width="72%">Desktop View — OLED Liquid Frost Glass &amp; Plasma</th>
+      <th width="28%">Mobile View — Responsive Layout</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td align="center" valign="middle">
-        <img src="client/public/og-image.jpg" alt="Crystal Heimdall 3D Liquid Glass OG Card" width="100%" />
+        <img src="client/public/preview-desktop.png" alt="Crystal Heimdall Desktop View" width="100%" />
       </td>
       <td align="center" valign="middle">
-        <img src="client/public/splash-screen.png" alt="Crystal Heimdall Splash Screen from Crystal Studio Labs" width="190" />
+        <img src="client/public/preview-mobile.png" alt="Crystal Heimdall Mobile View" width="220" />
       </td>
     </tr>
   </tbody>

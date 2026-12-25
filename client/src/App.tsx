@@ -5,6 +5,7 @@ import { getAuthToken } from "./lib/api";
 import { ToastProvider } from "./lib/ToastContext";
 import CommandPalette from "./components/CommandPalette";
 import MobileBottomNav from "./components/MobileBottomNav";
+import SplashScreen from "./components/SplashScreen";
 import { applyThemeToDom } from "./lib/theme";
 
 // Lazy-load secondary and operator routes so the public StatusPage stays ultra-fast
@@ -45,6 +46,7 @@ export default function App() {
 
   return (
     <ToastProvider>
+      <SplashScreen />
       <BrowserRouter>
         <div className="liquid-plasma" aria-hidden="true">
           <span className="liquid-plasma-orb" />
