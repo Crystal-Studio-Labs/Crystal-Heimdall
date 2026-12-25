@@ -19,7 +19,7 @@
 
 Before deploying Crystal Heimdall to internal servers or clouds:
 1. **Repository Access:** Ensure the deployment server has deploy key, SSH, or token access to `https://github.com/Crystal-Studio-Labs/Crystal-Heimdall.git`.
-2. **Secrets Provisioning:** Populate `.env` from the official **Crystal Studio Labs 1Password / Vault** vault. Do not commit `.env`.
+2. **Secrets Provisioning:** Populate `.env` from your team secrets vault. Do not commit `.env`.
 3. **Network Boundary:** 
    * Expose public status endpoints (`/`, `/overview`, `/incidents`, `/docs`) via reverse proxy (Caddy / Nginx / Vercel Edge).
    * Restrict access to `/dashboard*` via **2FA TOTP gate**, **Cloudflare Zero Trust Access**, or **Tailscale** private subnets.

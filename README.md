@@ -166,7 +166,7 @@ Crystal Heimdall does not use master passwords or third-party OAuth. Operators l
 git clone https://github.com/Crystal-Studio-Labs/Crystal-Heimdall.git
 cd Crystal-Heimdall
 
-# 2. Install dependencies (Drive D: cache enforced)
+# 2. Install dependencies
 npm ci
 
 # 3. Configure environment
